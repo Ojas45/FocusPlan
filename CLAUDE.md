@@ -22,6 +22,7 @@ cd backend && JAVA_HOME=$(/usr/libexec/java_home -v 25) ./mvnw spring-boot:run
 docker compose up -d
 cd frontend && npm install && npm run dev
 cd frontend && npm run build
+cd frontend && npm test
 ```
 
 `./mvnw test` must pass before a step is done. Tests that need Postgres use Testcontainers and are
@@ -45,15 +46,61 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   `ddl-auto: validate`; never switch it to `update`. Never edit a migration that has been applied;
   add a new one. `open-in-view` is off.
 - **Security**: stateless, CSRF off, CORS from `app.cors.allowed-origins`. Public paths are listed
-  in `SecurityConfig.PUBLIC_PATHS`; everything else requires auth and returns 401/403 problem JSON.
+  in `SecurityConfig.PUBLIC_PATHS`; everything else requires a JWT and returns 401/403 problem JSON.
   Spring's generated default user is disabled.
+- **Auth** (`com.focusplan.auth`): HS256 JWT access tokens (15 min, `sub` = user id) via Spring's
+  resource server; get the current user with `@AuthenticationPrincipal Jwt jwt` →
+  `UUID.fromString(jwt.getSubject())`. Refresh tokens are opaque, 7 days, stored only as SHA-256,
+  single-use and rotated; replaying a rotated token revokes all of that user's sessions.
+  Passwords are BCrypt (max 72 bytes). Emails are stored lower-cased (`EmailNormalizer`).
+- **Time**: inject `java.time.Clock` instead of calling `Instant.now()`, so tests can fix time.
+  Users have an IANA `timezone` (validated with `@ValidTimezone`); store instants in UTC.
 - **Config** comes from env vars with local defaults: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
-  `CORS_ALLOWED_ORIGINS`. Never commit secrets.
-- **API**: REST under `/api/...`; OpenAPI at `/v3/api-docs`, Swagger UI at `/swagger-ui.html`.
+  `CORS_ALLOWED_ORIGINS`, `JWT_SECRET` (>= 32 bytes; unset locally = random key per run, so tokens
+  die on restart; must be set in every deployed environment). Never commit secrets.
+- **API**: REST under `/api/...`; OpenAPI at `/v3/api-docs`, Swagger UI at `/swagger-ui.html` (off in `prod`).
+- **Current user in controllers**: `@CurrentUserId UUID userId` (resolver in `common/security`). Ownership
+  checks live in services: look rows up by `(id, userId)` and answer 404, never 403, for others' data.
+- **Scheduled jobs**: `@Scheduled(cron = "${app.<feature>.<job>-cron:...}", zone = "UTC")`, idempotent and
+  safe on several instances (set-based SQL or row locks). Tests switch every cron off with `-` in the
+  surefire system properties and call the job directly with a fixed `Clock`.
+- **Day boundaries**: a user's "day" is a `LocalDate` in their timezone (`UserService.zoneOf`). Focus time
+  belongs to the local day the session started. Aggregates (stats) are single SQL queries via `JdbcClient`.
+- **Production**: `application-prod.yml` reads every secret from env vars with no defaults and requires
+  `JWT_SECRET`. CORS origins accept patterns. Deployment steps are in `DEPLOY.md`.
+
+## Frontend conventions
+
+- React 19 + TypeScript + Vite, React Router (`react-router`), Axios. No UI library.
+- Styling: plain CSS modules next to each component (`Foo.tsx` + `Foo.module.css`). Use the design
+  tokens in `src/index.css` (`var(--surface)`, `var(--accent)`, ...); never hard-code colours, so
+  dark mode keeps working. Theme is system/light/dark via `<html data-theme>` (`src/theme`).
+- Visual identity: cool slate ink on grey-blue paper, petrol-teal accent, Schibsted Grotesk
+  (self-hosted) with tabular figures for times. Block kinds have fixed colours
+  (`--block-plan|focus|meeting|break`) and butter `--now` is reserved for "the current time"; reuse
+  them wherever days/blocks appear. Avoid generic AI-template tells: no all-caps eyebrow labels,
+  no monospace data labels, no `→` in buttons, no identical card grids.
+- `/` is the public landing page (`pages/landing`); logged-in users are sent to `/today`.
+- API calls go through `api` in `src/api/client.ts` (base `/api/v1`). It adds the bearer token and,
+  on a 401, refreshes once (shared across concurrent requests and, via the Web Locks API, across
+  tabs) and retries. Never call the refresh endpoint yourself. Show errors with `describeError`.
+- Auth state: `useAuth()` (`src/auth`). Protected routes sit under `<RequireAuth />` in `App.tsx`;
+  new app pages go inside the `<AppShell />` route and get a sidebar entry in `layout/navigation.ts`.
+- Tokens live in localStorage (`focusplan.auth`). Show dates/times in the user's `timezone`.
+- Checks: `npm run lint`, `npm test` (Vitest + Testing Library), `npm run build`.
+- Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`). Calendar days are
+  `YYYY-MM-DD` strings handled by `src/lib/dates.ts` (never `new Date('YYYY-MM-DD')` in local time).
+- Focus timing: `useFocusSession()` shows the server's `focusedSeconds` plus time since the response; the
+  client never totals time on its own clock. Goal colours are `--goal-<name>` tokens; always show the goal's
+  name next to its colour.
+- Production builds read `VITE_API_URL` (the API origin); unset in dev. Page tests use `renderAsUser`
+  (`src/test/renderApp.tsx`) with axios-mock-adapter on `api`.
 
 ## Testing conventions
 
 - Controller/error behaviour: `@WebMvcTest` + `@Import(SecurityConfig.class, ...)` + MockMvc.
-- Anything touching the database: Testcontainers Postgres (`postgres:16-alpine`) with
-  `@ServiceConnection`; no H2.
+- Anything touching the database: `@Import(TestcontainersConfiguration.class)` (shared
+  Postgres 16 container) + `@Testcontainers(disabledWithoutDocker = true)`; no H2.
+- Endpoints needing a user in slice tests: `.with(jwt().jwt(j -> j.subject(id)))` and a
+  `@MockitoBean JwtDecoder`.
 - Test logging is WARN-only (`src/test/resources/logback-test.xml`); keep test output quiet.

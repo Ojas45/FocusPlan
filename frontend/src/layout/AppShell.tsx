@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet } from 'react-router'
+import { useAuth } from '../auth/authContext'
+import { CloseIcon, LogoutIcon, MenuIcon } from '../components/icons'
+import { Logo } from '../components/Logo'
+import { ThemeToggle } from '../components/ThemeToggle'
+import { NAV_ITEMS } from './navigation'
+import styles from './AppShell.module.css'
+
+export function AppShell() {
+  const { user, logout } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
+  async function handleLogout() {
+    setLoggingOut(true)
+    try {
+      await logout()
+    } finally {
+      setLoggingOut(false)
+    }
+  }
+
+  return (
+    <div className={styles.shell}>
+      <header className={styles.topbar}>
+        <button
+          type="button"
+          className={styles.iconButton}
+          aria-label="Open navigation"
+          aria-expanded={menuOpen}
+          aria-controls="sidebar"
+          onClick={() => setMenuOpen(true)}
+        >
+          <MenuIcon />
+        </button>
+        <Logo />
+      </header>
+
+      {menuOpen && <div className={styles.scrim} onClick={() => setMenuOpen(false)} aria-hidden="true" />}
+
+      <aside id="sidebar" className={styles.sidebar} data-open={menuOpen}>
+        <div className={styles.brand}>
+          <Logo />
+          <button
+            type="button"
+            className={`${styles.iconButton} ${styles.closeButton}`}
+            aria-label="Close navigation"
+            onClick={() => setMenuOpen(false)}
+          >
+            <CloseIcon />
+          </button>
+        </div>
+
+        <nav className={styles.nav} aria-label="Main">
+          {NAV_ITEMS.map(({ to, label, Icon }) => (
+            <NavLink key={to} to={to} onClick={() => setMenuOpen(false)} className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}>
+              <Icon />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className={styles.footer}>
+          <ThemeToggle />
+          <div className={styles.account}>
+            <div className={styles.avatar} aria-hidden="true">
+              {user?.email.charAt(0).toUpperCase()}
+            </div>
+            <div className={styles.accountText}>
+              <span className={styles.email} title={user?.email}>
+                {user?.email}
+              </span>
+              <span className={styles.timezone}>{user?.timezone.replaceAll('_', ' ')}</span>
+            </div>
+            <button
+              type="button"
+              className={styles.iconButton}
+              onClick={handleLogout}
+              disabled={loggingOut}
+              aria-label="Log out"
+              title="Log out"
+            >
+              <LogoutIcon />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main className={styles.main}>
+        <Outlet />
+      </main>
+    </div>
+  )
+}

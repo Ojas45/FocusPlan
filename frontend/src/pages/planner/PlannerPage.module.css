@@ -1,0 +1,262 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1280px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.title {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.range {
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+.weekNav {
+  display: flex;
+  gap: 6px;
+}
+
+.weekNav button {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 280px;
+  padding: 10px 8px 12px;
+  transition: background-color 120ms ease;
+}
+
+.day + .day {
+  border-left: 1px solid var(--border);
+}
+
+.day[data-past] {
+  background: var(--surface-2);
+}
+
+.day[data-drop] {
+  background: var(--accent-soft);
+}
+
+.dayHeader {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 4px 6px;
+  border-bottom: 2px solid transparent;
+}
+
+.day[data-today] .dayHeader {
+  border-bottom-color: var(--accent);
+}
+
+.weekday {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
+.dayNumber {
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.day[data-today] .weekday,
+.day[data-today] .dayNumber {
+  color: var(--accent);
+}
+
+.dayTotal {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 8px 7px 7px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--goal-none);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.card[draggable='true'] {
+  cursor: grab;
+}
+
+.card[data-dragging] {
+  opacity: 0.4;
+}
+
+.card[data-status='done'],
+.card[data-status='skipped'] {
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+.cardCheck {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  flex: none;
+  padding: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.cardCheck:hover {
+  border-color: var(--accent);
+}
+
+.card[data-status='done'] .cardCheck {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardTitle {
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.card[data-status='done'] .cardTitle,
+.card[data-status='skipped'] .cardTitle {
+  text-decoration: line-through;
+}
+
+.cardMeta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addButton {
+  margin-top: auto;
+  padding: 6px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.addButton:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.addForm {
+  margin-top: auto;
+}
+
+.addInput {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 13px;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.addInput:focus {
+  outline: none;
+}
+
+.hint {
+  margin-top: -8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Narrow screens: days stack, each as a row with its tasks beside the date. */
+@media (max-width: 960px) {
+  .week {
+    grid-template-columns: 1fr;
+  }
+
+  .day {
+    min-height: 0;
+  }
+
+  .day + .day {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .addButton {
+    margin-top: 0;
+  }
+}

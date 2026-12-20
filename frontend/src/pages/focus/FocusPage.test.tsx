@@ -1,0 +1,70 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import MockAdapter from 'axios-mock-adapter'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { api } from '../../api/client'
+import { renderAsUser } from '../../test/renderApp'
+import { FocusPage } from './FocusPage'
+
+const running = {
+  id: 's1',
+  taskId: 't1',
+  status: 'RUNNING',
+  plannedMinutes: 25,
+  startedAt: '2027-03-01T09:00:00Z',
+  focusedSeconds: 600,
+  serverTime: '2027-03-01T09:10:00Z',
+}
+
+describe('FocusPage', () => {
+  let mock: MockAdapter
+
+  beforeEach(() => {
+    mock = new MockAdapter(api)
+    mock.onGet('/tasks').reply(200, [
+      { id: 't1', title: 'Write spec', plannedDate: '2027-03-01', status: 'TODO', position: 0, rolledOverCount: 0, createdAt: '' },
+    ])
+  })
+
+  afterEach(() => mock.restore())
+
+  it("shows the server's remaining time for a running session", async () => {
+    mock.onGet('/focus/sessions/current').reply(200, running)
+    renderAsUser(<FocusPage />)
+    expect(await screen.findByText('15:00')).toBeInTheDocument()
+    expect(await screen.findByText('Write spec')).toBeInTheDocument()
+  })
+
+  it('pauses through the server and shows the paused state', async () => {
+    mock.onGet('/focus/sessions/current').reply(200, running)
+    mock.onPost('/focus/sessions/s1/pause').reply(200, { ...running, status: 'PAUSED', focusedSeconds: 610 })
+    renderAsUser(<FocusPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Pause' }))
+    expect(await screen.findByText('Paused')).toBeInTheDocument()
+    expect(screen.getByText('14:50')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
+  })
+
+  it('starts a session with the chosen task and length', async () => {
+    mock.onGet('/focus/sessions/current').reply(204)
+    mock.onPost('/focus/sessions').reply(201, { ...running, focusedSeconds: 0, plannedMinutes: 50 })
+    renderAsUser(<FocusPage />)
+    await screen.findByRole('option', { name: 'Write spec' })
+    await userEvent.selectOptions(screen.getByLabelText('Task'), 't1')
+    await userEvent.click(screen.getByLabelText('50 min'))
+    await userEvent.click(screen.getByRole('button', { name: 'Start focus' }))
+    expect(await screen.findByText('50:00')).toBeInTheDocument()
+    expect(JSON.parse(mock.history.post[0].data)).toEqual({ taskId: 't1', plannedMinutes: 50 })
+  })
+
+  it('ends a session and offers a break', async () => {
+    mock.onGet('/focus/sessions/current').reply(200, running)
+    mock.onPost('/focus/sessions/s1/end').reply(200, { ...running, status: 'COMPLETED', focusedSeconds: 1500, endedAt: 'x' })
+    mock.onGet('/stats/today').reply(200, { sessionsCompleted: 4 })
+    renderAsUser(<FocusPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'End session' }))
+    expect(await screen.findByText('Session complete')).toBeInTheDocument()
+    expect(screen.getByText(/25m of focus on Write spec/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Take a 15 minute break' })).toBeInTheDocument()
+  })
+})

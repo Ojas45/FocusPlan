@@ -1,0 +1,321 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 880px;
+}
+
+.page > header {
+  margin-bottom: 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 12px;
+}
+
+.tile {
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.tile:first-child {
+  background: var(--block-focus);
+  border-color: var(--block-focus);
+  color: var(--block-focus-text);
+}
+
+.tile:first-child .tileLabel,
+.tile:first-child .tileNote {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.tileLabel {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.tileValue {
+  margin-top: 2px;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.tileNote {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.panelTitle {
+  font-size: 17px;
+}
+
+.panelSub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.weekNav {
+  display: flex;
+  gap: 6px;
+}
+
+.weekNav button {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.empty {
+  padding: 24px 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* Day chart: y-axis | plot, with day labels under the plot. */
+.chart {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  grid-template-rows: 220px auto;
+}
+
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 8px;
+  margin: -7px 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  position: relative;
+}
+
+.grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+}
+
+.threshold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed var(--border-strong);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.threshold span {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--surface);
+  padding: 0 4px;
+}
+
+.bars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barSlot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  padding: 0 1px;
+  outline: none;
+}
+
+.barSlot:focus-visible {
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.bar {
+  width: min(36px, 70%);
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--block-focus);
+  opacity: 0.82;
+  transition: opacity 120ms ease;
+}
+
+.bar[data-today] {
+  opacity: 1;
+}
+
+.barSlot[data-active] .bar {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--block-focus);
+}
+
+.tooltip {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--surface);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip strong {
+  font-size: 14px;
+}
+
+.labels {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding-top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.labels [data-today] {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.table summary {
+  font-size: 13px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.table table {
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 4px 24px 4px 0;
+  text-align: left;
+}
+
+.table th {
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
+.goals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goalRow {
+  display: grid;
+  grid-template-columns: minmax(90px, 180px) 1fr 64px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.goalName {
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goalName[data-none] {
+  color: var(--text-muted);
+  font-weight: 450;
+}
+
+.goalTrack {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.goalBar {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.goalValue {
+  text-align: right;
+  color: var(--text-muted);
+}
+
+@media (max-width: 680px) {
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tile:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .goalRow {
+    grid-template-columns: 1fr 56px;
+  }
+
+  .goalTrack {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

@@ -47,5 +47,18 @@ springdoc:
     path: /swagger-ui.html
 
 app:
+  planner:
+    # Every 15 minutes, so each time zone rolls over shortly after its own midnight.
+    rollover-cron: "0 */15 * * * *"
+  focus:
+    stale-after: 3h
+    stale-check-cron: "0 */5 * * * *"
+  auth:
+    token-cleanup-cron: "0 17 * * * *"
+    # HMAC key for access tokens, >= 32 bytes. Leave unset locally to get a random key per run.
+    jwt-secret: ${JWT_SECRET:}
+    issuer: focusplan
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

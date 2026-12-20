@@ -33,6 +33,10 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
@@ -125,6 +129,12 @@
                     <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
                     <systemPropertyVariables>
                         <spring.main.banner-mode>off</spring.main.banner-mode>
+                        <!-- Fixed test-only signing key, so tests don't warn about a missing JWT_SECRET. -->
+                        <app.auth.jwt-secret>test-only-jwt-secret-not-for-production-use</app.auth.jwt-secret>
+                        <!-- Scheduled jobs are called directly in tests, never on a timer. -->
+                        <app.planner.rollover-cron>-</app.planner.rollover-cron>
+                        <app.auth.token-cleanup-cron>-</app.auth.token-cleanup-cron>
+                        <app.focus.stale-check-cron>-</app.focus.stale-check-cron>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

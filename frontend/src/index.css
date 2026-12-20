@@ -1,0 +1,192 @@
+/* Design tokens. Light by default; dark from the OS, or forced with <html data-theme="...">. */
+:root {
+  --bg: #edf0f3;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --border: #dce1e7;
+  --border-strong: #c6cdd6;
+  --text: #1b2430;
+  --text-muted: #5b6675;
+  --accent: #1d6b73;
+  --accent-hover: #16565d;
+  --accent-soft: #e1efef;
+  --accent-text: #ffffff;
+  --danger: #b4232a;
+  --danger-soft: #fbecec;
+  --focus-ring: rgb(29 107 115 / 0.3);
+  --shadow-sm: 0 1px 2px rgb(27 36 48 / 0.06);
+  --shadow-md: 0 1px 2px rgb(27 36 48 / 0.05), 0 12px 32px -12px rgb(27 36 48 / 0.18);
+
+  /* Day-block colours: each kind of block keeps one colour everywhere it appears. */
+  --block-plan: #cfe2d3;
+  --block-plan-text: #234a2f;
+  --block-meeting: #d9e0ec;
+  --block-meeting-text: #2c3b55;
+  --block-focus: #1d6b73;
+  --block-focus-text: #ffffff;
+  --block-break: #f5e9b8;
+  --block-break-text: #5a4a10;
+  --now: #f1d97a;
+  --now-line: #c99a14;
+
+  /* Goal colours: the user picks one per goal; used for dots, card edges and chart bars. */
+  --goal-petrol: #1d6b73;
+  --goal-sage: #5f8f6b;
+  --goal-mist: #6f86a8;
+  --goal-ochre: #a87a26;
+  --goal-rose: #b1606a;
+  --goal-slate: #5b6675;
+  --goal-none: #b7c0ca;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --font: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sidebar-width: 236px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #121921;
+    --surface: #18212b;
+    --surface-2: #1f2934;
+    --border: #29343f;
+    --border-strong: #36424f;
+    --text: #e3e8ee;
+    --text-muted: #93a0ae;
+    --accent: #5db2b4;
+    --accent-hover: #7cc4c6;
+    --accent-soft: rgb(93 178 180 / 0.13);
+    --accent-text: #0f1a1c;
+    --danger: #f08a8a;
+    --danger-soft: rgb(240 138 138 / 0.1);
+    --focus-ring: rgb(93 178 180 / 0.4);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6);
+    --block-plan: #24392b;
+    --block-plan-text: #bfdcc6;
+    --block-meeting: #232e40;
+    --block-meeting-text: #c3cee2;
+    --block-focus: #2f8c8f;
+    --block-focus-text: #071314;
+    --block-break: #3b3420;
+    --block-break-text: #ead99a;
+    --now: #e9cf6a;
+    --now-line: #e9cf6a;
+    --goal-petrol: #5db2b4;
+    --goal-sage: #8dbf98;
+    --goal-mist: #9db1d1;
+    --goal-ochre: #d3a855;
+    --goal-rose: #dc8f98;
+    --goal-slate: #a3afbd;
+    --goal-none: #4a5663;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #121921;
+  --surface: #18212b;
+  --surface-2: #1f2934;
+  --border: #29343f;
+  --border-strong: #36424f;
+  --text: #e3e8ee;
+  --text-muted: #93a0ae;
+  --accent: #5db2b4;
+  --accent-hover: #7cc4c6;
+  --accent-soft: rgb(93 178 180 / 0.13);
+  --accent-text: #0f1a1c;
+  --danger: #f08a8a;
+  --danger-soft: rgb(240 138 138 / 0.1);
+  --focus-ring: rgb(93 178 180 / 0.4);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6);
+  --block-plan: #24392b;
+  --block-plan-text: #bfdcc6;
+  --block-meeting: #232e40;
+  --block-meeting-text: #c3cee2;
+  --block-focus: #2f8c8f;
+  --block-focus-text: #071314;
+  --block-break: #3b3420;
+  --block-break-text: #ead99a;
+  --now: #e9cf6a;
+  --now-line: #e9cf6a;
+  --goal-petrol: #5db2b4;
+  --goal-sage: #8dbf98;
+  --goal-mist: #9db1d1;
+  --goal-ochre: #d3a855;
+  --goal-rose: #dc8f98;
+  --goal-slate: #a3afbd;
+  --goal-none: #4a5663;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  font-feature-settings: 'tnum' 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Times and counts line up in columns. */
+time,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

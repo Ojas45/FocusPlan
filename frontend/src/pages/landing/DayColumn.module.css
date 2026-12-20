@@ -1,0 +1,157 @@
+.figure {
+  margin: 0;
+  padding: 20px 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.caption {
+  min-height: 2.6em;
+  margin-bottom: 16px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  font-weight: 550;
+}
+
+.grid {
+  --hour: 34px;
+  position: relative;
+  height: calc(var(--hour) * 16);
+}
+
+.hours {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  inset: 0;
+}
+
+.hours li {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+}
+
+.hours span {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  padding-right: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.blocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  inset: 0 0 0 52px;
+}
+
+.block {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 10px;
+  margin-bottom: 1px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+/* Under an hour: title and time share one line. */
+.block[data-compact] {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding-block: 0;
+}
+
+.block[data-active] {
+  box-shadow: 0 0 0 2px var(--now-line);
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.time {
+  flex: none;
+  font-size: 12px;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.block[data-compact] .time {
+  margin-left: auto;
+}
+
+.plan {
+  background: var(--block-plan);
+  color: var(--block-plan-text);
+}
+
+.focus {
+  background: var(--block-focus);
+  color: var(--block-focus-text);
+}
+
+.meeting {
+  background: var(--block-meeting);
+  color: var(--block-meeting-text);
+}
+
+.break {
+  background: var(--block-break);
+  color: var(--block-break-text);
+}
+
+.now {
+  position: absolute;
+  left: 44px;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--now-line);
+  pointer-events: none;
+}
+
+.now::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--now-line);
+}
+
+.nowLabel {
+  position: absolute;
+  top: -9px;
+  left: -48px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--now);
+  color: #2a2205;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.4;
+}
