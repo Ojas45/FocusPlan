@@ -17,6 +17,7 @@ class FocusIntegrationTests extends IntegrationTest {
 
     @Autowired FocusSessionRepository sessions;
     @Autowired org.springframework.transaction.support.TransactionTemplate tx;
+    @Autowired org.springframework.context.ApplicationEventPublisher events;
 
     private SessionResponse body(org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec spec) {
         return spec.expectBody(SessionResponse.class).returnResult().getResponseBody();
@@ -93,9 +94,9 @@ class FocusIntegrationTests extends IntegrationTest {
         post(bob, "/api/v1/focus/sessions/" + bobs.id() + "/pause", null).expectStatus().isOk();
 
         StaleSessionJob soon = new StaleSessionJob(sessions, new FocusProperties(Duration.ofHours(3)),
-                Clock.fixed(Instant.now().plus(Duration.ofHours(1)), ZoneOffset.UTC));
+                Clock.fixed(Instant.now().plus(Duration.ofHours(1)), ZoneOffset.UTC), events);
         StaleSessionJob later = new StaleSessionJob(sessions, new FocusProperties(Duration.ofHours(3)),
-                Clock.fixed(Instant.now().plus(Duration.ofHours(4)), ZoneOffset.UTC));
+                Clock.fixed(Instant.now().plus(Duration.ofHours(4)), ZoneOffset.UTC), events);
 
         tx.executeWithoutResult(s -> soon.abandonStaleSessions());
         assertThat(sessions.findById(adas.id()).orElseThrow().getStatus()).isEqualTo(FocusStatus.RUNNING);

@@ -108,18 +108,23 @@ public class FocusSession {
             return focusedSeconds;
         }
         Instant end = endedAt != null ? endedAt : now;
-        long seconds = Duration.between(startedAt, end).toSeconds() - pausedSeconds;
+        long seconds = wholeSeconds(startedAt, end) - pausedSeconds;
         if (pausedAt != null) {
-            seconds -= Duration.between(pausedAt, end).toSeconds();
+            seconds -= wholeSeconds(pausedAt, end);
         }
         return (int) Math.max(0, seconds);
     }
 
     private void foldPause(Instant now) {
         if (pausedAt != null) {
-            pausedSeconds += (int) Math.max(0, Duration.between(pausedAt, now).toSeconds());
+            pausedSeconds += (int) Math.max(0, wholeSeconds(pausedAt, now));
             pausedAt = null;
         }
+    }
+
+    /** Rounded, not truncated: a session ended by a timer a few ms short of a minute still counts as one. */
+    private static long wholeSeconds(Instant from, Instant to) {
+        return Math.round(Duration.between(from, to).toMillis() / 1000.0);
     }
 
     private void requireStatus(FocusStatus expected, String message) {

@@ -1,0 +1,381 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1000px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.back {
+  font-size: 14px;
+}
+
+.back a {
+  color: var(--text-muted);
+}
+
+.title {
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.invite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 4px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.inviteLabel {
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.inviteCode {
+  white-space: nowrap;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.connection {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ---- Timer: the room's one loud element, coloured by phase like blocks elsewhere ---- */
+
+.timer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.timer[data-phase='FOCUS'] {
+  background: var(--block-focus);
+  border-color: var(--block-focus);
+  color: var(--block-focus-text);
+}
+
+.timer[data-phase='BREAK'] {
+  background: var(--block-break);
+  border-color: var(--block-break);
+  color: var(--block-break-text);
+}
+
+.timer[data-phase] .timerNote,
+.timer[data-phase] .round {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.timerMain {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.phase {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.round {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.clock {
+  font-size: clamp(44px, 9vw, 72px);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.timerNote {
+  font-size: 14px;
+  max-width: 60ch;
+}
+
+.timerActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.timer[data-phase] .timerActions button {
+  border-color: currentColor;
+  color: inherit;
+}
+
+.timer[data-phase='FOCUS'] .timerActions button:not([class*='ghost']) {
+  background: var(--block-focus-text);
+  color: var(--block-focus);
+}
+
+.startForm {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 120px)) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.formError {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+/* ---- Panels ---- */
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panelTitle {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.members {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.member + .member {
+  border-top: 1px solid var(--border);
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+/* Status dot on the avatar: focus colour while focusing, accent ring when merely present. */
+.avatar::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--border-strong);
+}
+
+.member[data-state='focusing'] .avatar {
+  background: var(--block-focus);
+  border-color: var(--block-focus);
+  color: var(--block-focus-text);
+}
+
+.member[data-state='focusing'] .avatar::after,
+.member[data-state='online'] .avatar::after {
+  background: var(--accent);
+}
+
+.member[data-state='paused'] .avatar::after {
+  background: var(--block-break);
+}
+
+.memberText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.memberName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.you {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.badge {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status {
+  font-size: 14px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.member[data-state='focusing'] .status {
+  color: var(--text);
+}
+
+/* ---- Leaderboard ---- */
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 7.5em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.rank {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.entryName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry[data-you] .entryName {
+  font-weight: 650;
+}
+
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.minutes {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .headerActions,
+  .invite {
+    width: 100%;
+  }
+
+  .invite > button {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 820px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .startForm {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .startForm button {
+    grid-column: 1 / -1;
+  }
+}

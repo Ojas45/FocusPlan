@@ -30,7 +30,9 @@ public class SecurityConfig {
 
     static final String[] PUBLIC_PATHS = {
         "/actuator/health", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error",
-        "/api/v1/auth/signup", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout"
+        "/api/v1/auth/signup", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout",
+        // WebSocket handshake; STOMP CONNECT carries the token (see StompAuthInterceptor).
+        "/ws"
     };
 
     @Bean

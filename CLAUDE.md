@@ -10,7 +10,7 @@ a deploy, and something real users can use. Don't build ahead of the current ste
   - `common/error/` — `GlobalExceptionHandler` and the `ApiException` family
   - Feature code goes in its own package per feature (e.g. `com.focusplan.auth`), not by layer.
 - `frontend/` — React + Vite + TypeScript. Dev server on :5173 proxies `/api` to :8080.
-- `docker-compose.yml` — Postgres 16 for local dev (db/user/password: `focusplan`).
+- `docker-compose.yml` — Postgres 16 (db/user/password: `focusplan`) and Redis 7 for local dev.
 
 ## Commands
 
@@ -69,6 +69,12 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
 - **Rate limits**: `common/ratelimit` (`RateLimiter` + named `RateLimit`s), in memory, so per instance. Login,
   signup, refresh and account deletion are limited; 429s carry `Retry-After`. Tests run with
   `app.rate-limit.enabled=false` (surefire) and `RateLimitIntegrationTests` switches it back on.
+- **Rooms / realtime** (`com.focusplan.rooms`): Postgres is the source of truth for rooms and members; Redis
+  (`REDIS_URL`) holds only live, rebuildable state with TTLs (presence, online sets, timer state, weekly
+  leaderboard ZSETs written as absolute totals). STOMP at `/ws`, JWT checked on CONNECT and membership on
+  SUBSCRIBE (`StompAuthInterceptor`); broadcast through `RoomBroadcaster`. Focus changes reach rooms via the
+  `FocusSessionChanged` event; do Redis writes and broadcasts after commit (`AfterCommit`). Timer state changes
+  only through the Lua compare-and-set in `RoomTimerService`, so several instances stay safe.
 - **Production**: `application-prod.yml` reads every secret from env vars with no defaults and requires
   `JWT_SECRET`. CORS origins accept patterns. Deployment steps are in `DEPLOY.md`.
 
@@ -91,7 +97,9 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   new app pages go inside the `<AppShell />` route and get a sidebar entry in `layout/navigation.ts`.
 - Tokens live in localStorage (`focusplan.auth`). Show dates/times in the user's `timezone`.
 - Checks: `npm run lint`, `npm test` (Vitest + Testing Library), `npm run build`.
-- Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`). Calendar days are
+- Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`, `rooms.ts`). Room live updates go
+  through `src/rooms` (`connectRoom`, `useRoom`); countdowns use the server's `remainingSeconds` plus
+  `performance.now()` since it arrived, never the device clock. Calendar days are
   `YYYY-MM-DD` strings handled by `src/lib/dates.ts` (never `new Date('YYYY-MM-DD')` in local time).
 - Focus timing: `useFocusSession()` shows the server's `focusedSeconds` plus time since the response; the
   client never totals time on its own clock. Goal colours are `--goal-<name>` tokens; always show the goal's

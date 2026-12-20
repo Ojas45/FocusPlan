@@ -17,6 +17,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
             "DB_URL=unused-overridden-by-testcontainers", "DB_USERNAME=unused", "DB_PASSWORD=unused",
+            "REDIS_URL=redis://unused-overridden-by-testcontainers:6379",
             "JWT_SECRET=prod-profile-test-secret-0123456789abcdef",
             "CORS_ALLOWED_ORIGINS=https://focusplan.example,https://focusplan-*.vercel.app"
         })

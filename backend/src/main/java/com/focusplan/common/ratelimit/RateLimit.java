@@ -13,6 +13,8 @@ public record RateLimit(String name, int max, Duration window) {
     /** Across everyone: caps mass account creation even if IPs are spoofed. */
     public static final RateLimit SIGNUP_GLOBAL = new RateLimit("signup-all", 300, Duration.ofHours(1));
     public static final RateLimit REFRESH_PER_IP = new RateLimit("refresh-ip", 120, Duration.ofMinutes(10));
+    /** Invite-code attempts per user, so codes can't be guessed by brute force. */
+    public static final RateLimit JOIN_ROOM_PER_USER = new RateLimit("join-room", 20, Duration.ofHours(1));
     /** Password checks when deleting an account, per user. */
     public static final RateLimit DELETE_ACCOUNT_PER_USER = new RateLimit("delete-account", 5, Duration.ofMinutes(15));
 }

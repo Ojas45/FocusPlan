@@ -6,6 +6,7 @@ import com.focusplan.common.ratelimit.RateLimit;
 import com.focusplan.common.ratelimit.RateLimiter;
 import java.time.ZoneId;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,11 +19,14 @@ public class UserService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final RateLimiter rateLimiter;
+    private final ApplicationEventPublisher events;
 
-    public UserService(UserRepository users, PasswordEncoder passwordEncoder, RateLimiter rateLimiter) {
+    public UserService(UserRepository users, PasswordEncoder passwordEncoder, RateLimiter rateLimiter,
+            ApplicationEventPublisher events) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -53,6 +57,8 @@ public class UserService {
         if (tooLong || !passwordEncoder.matches(password, user.getPasswordHash())) {
             throw new BadRequestException(WRONG_PASSWORD);
         }
+        // Listeners clean up in the same transaction first, e.g. rooms hand ownership to another member.
+        events.publishEvent(new AccountDeleting(id));
         users.delete(user);
         rateLimiter.reset(RateLimit.DELETE_ACCOUNT_PER_USER, id.toString());
     }

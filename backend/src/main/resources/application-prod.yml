@@ -9,6 +9,10 @@ spring:
       # Small pool: free-tier Postgres (Neon) caps connections, and one instance needs few.
       maximum-pool-size: ${DB_POOL_SIZE:5}
       connection-timeout: 10000 # ms
+  data:
+    redis:
+      # e.g. Render Key Value's internal URL (redis://red-...:6379), or rediss://... for TLS providers.
+      url: ${REDIS_URL}
 
 server:
   port: ${PORT:8080}

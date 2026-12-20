@@ -62,6 +62,19 @@ Another user's goal, task, block or session always answers 404.
 - `GET /api/v1/stats/week?start=` focus per day and per goal (default: this week, Monday first)
 - `GET /api/v1/stats/streak` current and longest run of days with ≥ 25 focus minutes
 
+### Rooms
+
+- `GET /api/v1/rooms`, `POST /api/v1/rooms` `{name}` → 201, `POST /api/v1/rooms/join` `{inviteCode}`
+- `GET /api/v1/rooms/{id}` (members with presence, timer, this week's leaderboard), `GET .../members`,
+  `GET .../leaderboard?week=`, `POST .../leave` (ownership passes on; the last one out deletes the room)
+- Group timer: `POST .../timer` `{focusMinutes, breakMinutes, rounds}` (owner), `DELETE .../timer` (owner),
+  `POST .../timer/join`, `POST .../timer/leave`. The server runs the phases and starts and ends real focus
+  sessions for everyone in the timer.
+- Live updates: STOMP over WebSocket at `/ws` (`Authorization: Bearer` on CONNECT), subscribe to
+  `/topic/rooms/{id}`, send `/app/rooms/{id}/ping` every 30 s to stay online. Messages have a `type`:
+  `presence`, `online`, `members`, `timer`, `leaderboard`.
+- Postgres holds rooms and members; Redis holds only live state (presence, online, timers, leaderboards).
+
 ## Deploy
 
 See [DEPLOY.md](DEPLOY.md) (Render + Neon + Vercel). CI runs on every push: `.github/workflows/ci.yml`.

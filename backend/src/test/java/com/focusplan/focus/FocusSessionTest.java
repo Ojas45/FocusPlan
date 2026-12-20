@@ -26,6 +26,15 @@ class FocusSessionTest {
     }
 
     @Test
+    void roundsToTheNearestSecond() {
+        // A room timer starts a session a few ms into its phase and ends it when the phase ends.
+        FocusSession s = new FocusSession(UUID.randomUUID(), null, 1, T0.plusMillis(9));
+        s.end(at(1));
+        assertThat(s.focusedSecondsAt(at(1))).isEqualTo(60);
+        assertThat(started().focusedSecondsAt(T0.plusMillis(1_400))).isEqualTo(1);
+    }
+
+    @Test
     void pausedTimeIsNotFocusTime() {
         FocusSession s = started();
         s.pause(at(10));

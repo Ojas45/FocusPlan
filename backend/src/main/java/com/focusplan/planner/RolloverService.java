@@ -32,7 +32,12 @@ public class RolloverService {
         this.clock = clock;
     }
 
+    /**
+     * Transactional itself: it calls {@link #rollOverAll()} on {@code this}, which bypasses the proxy, so
+     * that method's own {@code @Transactional} doesn't apply here.
+     */
     @Scheduled(cron = "${app.planner.rollover-cron:0 */15 * * * *}", zone = "UTC")
+    @Transactional
     public void scheduledRollover() {
         int moved = rollOverAll();
         if (moved > 0) {

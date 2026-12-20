@@ -3,8 +3,10 @@ import { AuthProvider } from './auth/AuthProvider'
 import { RedirectIfAuthenticated, RequireAuth } from './auth/RouteGuards'
 import { AppShell } from './layout/AppShell'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { RoomsPage } from './pages/app/pages'
 import { PrivacyPage } from './pages/legal/PrivacyPage'
+import { JoinRoomLink } from './pages/rooms/JoinRoomLink'
+import { RoomPage } from './pages/rooms/RoomPage'
+import { RoomsPage } from './pages/rooms/RoomsPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 import { FocusPage } from './pages/focus/FocusPage'
 import { PlannerPage } from './pages/planner/PlannerPage'
@@ -33,6 +35,8 @@ export function AppRoutes() {
           <Route path="/planner" element={<PlannerPage />} />
           <Route path="/focus" element={<FocusPage />} />
           <Route path="/rooms" element={<RoomsPage />} />
+          <Route path="/rooms/join/:code" element={<JoinRoomLink />} />
+          <Route path="/rooms/:roomId" element={<RoomPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />

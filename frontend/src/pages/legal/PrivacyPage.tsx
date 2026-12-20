@@ -40,6 +40,12 @@ export function PrivacyPage() {
             <strong>What you create:</strong> goals, tasks, time blocks and focus sessions, with their times.
           </li>
           <li>
+            <strong>Rooms you join:</strong> the other members of a room see a name made from the part of your email
+            before the @ (never the full address), whether you have the room open, and, while you focus, the title of
+            the task you’re on and how long is left. They also see your total focus minutes for the week on the room’s
+            leaderboard. Leave a room and none of this is shown to its members any more.
+          </li>
+          <li>
             <strong>Sign-in tokens:</strong> to keep you logged in, your browser keeps two tokens in its local storage.
             We keep only a hash of the long-lived one, so we can end sessions when you log out.
           </li>
@@ -59,6 +65,8 @@ export function PrivacyPage() {
         <h2>Where it lives</h2>
         <p>
           The website is served by Vercel. The app’s server runs on Render and the database on Neon, both in Singapore.
+          Live room status (who is online or focusing, the shared timer, weekly totals) is held briefly in a cache on
+          Render, also in Singapore; it expires on its own and is rebuilt from the database when needed.
           All traffic between your browser, the server and the database is encrypted (HTTPS/TLS).
         </p>
 

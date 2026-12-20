@@ -20,6 +20,7 @@ class RolloverIntegrationTests extends IntegrationTest {
     @Autowired TaskRepository tasks;
     @Autowired TaskService taskService;
     @Autowired TransactionTemplate tx;
+    @Autowired RolloverService rollover;
 
     private RolloverService rolloverAt(String instant) {
         return new RolloverService(users, tasks, Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
@@ -74,5 +75,17 @@ class RolloverIntegrationTests extends IntegrationTest {
         assertThat(load(skipped).getPlannedDate()).isEqualTo(march1);
         assertThat(load(future).getPlannedDate()).hasToString("2027-03-10");
         assertThat(load(future).getRolledOverCount()).isZero();
+    }
+
+    /** The way the scheduler calls it: through the bean, with no transaction around it. */
+    @Test
+    void theScheduledEntryPointRunsInItsOwnTransaction() {
+        TestUser user = newUser("UTC");
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        UUID yesterdays = task(user, "From yesterday", today.minusDays(1));
+
+        rollover.scheduledRollover();
+
+        assertThat(load(yesterdays).getPlannedDate()).isEqualTo(today);
     }
 }

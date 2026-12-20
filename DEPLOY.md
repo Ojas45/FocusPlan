@@ -5,6 +5,7 @@ Three free-tier services:
 | Part | Where | What runs |
 | --- | --- | --- |
 | Database | [Neon](https://neon.tech) | Postgres 16 |
+| Live state | [Render](https://render.com) Key Value | Redis-compatible cache for rooms (presence, timers, leaderboards) |
 | API | [Render](https://render.com) | `backend/Dockerfile` (Spring Boot, `prod` profile) |
 | Web app | [Vercel](https://vercel.com) | `frontend/` built with Vite |
 
@@ -34,6 +35,14 @@ Do the steps in this order: each one needs a value from the one before.
 You don't create any tables yourself. Flyway runs every migration in
 `backend/src/main/resources/db/migration` when the API starts.
 
+## 1b. Key Value (Redis): Render
+
+1. **New → Key Value**. Name it `focusplan-redis`, pick the **same region as the API** (Singapore), plan **Free**.
+2. Leave **Maxmemory policy** at the default. Nothing in it needs to survive a restart: it only holds live
+   room state with expiry times, and leaderboards are rebuilt from Postgres when missing.
+3. Once it's live, copy its **Internal Key Value URL** (`redis://red-...:6379`). It's only reachable from
+   services in the same Render region, so it needs no password; that's the value for `REDIS_URL` below.
+
 ## 2. API: Render
 
 1. **New → Web Service**, connect the GitHub repository.
@@ -53,6 +62,7 @@ You don't create any tables yourself. Flyway runs every migration in
    | `DB_PASSWORD` | from Neon |
    | `JWT_SECRET` | the secret you generated (at least 32 bytes) |
    | `CORS_ALLOWED_ORIGINS` | `https://focusplan.vercel.app,https://focusplan-*.vercel.app` |
+   | `REDIS_URL` | the Key Value's internal URL (`redis://red-...:6379`) |
 
    Optional: `DB_POOL_SIZE` (default 5). Render sets `PORT` itself and the app listens on it.
 4. Deploy. In the logs, look for Flyway applying the migrations and `Started FocusPlanApplication`.
@@ -61,6 +71,9 @@ You don't create any tables yourself. Flyway runs every migration in
 Notes:
 - `JWT_SECRET` must stay the same across deploys. Changing it logs everyone out once.
 - With the `prod` profile, Swagger UI and `/v3/api-docs` are switched off.
+- Rooms use a WebSocket at `wss://<api>/ws`. Its allowed origins are the same `CORS_ALLOWED_ORIGINS`, and the
+  site's CSP (`frontend/vercel.json`, `connect-src`) must list the `wss://` origin of the API.
+- On the free plan the API sleeps when idle; an open room reconnects by itself once it wakes.
 - The second CORS pattern lets Vercel preview deployments call the API. Leave it out if you don't use
   previews.
 
