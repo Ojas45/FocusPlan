@@ -150,11 +150,21 @@
 
 .lengths {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
   margin: 12px 0 16px;
   padding: 0;
   border: 0;
+}
+
+.custom {
+  margin: -4px 0 16px;
+}
+
+@media (max-width: 420px) {
+  .lengths {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .lengths legend {

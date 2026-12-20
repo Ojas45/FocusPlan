@@ -7,13 +7,17 @@ import { statsApi } from '../../api/stats'
 import { useAuth } from '../../auth/authContext'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
+import { TextField } from '../../components/Field'
 import { FullPageSpinner } from '../../components/Spinner'
 import { breakMinutesAfter, remainingSeconds } from '../../focus/timer'
 import { useFocusSession } from '../../focus/useFocusSession'
 import { formatClock, formatMinutes, todayIn } from '../../lib/dates'
+import { describeMinutes, parseMinutes } from '../../lib/minutes'
 import styles from './FocusPage.module.css'
 
 const LENGTHS = [15, 25, 50, 90]
+/** The backend's limit for one focus session. */
+const MAX_LENGTH = 240
 
 type Finished = { session: FocusSession; task?: Task; breakMinutes: number }
 type Break = { minutes: number; endsAt: number }
@@ -46,6 +50,9 @@ export function FocusPage() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [taskId, setTaskId] = useState('')
   const [length, setLength] = useState(25)
+  const [custom, setCustom] = useState(false)
+  const [customLength, setCustomLength] = useState('')
+  const [customError, setCustomError] = useState<string | null>(null)
   const [finished, setFinished] = useState<Finished | null>(null)
   const [pause, setPause] = useState<Break | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -99,10 +106,16 @@ export function FocusPage() {
   })
 
   async function start() {
+    const minutes = custom ? parseMinutes(customLength, MAX_LENGTH) : length
+    if (minutes === null) {
+      setCustomError('Enter minutes from 1 to 240, like 40 or 1h 15.')
+      return
+    }
+    setCustomError(null)
     setError(null)
     setFinished(null)
     setPause(null)
-    await focus.start({ taskId: taskId || undefined, plannedMinutes: length })
+    await focus.start({ taskId: taskId || undefined, plannedMinutes: minutes })
   }
 
   async function markTaskDone(t: Task) {
@@ -229,11 +242,49 @@ export function FocusPage() {
           <legend className={styles.fieldLabel}>Length</legend>
           {LENGTHS.map((m) => (
             <label key={m} className={styles.length}>
-              <input type="radio" name="length" value={m} checked={length === m} onChange={() => setLength(m)} />
+              <input
+                type="radio"
+                name="length"
+                value={m}
+                checked={!custom && length === m}
+                onChange={() => {
+                  setLength(m)
+                  setCustom(false)
+                  setCustomError(null)
+                }}
+              />
               <span className="tabular">{m} min</span>
             </label>
           ))}
+          <label className={styles.length}>
+            <input type="radio" name="length" value="custom" checked={custom} onChange={() => setCustom(true)} />
+            <span>Custom</span>
+          </label>
         </fieldset>
+        {custom && (
+          <div className={styles.custom}>
+            <TextField
+              label="Minutes"
+              value={customLength}
+              onChange={(e) => {
+                setCustomLength(e.target.value)
+                setCustomError(null)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void start()
+              }}
+              placeholder="e.g. 40 or 1h 15"
+              hint={
+                parseMinutes(customLength, MAX_LENGTH) !== null
+                  ? describeMinutes(parseMinutes(customLength, MAX_LENGTH)!)
+                  : 'Up to 4 hours.'
+              }
+              error={customError ?? undefined}
+              autoFocus
+              autoComplete="off"
+            />
+          </div>
+        )}
         <Button block onClick={() => void start()}>
           Start focus
         </Button>

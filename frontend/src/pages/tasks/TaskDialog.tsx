@@ -5,6 +5,7 @@ import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { SelectField, TextField } from '../../components/Field'
+import { describeMinutes, parseMinutes } from '../../lib/minutes'
 import styles from './TaskDialog.module.css'
 
 type Props = {
@@ -19,21 +20,27 @@ type Props = {
 }
 
 const ESTIMATES = [15, 25, 30, 45, 60, 90, 120]
+/** The backend's limit for an estimate: one day. */
+const MAX_ESTIMATE = 1440
+const CUSTOM = 'custom'
 
 export function TaskDialog({ task, date, goals, onClose, onSaved, onDeleted }: Props) {
   const [title, setTitle] = useState(task?.title ?? '')
   const [notes, setNotes] = useState(task?.notes ?? '')
   const [plannedDate, setPlannedDate] = useState(task?.plannedDate ?? date)
-  const [estimate, setEstimate] = useState(task?.estimatedMinutes ? String(task.estimatedMinutes) : '')
+  const initial = task?.estimatedMinutes ?? null
+  // A preset's minutes, '' for none, or CUSTOM with the typed value in customEstimate.
+  const [estimate, setEstimate] = useState(
+    initial === null ? '' : ESTIMATES.includes(initial) ? String(initial) : CUSTOM,
+  )
+  const [customEstimate, setCustomEstimate] = useState(
+    initial !== null && !ESTIMATES.includes(initial) ? String(initial) : '',
+  )
   const [goalId, setGoalId] = useState(task?.goalId ?? '')
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
 
-  // Keep a non-standard estimate selectable when editing.
-  const estimates = task?.estimatedMinutes && !ESTIMATES.includes(task.estimatedMinutes)
-    ? [...ESTIMATES, task.estimatedMinutes].sort((a, b) => a - b)
-    : ESTIMATES
   const visibleGoals = goals.filter((g) => !g.archived || g.id === task?.goalId)
 
   async function submit(e: FormEvent) {
@@ -42,11 +49,19 @@ export function TaskDialog({ task, date, goals, onClose, onSaved, onDeleted }: P
       setFieldErrors({ title: 'Give the task a name.' })
       return
     }
+    let estimatedMinutes: number | null = estimate && estimate !== CUSTOM ? Number(estimate) : null
+    if (estimate === CUSTOM) {
+      estimatedMinutes = parseMinutes(customEstimate, MAX_ESTIMATE)
+      if (estimatedMinutes === null) {
+        setFieldErrors({ estimatedMinutes: 'Enter minutes from 1 to 1440, like 40 or 1h 30.' })
+        return
+      }
+    }
     const input: TaskInput = {
       title: title.trim(),
       notes: notes.trim() || null,
       plannedDate,
-      estimatedMinutes: estimate ? Number(estimate) : null,
+      estimatedMinutes,
       goalId: goalId || null,
     }
     setSaving(true)
@@ -97,15 +112,42 @@ export function TaskDialog({ task, date, goals, onClose, onSaved, onDeleted }: P
             error={fieldErrors.plannedDate}
             required
           />
-          <SelectField label="Estimate" value={estimate} onChange={(e) => setEstimate(e.target.value)}>
+          <SelectField
+            label="Estimate"
+            value={estimate}
+            onChange={(e) => setEstimate(e.target.value)}
+            error={estimate === CUSTOM ? undefined : fieldErrors.estimatedMinutes}
+          >
             <option value="">None</option>
-            {estimates.map((m) => (
+            {ESTIMATES.map((m) => (
               <option key={m} value={m}>
-                {m < 60 ? `${m} min` : m % 60 === 0 ? `${m / 60} h` : `${Math.floor(m / 60)} h ${m % 60} min`}
+                {describeMinutes(m)}
               </option>
             ))}
+            <option value={CUSTOM}>Custom…</option>
           </SelectField>
         </div>
+        {estimate === CUSTOM && (
+          <TextField
+            label="Estimate in minutes"
+            value={customEstimate}
+            onChange={(e) => {
+              setCustomEstimate(e.target.value)
+              setFieldErrors((errors) => ({ ...errors, estimatedMinutes: '' }))
+            }}
+            inputMode="text"
+            placeholder="e.g. 40 or 1h 30"
+            hint={
+              parseMinutes(customEstimate, MAX_ESTIMATE) !== null
+                ? describeMinutes(parseMinutes(customEstimate, MAX_ESTIMATE)!)
+                : 'Minutes, or hours and minutes. Up to 24 h.'
+            }
+            error={fieldErrors.estimatedMinutes}
+            // Focus it when the user just picked Custom, not when the dialog opens on a custom estimate.
+            autoFocus={initial === null || ESTIMATES.includes(initial)}
+            autoComplete="off"
+          />
+        )}
         <SelectField label="Goal" value={goalId} onChange={(e) => setGoalId(e.target.value)}>
           <option value="">No goal</option>
           {visibleGoals.map((g) => (

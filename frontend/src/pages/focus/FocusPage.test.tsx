@@ -57,6 +57,26 @@ describe('FocusPage', () => {
     expect(JSON.parse(mock.history.post[0].data)).toEqual({ taskId: 't1', plannedMinutes: 50 })
   })
 
+  it('starts a session with a custom length', async () => {
+    mock.onGet('/focus/sessions/current').reply(204)
+    mock.onPost('/focus/sessions').reply(201, { ...running, focusedSeconds: 0, plannedMinutes: 75 })
+    renderAsUser(<FocusPage />)
+    await screen.findByRole('option', { name: 'Write spec' })
+    await userEvent.click(screen.getByLabelText('Custom'))
+
+    await userEvent.type(screen.getByLabelText('Minutes'), '300')
+    await userEvent.click(screen.getByRole('button', { name: 'Start focus' }))
+    expect(screen.getByText('Enter minutes from 1 to 240, like 40 or 1h 15.')).toBeInTheDocument()
+    expect(mock.history.post).toHaveLength(0)
+
+    await userEvent.clear(screen.getByLabelText('Minutes'))
+    await userEvent.type(screen.getByLabelText('Minutes'), '1h 15')
+    expect(screen.getByText('1 h 15 min')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Start focus' }))
+    expect(await screen.findByText('1:15:00')).toBeInTheDocument()
+    expect(JSON.parse(mock.history.post[0].data)).toEqual({ plannedMinutes: 75 })
+  })
+
   it('ends a session and offers a break', async () => {
     mock.onGet('/focus/sessions/current').reply(200, running)
     mock.onPost('/focus/sessions/s1/end').reply(200, { ...running, status: 'COMPLETED', focusedSeconds: 1500, endedAt: 'x' })
