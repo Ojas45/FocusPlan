@@ -11,11 +11,13 @@ import { TextField } from '../../components/Field'
 import { FullPageSpinner } from '../../components/Spinner'
 import { breakMinutesAfter, remainingSeconds } from '../../focus/timer'
 import { useFocusSession } from '../../focus/useFocusSession'
-import { formatClock, formatMinutes, todayIn } from '../../lib/dates'
+import { addDays, formatClock, formatDay, formatMinutes, todayIn } from '../../lib/dates'
 import { describeMinutes, parseMinutes } from '../../lib/minutes'
 import styles from './FocusPage.module.css'
 
 const LENGTHS = [15, 25, 50, 90]
+/** The picker offers today's open tasks and those planned for the next few days. */
+const DAYS_AHEAD = 6
 /** The backend's limit for one focus session. */
 const MAX_LENGTH = 240
 
@@ -60,7 +62,7 @@ export function FocusPage() {
 
   useEffect(() => {
     plannerApi
-      .tasks(today, today)
+      .tasks(today, addDays(today, DAYS_AHEAD))
       .then(setTasks)
       .catch(() => {})
   }, [today])
@@ -217,6 +219,33 @@ export function FocusPage() {
 
   // 4. Idle: choose what to focus on.
   const open = tasks.filter((t) => t.status === 'TODO')
+  const byDay: [string, Task[]][] = []
+  for (const t of [...open].sort((a, b) => a.plannedDate.localeCompare(b.plannedDate) || a.position - b.position)) {
+    const last = byDay.at(-1)
+    if (last && last[0] === t.plannedDate) last[1].push(t)
+    else byDay.push([t.plannedDate, [t]])
+  }
+
+  function dayLabel(day: string): string {
+    if (day === today) return 'Today'
+    if (day === addDays(today, 1)) return 'Tomorrow'
+    return formatDay(day, { weekday: 'long', day: 'numeric', month: 'short' })
+  }
+
+  /** Picks a task and, if it has an estimate that fits one session, uses that as the length. */
+  function chooseTask(id: string) {
+    setTaskId(id)
+    const minutes = open.find((t) => t.id === id)?.estimatedMinutes
+    if (!minutes || minutes > MAX_LENGTH) return
+    setCustomError(null)
+    if (LENGTHS.includes(minutes)) {
+      setLength(minutes)
+      setCustom(false)
+    } else {
+      setCustom(true)
+      setCustomLength(String(minutes))
+    }
+  }
   return (
     <div className={styles.page}>
       {shownError && <Alert>{shownError}</Alert>}
@@ -225,17 +254,21 @@ export function FocusPage() {
         <label className={styles.fieldLabel} htmlFor="focus-task">
           Task
         </label>
-        <select id="focus-task" className={styles.select} value={taskId} onChange={(e) => setTaskId(e.target.value)}>
+        <select id="focus-task" className={styles.select} value={taskId} onChange={(e) => chooseTask(e.target.value)}>
           <option value="">No particular task</option>
-          {open.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.title}
-            </option>
+          {byDay.map(([day, list]) => (
+            <optgroup key={day} label={dayLabel(day)}>
+              {list.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.estimatedMinutes ? `${t.title} (${formatMinutes(t.estimatedMinutes)})` : t.title}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         {open.length === 0 && (
           <p className={styles.hint}>
-            Nothing left on today’s list. <Link to="/today">Add a task</Link> to track focus against it.
+            Nothing planned for this week. <Link to="/planner">Add a task</Link> to track focus against it.
           </p>
         )}
         <fieldset className={styles.lengths}>

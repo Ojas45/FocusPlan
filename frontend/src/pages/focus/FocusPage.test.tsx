@@ -77,6 +77,32 @@ describe('FocusPage', () => {
     expect(JSON.parse(mock.history.post[0].data)).toEqual({ plannedMinutes: 75 })
   })
 
+  it('offers the coming days\' tasks, grouped by day, and uses a task\'s estimate as the length', async () => {
+    mock.onGet('/focus/sessions/current').reply(204)
+    mock.onGet('/tasks').reply(200, [
+      { id: 't2', title: 'Backend lectures', plannedDate: '2099-01-02', estimatedMinutes: 120, status: 'TODO', position: 0, rolledOverCount: 0, createdAt: '' },
+      { id: 't3', title: 'Apply for jobs', plannedDate: '2099-01-02', estimatedMinutes: 50, status: 'TODO', position: 1, rolledOverCount: 0, createdAt: '' },
+      { id: 't4', title: 'Done already', plannedDate: '2099-01-02', status: 'DONE', position: 2, rolledOverCount: 0, createdAt: '' },
+    ])
+    mock.onPost('/focus/sessions').reply(201, { ...running, taskId: 't2', focusedSeconds: 0, plannedMinutes: 120 })
+    renderAsUser(<FocusPage />)
+
+    const option = await screen.findByRole('option', { name: 'Backend lectures (2h)' })
+    expect(option.parentElement?.tagName).toBe('OPTGROUP')
+    expect(screen.queryByRole('option', { name: /Done already/ })).not.toBeInTheDocument()
+    const params = mock.history.get.find((r) => r.url === '/tasks')!.params
+    expect(params.to > params.from).toBe(true)
+
+    await userEvent.selectOptions(screen.getByLabelText('Task'), 't3')
+    expect(screen.getByLabelText('50 min')).toBeChecked()
+    await userEvent.selectOptions(screen.getByLabelText('Task'), 't2')
+    expect(screen.getByLabelText('Custom')).toBeChecked()
+    expect(screen.getByLabelText('Minutes')).toHaveValue('120')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Start focus' }))
+    expect(JSON.parse(mock.history.post[0].data)).toEqual({ taskId: 't2', plannedMinutes: 120 })
+  })
+
   it('ends a session and offers a break', async () => {
     mock.onGet('/focus/sessions/current').reply(200, running)
     mock.onPost('/focus/sessions/s1/end').reply(200, { ...running, status: 'COMPLETED', focusedSeconds: 1500, endedAt: 'x' })
