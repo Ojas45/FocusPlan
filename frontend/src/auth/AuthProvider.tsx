@@ -71,9 +71,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [signOutLocally])
 
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await authApi.deleteAccount(password)
+      tokenStore.clear()
+      signOutLocally('Your account and all of its data have been deleted.')
+    },
+    [signOutLocally],
+  )
+
   const value = useMemo(
-    () => ({ status, user, notice, login, signup, logout }),
-    [status, user, notice, login, signup, logout],
+    () => ({ status, user, notice, login, signup, logout, deleteAccount }),
+    [status, user, notice, login, signup, logout, deleteAccount],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

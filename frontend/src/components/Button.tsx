@@ -3,7 +3,7 @@ import { Spinner } from './Spinner'
 import styles from './Button.module.css'
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'ghost'
+  variant?: 'primary' | 'ghost' | 'danger'
   loading?: boolean
   block?: boolean
 }

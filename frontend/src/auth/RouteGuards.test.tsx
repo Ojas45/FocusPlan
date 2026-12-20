@@ -12,6 +12,7 @@ function renderAt(path: string, status: AuthStatus, state?: unknown) {
     login: async () => {},
     signup: async () => {},
     logout: async () => {},
+    deleteAccount: async () => {},
   }
   return render(
     <AuthContext.Provider value={value}>

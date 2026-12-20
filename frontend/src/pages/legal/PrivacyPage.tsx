@@ -1,0 +1,92 @@
+import { Link } from 'react-router'
+import { useAuth } from '../../auth/authContext'
+import { Logo } from '../../components/Logo'
+import styles from './PrivacyPage.module.css'
+
+const UPDATED = '20 December 2026'
+/** Optional contact address for privacy questions, set at build time. */
+const CONTACT = import.meta.env.VITE_CONTACT_EMAIL
+
+/** Plain-language privacy policy. Keep it true to what the code does: update it with any change in data use. */
+export function PrivacyPage() {
+  const { status } = useAuth()
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <Link to="/" aria-label="FocusPlan home">
+          <Logo />
+        </Link>
+        <Link to={status === 'authenticated' ? '/today' : '/'}>{status === 'authenticated' ? 'Back to the app' : 'Home'}</Link>
+      </header>
+
+      <main className={styles.content}>
+        <h1>Privacy policy</h1>
+        <p className={styles.updated}>
+          Last updated <time dateTime="2026-12-20">{UPDATED}</time>
+        </p>
+
+        <p>
+          FocusPlan is a small personal planning app. This page explains what it stores about you, why, and how to
+          remove it. The short version: only what the app needs to work, nothing sold, no ads, no trackers.
+        </p>
+
+        <h2>What we store</h2>
+        <ul>
+          <li>
+            <strong>Your account:</strong> your email address and your time zone. Your password is never stored, only
+            a one-way hash of it (bcrypt), so no one can read it back, including us.
+          </li>
+          <li>
+            <strong>What you create:</strong> goals, tasks, time blocks and focus sessions, with their times.
+          </li>
+          <li>
+            <strong>Sign-in tokens:</strong> to keep you logged in, your browser keeps two tokens in its local storage.
+            We keep only a hash of the long-lived one, so we can end sessions when you log out.
+          </li>
+          <li>
+            <strong>Technical logs:</strong> like any website, our hosting providers record requests, including IP
+            addresses, to run and protect the service. To slow down password guessing, the app also counts recent
+            sign-in attempts per IP address and email. Those counts are kept in memory only and cleared within a day.
+          </li>
+        </ul>
+
+        <h2>What we don’t do</h2>
+        <ul>
+          <li>No advertising, no analytics or tracking scripts, and no cookies.</li>
+          <li>We don’t sell or share your data, and we don’t use it for anything other than running FocusPlan.</li>
+        </ul>
+
+        <h2>Where it lives</h2>
+        <p>
+          The website is served by Vercel. The app’s server runs on Render and the database on Neon, both in Singapore.
+          All traffic between your browser, the server and the database is encrypted (HTTPS/TLS).
+        </p>
+
+        <h2>How long we keep it</h2>
+        <p>
+          As long as you have an account. When you delete it, your account and everything in it are removed from the
+          database immediately. Our database provider keeps short-lived recovery copies, which expire within days.
+        </p>
+
+        <h2>Your choices</h2>
+        <ul>
+          <li>You can see and edit everything you’ve created in the app itself.</li>
+          <li>
+            You can delete your account at any time in{' '}
+            {status === 'authenticated' ? <Link to="/settings">Settings</Link> : 'Settings'}. It takes effect straight
+            away.
+          </li>
+          {CONTACT && (
+            <li>
+              For anything else, like a copy of your data or a question about this policy, email{' '}
+              <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+            </li>
+          )}
+        </ul>
+
+        <h2>Changes</h2>
+        <p>If this policy changes, this page will be updated and the date at the top will change.</p>
+      </main>
+    </div>
+  )
+}

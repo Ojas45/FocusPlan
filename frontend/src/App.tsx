@@ -4,6 +4,8 @@ import { RedirectIfAuthenticated, RequireAuth } from './auth/RouteGuards'
 import { AppShell } from './layout/AppShell'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RoomsPage } from './pages/app/pages'
+import { PrivacyPage } from './pages/legal/PrivacyPage'
+import { SettingsPage } from './pages/settings/SettingsPage'
 import { FocusPage } from './pages/focus/FocusPage'
 import { PlannerPage } from './pages/planner/PlannerPage'
 import { StatsPage } from './pages/stats/StatsPage'
@@ -16,6 +18,9 @@ import { ThemeProvider } from './theme/ThemeProvider'
 export function AppRoutes() {
   return (
     <Routes>
+      {/* Public whether or not you're logged in. */}
+      <Route path="/privacy" element={<PrivacyPage />} />
+
       <Route element={<RedirectIfAuthenticated />}>
         <Route index element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -29,6 +34,7 @@ export function AppRoutes() {
           <Route path="/focus" element={<FocusPage />} />
           <Route path="/rooms" element={<RoomsPage />} />
           <Route path="/stats" element={<StatsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

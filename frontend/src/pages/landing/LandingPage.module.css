@@ -196,6 +196,20 @@
   font-size: 14px;
 }
 
+.footerMeta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.footerMeta a {
+  color: inherit;
+}
+
+.footerMeta a:hover {
+  color: var(--text);
+}
+
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);

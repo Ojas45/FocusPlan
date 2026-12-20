@@ -41,6 +41,7 @@ class AuthWebTest {
     @MockitoBean AuthService authService;
     @MockitoBean UserService userService;
     @MockitoBean JwtDecoder jwtDecoder;
+    @MockitoBean com.focusplan.common.ratelimit.RateLimiter rateLimiter;
 
     @Test
     void signupReturns201WithTheUser() throws Exception {

@@ -66,6 +66,9 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   surefire system properties and call the job directly with a fixed `Clock`.
 - **Day boundaries**: a user's "day" is a `LocalDate` in their timezone (`UserService.zoneOf`). Focus time
   belongs to the local day the session started. Aggregates (stats) are single SQL queries via `JdbcClient`.
+- **Rate limits**: `common/ratelimit` (`RateLimiter` + named `RateLimit`s), in memory, so per instance. Login,
+  signup, refresh and account deletion are limited; 429s carry `Retry-After`. Tests run with
+  `app.rate-limit.enabled=false` (surefire) and `RateLimitIntegrationTests` switches it back on.
 - **Production**: `application-prod.yml` reads every secret from env vars with no defaults and requires
   `JWT_SECRET`. CORS origins accept patterns. Deployment steps are in `DEPLOY.md`.
 
@@ -93,6 +96,10 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
 - Focus timing: `useFocusSession()` shows the server's `focusedSeconds` plus time since the response; the
   client never totals time on its own clock. Goal colours are `--goal-<name>` tokens; always show the goal's
   name next to its colour.
+- Security headers (CSP, HSTS, ...) live in `frontend/vercel.json`; `npm run preview` serves the build with the
+  same headers. CSP allows no inline scripts or `<style>`, so put scripts in files (`public/theme-init.js`) and
+  styles in CSS modules; a new API or asset origin must be added to `connect-src`/`img-src` there.
+- `/privacy` (`pages/legal`) describes exactly what data the app keeps; update it with any change in data use.
 - Production builds read `VITE_API_URL` (the API origin); unset in dev. Page tests use `renderAsUser`
   (`src/test/renderApp.tsx`) with axios-mock-adapter on `api`.
 

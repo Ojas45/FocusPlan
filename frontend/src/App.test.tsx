@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from './App'
@@ -13,6 +13,7 @@ function renderAt(path: string, status: AuthStatus) {
     login: async () => {},
     signup: async () => {},
     logout: async () => {},
+    deleteAccount: async () => {},
   }
   return render(
     <ThemeProvider>
@@ -36,5 +37,19 @@ describe('routes', () => {
     renderAt('/', 'authenticated')
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
     expect(screen.queryByText('Give every hour a job.')).not.toBeInTheDocument()
+  })
+
+  it('shows the privacy policy to visitors and to logged-in users', () => {
+    renderAt('/privacy', 'anonymous')
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument()
+    cleanup()
+    renderAt('/privacy', 'authenticated')
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
+  })
+
+  it('links the privacy policy from the landing page', () => {
+    renderAt('/', 'anonymous')
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
   })
 })

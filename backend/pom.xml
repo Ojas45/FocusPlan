@@ -135,6 +135,8 @@
                         <app.planner.rollover-cron>-</app.planner.rollover-cron>
                         <app.auth.token-cleanup-cron>-</app.auth.token-cleanup-cron>
                         <app.focus.stale-check-cron>-</app.focus.stale-check-cron>
+                        <!-- Tests sign up many users from one IP; RateLimitIntegrationTests turns limits back on. -->
+                        <app.rate-limit.enabled>false</app.rate-limit.enabled>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

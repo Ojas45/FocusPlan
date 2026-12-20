@@ -92,7 +92,10 @@ export function LandingPage() {
 
       <footer className={styles.footer}>
         <Logo />
-        <span>© {YEAR} FocusPlan</span>
+        <div className={styles.footerMeta}>
+          <Link to="/privacy">Privacy</Link>
+          <span>© {YEAR} FocusPlan</span>
+        </div>
       </footer>
     </div>
   )

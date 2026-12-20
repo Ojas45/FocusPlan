@@ -101,6 +101,9 @@ export function SignupPage() {
         <Button type="submit" block loading={submitting} className={styles.submit}>
           Create account
         </Button>
+        <p className={styles.legal}>
+          See how your data is handled in the <Link to="/privacy">privacy policy</Link>.
+        </p>
       </form>
     </AuthLayout>
   )

@@ -1,0 +1,18 @@
+package com.focusplan.common.ratelimit;
+
+import java.time.Duration;
+
+/** At most {@code max} events per {@code window} for one key (an IP, an email, a user id...). */
+public record RateLimit(String name, int max, Duration window) {
+
+    /** Per client IP. Best effort: behind a proxy the IP comes from X-Forwarded-For, which clients can vary. */
+    public static final RateLimit LOGIN_PER_IP = new RateLimit("login-ip", 30, Duration.ofMinutes(10));
+    /** Failed logins per account. Keyed by email, so changing IPs doesn't help a password guesser. */
+    public static final RateLimit LOGIN_FAILURES_PER_EMAIL = new RateLimit("login-email", 5, Duration.ofMinutes(15));
+    public static final RateLimit SIGNUP_PER_IP = new RateLimit("signup-ip", 10, Duration.ofHours(1));
+    /** Across everyone: caps mass account creation even if IPs are spoofed. */
+    public static final RateLimit SIGNUP_GLOBAL = new RateLimit("signup-all", 300, Duration.ofHours(1));
+    public static final RateLimit REFRESH_PER_IP = new RateLimit("refresh-ip", 120, Duration.ofMinutes(10));
+    /** Password checks when deleting an account, per user. */
+    public static final RateLimit DELETE_ACCOUNT_PER_USER = new RateLimit("delete-account", 5, Duration.ofMinutes(15));
+}

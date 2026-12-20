@@ -11,6 +11,8 @@ export type AuthContextValue = {
   login: (input: LoginInput) => Promise<void>
   signup: (input: SignupInput) => Promise<void>
   logout: () => Promise<void>
+  /** Deletes the account (needs the password), then signs out with a notice. */
+  deleteAccount: (password: string) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

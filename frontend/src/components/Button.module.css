@@ -39,6 +39,15 @@
   color: var(--text);
 }
 
+.danger {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
 .block {
   width: 100%;
 }

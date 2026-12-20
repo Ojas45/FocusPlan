@@ -1,4 +1,4 @@
-import { FocusIcon, PlannerIcon, RoomsIcon, StatsIcon, TodayIcon } from '../components/icons'
+import { FocusIcon, PlannerIcon, RoomsIcon, SettingsIcon, StatsIcon, TodayIcon } from '../components/icons'
 
 export const NAV_ITEMS = [
   { to: '/today', label: 'Today', Icon: TodayIcon },
@@ -6,4 +6,5 @@ export const NAV_ITEMS = [
   { to: '/focus', label: 'Focus', Icon: FocusIcon },
   { to: '/rooms', label: 'Rooms', Icon: RoomsIcon },
   { to: '/stats', label: 'Stats', Icon: StatsIcon },
+  { to: '/settings', label: 'Settings', Icon: SettingsIcon },
 ] as const

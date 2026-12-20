@@ -32,6 +32,11 @@ export const authApi = {
     }
   },
 
+  /** Permanently deletes the account and all its data. Doesn't touch local tokens; the caller signs out. */
+  async deleteAccount(password: string): Promise<void> {
+    await api.delete('/users/me', { data: { password } })
+  },
+
   async me(): Promise<User> {
     const { data } = await api.get<User>('/users/me')
     return data

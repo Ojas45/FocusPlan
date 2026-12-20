@@ -32,6 +32,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     public record FieldViolation(String field, String message) {}
 
+    @ExceptionHandler(TooManyRequestsException.class)
+    ResponseEntity<ProblemDetail> handleTooManyRequests(TooManyRequestsException ex, HttpServletRequest request) {
+        long seconds = Math.max(1, (ex.getRetryAfter().toMillis() + 999) / 1000);
+        return ResponseEntity.status(ex.getStatus())
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(seconds))
+                .body(problem(ex.getStatus(), ex.getMessage(), request));
+    }
+
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApi(ApiException ex, HttpServletRequest request) {
         return problem(ex.getStatus(), ex.getMessage(), request);
