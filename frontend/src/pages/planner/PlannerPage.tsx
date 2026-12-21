@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { useDataChanged } from '../../lib/dataEvents'
 import { Link } from 'react-router'
 import { describeError } from '../../api/errors'
 import { plannerApi, type Goal, type Task } from '../../api/planner'
@@ -49,6 +50,10 @@ export function PlannerPage() {
   useEffect(() => {
     plannerApi.goals(true).then(setGoals).catch((e) => setError(describeError(e).message))
   }, [])
+
+  useDataChanged(() => {
+    plannerApi.tasks(start, end).then(setTasks).catch((e) => setError(describeError(e).message))
+  })
 
   function goToWeek(newStart: string) {
     setTasks(null)

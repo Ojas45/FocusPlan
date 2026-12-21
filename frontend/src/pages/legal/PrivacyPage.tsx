@@ -38,18 +38,22 @@ export function PrivacyPage() {
           </li>
           <li>
             <strong>What you create:</strong> goals, tasks (with their priority and deadline), time blocks (including
-            busy and preferred times), focus sessions with their times, your planner settings, and the weekly reviews
-            written for you.
+            busy and preferred times), focus sessions with their times, your planner settings, the weekly reviews
+            written for you, and your chats with the assistant (you can delete any chat in the assistant panel).
           </li>
           <li>
             <strong>AI features, only when you use them:</strong> when you ask for a goal to be broken down, the goal,
             its deadline and any notes you add are sent to the AI service FocusPlan uses to suggest tasks (the app names
             it next to the button that sends it, for example Groq or xAI); nothing is saved
             until you confirm the tasks. A weekly review sends that week’s totals: focus minutes per day and per goal
-            (with goal names), task counts, your streak and how your estimates compare with the time you spent. Task
-            names, notes and your email are never sent. Sunday reviews are off unless you turn them on. That service
+            (with goal names), task counts, your streak and how your estimates compare with the time you spent; task
+            names are not sent for reviews. Sunday reviews are off unless you turn them on. When you message the
+            assistant, your message, the recent messages of that chat, and a summary of your planner are sent: goal
+            names, tasks from two weeks ago to four weeks ahead (names, days, estimates, priorities, deadlines), your
+            calendar for the next week, your settings and your focus totals. Task notes and your email are never
+            sent. The assistant only suggests changes; nothing changes until you press Apply. That service
             processes what it is sent to answer the request, under its own privacy terms. To keep the AI fair to share,
-            we count your AI requests per day.
+            we count your AI requests and assistant messages per day.
           </li>
           <li>
             <strong>Rooms you join:</strong> the other members of a room see a name made from the part of your email
@@ -79,7 +83,7 @@ export function PrivacyPage() {
           The website is served by Vercel. The app’s server runs on Render and the database on Neon, both in Singapore.
           Live room status (who is online or focusing, the shared timer, weekly totals) is held briefly in a cache on
           Render, also in Singapore; it expires on its own and is rebuilt from the database when needed, and so is
-          the count of your AI requests for the day. AI requests are processed by the AI service, outside Singapore (usually in the United States).
+          the counts of your AI requests and assistant messages for the day. AI requests are processed by the AI service, outside Singapore (usually in the United States).
           All traffic between your browser, the server and the database is encrypted (HTTPS/TLS).
         </p>
 

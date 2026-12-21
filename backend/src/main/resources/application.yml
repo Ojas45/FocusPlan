@@ -84,6 +84,8 @@ app:
     effort: ${AI_EFFORT:medium}
     # AI requests (goal breakdowns, on-demand reviews) per user per local day.
     daily-limit: ${AI_DAILY_LIMIT:10}
+    # Assistant chat messages per user per day, counted apart from the limit above.
+    chat-daily-limit: ${AI_CHAT_DAILY_LIMIT:40}
     timeout: 90s
     # Hourly; writes reviews where it's Sunday evening.
     weekly-review-cron: "0 5 * * * *"

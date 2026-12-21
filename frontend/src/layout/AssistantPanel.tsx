@@ -1,0 +1,324 @@
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { aiApi, type AiStatus } from '../api/ai'
+import { chatApi, type ChatAction, type ChatMessage, type ChatSummary } from '../api/chat'
+import { describeError } from '../api/errors'
+import { Alert } from '../components/Alert'
+import { Button } from '../components/Button'
+import { CloseIcon, SendIcon } from '../components/icons'
+import { Spinner } from '../components/Spinner'
+import { notifyDataChanged } from '../lib/dataEvents'
+import styles from './AssistantPanel.module.css'
+
+const STARTERS = [
+  "What's on my plate this week?",
+  'Am I taking on too much tomorrow?',
+  'Help me break a goal into tasks',
+  'Plan my week around my classes',
+]
+
+const STATUS_LABEL: Record<ChatAction['status'], string> = {
+  PROPOSED: '',
+  APPLIED: 'Applied',
+  DISMISSED: 'Dismissed',
+}
+
+type Props = { open: boolean; onClose: () => void }
+
+/** The planning assistant: a chat that can read the planner and suggest changes the user applies. */
+export function AssistantPanel({ open, onClose }: Props) {
+  const [status, setStatus] = useState<AiStatus | null>(null)
+  const [chats, setChats] = useState<ChatSummary[]>([])
+  const [chatId, setChatId] = useState<string | null>(null)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [draft, setDraft] = useState('')
+  const [sending, setSending] = useState(false)
+  const [busyAction, setBusyAction] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loaded, setLoaded] = useState(false)
+  const listRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    if (!open || loaded) return
+    let cancelled = false
+    Promise.all([aiApi.status(), chatApi.list()])
+      .then(([s, c]) => {
+        if (cancelled) return
+        setStatus(s)
+        setChats(c)
+        setLoaded(true)
+      })
+      .catch((e) => !cancelled && setError(describeError(e).message))
+    return () => {
+      cancelled = true
+    }
+  }, [open, loaded])
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus()
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  useEffect(() => {
+    const list = listRef.current
+    if (list) list.scrollTop = list.scrollHeight
+  }, [messages, sending])
+
+  async function openChat(id: string) {
+    setError(null)
+    if (!id) {
+      setChatId(null)
+      setMessages([])
+      return
+    }
+    try {
+      const chat = await chatApi.get(id)
+      setChatId(chat.id)
+      setMessages(chat.messages)
+    } catch (e) {
+      setError(describeError(e).message)
+    }
+  }
+
+  function newChat() {
+    setChatId(null)
+    setMessages([])
+    setError(null)
+    inputRef.current?.focus()
+  }
+
+  async function deleteChat() {
+    if (!chatId) return
+    setError(null)
+    try {
+      await chatApi.remove(chatId)
+      setChats((list) => list.filter((c) => c.id !== chatId))
+      newChat()
+    } catch (e) {
+      setError(describeError(e).message)
+    }
+  }
+
+  async function send(text: string) {
+    const message = text.trim()
+    if (!message || sending) return
+    setError(null)
+    setSending(true)
+    setDraft('')
+    const pending: ChatMessage = {
+      id: 'pending',
+      role: 'USER',
+      content: message,
+      actions: [],
+      createdAt: new Date().toISOString(),
+    }
+    setMessages((list) => [...list, pending])
+    try {
+      const result = await chatApi.send(message, chatId)
+      setChatId(result.chat.id)
+      setMessages((list) => [...list.filter((m) => m.id !== 'pending'), result.message, result.reply])
+      setChats((list) => [result.chat, ...list.filter((c) => c.id !== result.chat.id)])
+      setStatus((s) => (s ? { ...s, chatMessagesLeftToday: result.messagesLeftToday } : s))
+    } catch (e) {
+      setMessages((list) => list.filter((m) => m.id !== 'pending'))
+      setDraft(message)
+      setError(describeError(e).message)
+    } finally {
+      setSending(false)
+      inputRef.current?.focus()
+    }
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    void send(draft)
+  }
+
+  function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault()
+      void send(draft)
+    }
+  }
+
+  async function act(message: ChatMessage, index: number, what: 'apply' | 'dismiss') {
+    if (!chatId) return
+    setError(null)
+    setBusyAction(`${message.id}:${index}`)
+    try {
+      const updated = await (what === 'apply'
+        ? chatApi.apply(chatId, message.id, index)
+        : chatApi.dismiss(chatId, message.id, index))
+      setMessages((list) => list.map((m) => (m.id === updated.id ? updated : m)))
+      if (what === 'apply') notifyDataChanged()
+    } catch (e) {
+      setError(describeError(e).message)
+    } finally {
+      setBusyAction(null)
+    }
+  }
+
+  async function applyAll(message: ChatMessage) {
+    for (let i = 0; i < message.actions.length; i++) {
+      if (message.actions[i].status === 'PROPOSED') await act(message, i, 'apply')
+    }
+  }
+
+  const unavailable = status !== null && !status.available
+
+  return (
+    <aside
+      id="assistant"
+      className={styles.panel}
+      data-open={open}
+      aria-label="Assistant"
+      aria-hidden={!open}
+    >
+      <header className={styles.header}>
+        <h2 className={styles.title}>Assistant</h2>
+        <button type="button" className={styles.iconButton} onClick={onClose} aria-label="Close assistant">
+          <CloseIcon />
+        </button>
+      </header>
+
+      <div className={styles.chatBar}>
+        <label className={styles.visuallyHidden} htmlFor="assistant-chat">
+          Chat
+        </label>
+        <select
+          id="assistant-chat"
+          className={styles.select}
+          value={chatId ?? ''}
+          onChange={(e) => void openChat(e.target.value)}
+        >
+          <option value="">New chat</option>
+          {chats.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.title}
+            </option>
+          ))}
+        </select>
+        <Button variant="ghost" onClick={newChat} disabled={!chatId}>
+          New
+        </Button>
+        <Button variant="ghost" onClick={() => void deleteChat()} disabled={!chatId}>
+          Delete
+        </Button>
+      </div>
+
+      <div className={styles.messages} ref={listRef} aria-live="polite">
+        {unavailable ? (
+          <p className={styles.empty}>The assistant isn&rsquo;t set up on this server yet.</p>
+        ) : messages.length === 0 && !sending ? (
+          <div className={styles.intro}>
+            <p>
+              Ask about your plan, think a goal through, or ask for changes. Nothing changes until you press Apply on a
+              suggestion.
+            </p>
+            <div className={styles.starters}>
+              {STARTERS.map((s) => (
+                <button key={s} type="button" className={styles.starter} onClick={() => void send(s)} disabled={!loaded}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((m) => (
+            <div key={m.id} className={m.role === 'USER' ? styles.mine : styles.theirs}>
+              <p className={styles.text}>{m.content}</p>
+              {m.actions.length > 0 && (
+                <ul className={styles.actions}>
+                  {m.actions.map((a, i) => (
+                    <li key={i} className={styles.action} data-status={a.status}>
+                      <span className={styles.actionText}>{a.summary}</span>
+                      {a.status === 'PROPOSED' ? (
+                        <span className={styles.actionButtons}>
+                          <Button
+                            onClick={() => void act(m, i, 'apply')}
+                            loading={busyAction === `${m.id}:${i}`}
+                            disabled={busyAction !== null}
+                          >
+                            Apply
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            onClick={() => void act(m, i, 'dismiss')}
+                            disabled={busyAction !== null}
+                          >
+                            Dismiss
+                          </Button>
+                        </span>
+                      ) : (
+                        <span className={styles.actionStatus}>
+                          {STATUS_LABEL[a.status]}
+                          {a.result ? ` \u00b7 ${a.result}` : ''}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {m.actions.filter((a) => a.status === 'PROPOSED').length > 1 && (
+                <Button variant="ghost" onClick={() => void applyAll(m)} disabled={busyAction !== null}>
+                  Apply all
+                </Button>
+              )}
+            </div>
+          ))
+        )}
+        {sending && (
+          <div className={styles.theirs}>
+            <Spinner label="Writing a reply" />
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <div className={styles.error}>
+          <Alert>{error}</Alert>
+        </div>
+      )}
+
+      <form className={styles.composer} onSubmit={onSubmit}>
+        <div className={styles.inputRow}>
+          <label className={styles.visuallyHidden} htmlFor="assistant-input">
+            Message
+          </label>
+          <textarea
+            id="assistant-input"
+            ref={inputRef}
+            className={styles.input}
+            rows={2}
+            maxLength={2000}
+            placeholder="Ask about your plan, or ask for a change"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onKeyDown}
+            disabled={unavailable}
+          />
+          <button
+            type="submit"
+            className={styles.send}
+            disabled={!draft.trim() || sending || unavailable}
+            aria-label="Send"
+          >
+            <SendIcon />
+          </button>
+        </div>
+        {status?.available && (
+          <p className={styles.note}>
+            Your messages and your tasks, goals and calendar (titles, days, times, estimates; not notes) are sent to{' '}
+            {status.provider}. {status.chatMessagesLeftToday} messages left today.
+          </p>
+        )}
+      </form>
+    </aside>
+  )
+}

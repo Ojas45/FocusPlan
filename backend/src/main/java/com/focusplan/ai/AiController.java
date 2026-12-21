@@ -41,13 +41,14 @@ public class AiController {
     }
 
     /** @param provider who answers AI requests, shown next to the buttons that send text to it */
-    public record AiStatus(boolean available, String provider, int requestsLeftToday, double estimateRatio,
-            int estimateSamples) {}
+    public record AiStatus(boolean available, String provider, int requestsLeftToday, int chatMessagesLeftToday,
+            double estimateRatio, int estimateSamples) {}
 
     @GetMapping("/status")
     public AiStatus status(@CurrentUserId UUID userId) {
         EstimateCalibration.Calibration cal = calibration.forUser(userId);
-        return new AiStatus(ai.isAvailable(), ai.providerName(), ai.isAvailable() ? quota.remaining(userId) : 0, cal.ratio(),
+        return new AiStatus(ai.isAvailable(), ai.providerName(), ai.isAvailable() ? quota.remaining(userId) : 0,
+                ai.isAvailable() ? quota.remaining(userId, AiQuota.Kind.CHAT) : 0, cal.ratio(),
                 cal.sampleSize());
     }
 

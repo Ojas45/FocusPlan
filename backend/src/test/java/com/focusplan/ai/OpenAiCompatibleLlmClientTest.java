@@ -28,7 +28,7 @@ class OpenAiCompatibleLlmClientTest {
     private MockRestServiceServer server;
 
     private OpenAiCompatibleLlmClient client(String provider, String model) {
-        AiProperties props = new AiProperties(provider, null, "test-key", null, model, null, null, Duration.ofSeconds(5));
+        AiProperties props = new AiProperties(provider, null, "test-key", null, model, null, null, Duration.ofSeconds(5), null);
         RestClient.Builder builder = OpenAiCompatibleLlmClient.configure(RestClient.builder(), props);
         server = MockRestServiceServer.bindTo(builder).build();
         return new OpenAiCompatibleLlmClient(builder.build(), props);
@@ -110,17 +110,17 @@ class OpenAiCompatibleLlmClientTest {
 
     @Test
     void settingsPickTheProviderDefaults() {
-        AiProperties none = new AiProperties(null, null, null, null, null, null, null, null);
+        AiProperties none = new AiProperties(null, null, null, null, null, null, null, null, null);
         assertThat(none.chosenProvider()).isEqualTo(AiProperties.Provider.ANTHROPIC);
         assertThat(none.configured()).isFalse();
         assertThat(none.models()).containsExactly("claude-opus-5-5");
 
-        AiProperties groq = new AiProperties(" Groq ", null, "k", null, null, null, null, null);
+        AiProperties groq = new AiProperties(" Groq ", null, "k", null, null, null, null, null, null);
         assertThat(groq.configured()).isTrue();
         assertThat(groq.resolvedBaseUrl()).isEqualTo("https://api.groq.com/openai/v1");
 
         AiProperties custom = new AiProperties("xai", "claude-key-only", null, "https://example.test/v1/", "m1,m2",
-                null, null, null);
+                null, null, null, null);
         assertThat(custom.configured()).as("needs AI_API_KEY, not the Claude key").isFalse();
         assertThat(custom.resolvedBaseUrl()).isEqualTo("https://example.test/v1");
         assertThat(custom.models()).isEqualTo(List.of("m1", "m2"));

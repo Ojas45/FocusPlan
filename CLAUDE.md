@@ -79,7 +79,8 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   SDK. `LlmClient` is the provider seam (`AnthropicLlmClient`: official `anthropic-java`, beta Messages with JSON
   schema output and `fallbacks: default`; `OpenAiCompatibleLlmClient` for `AI_PROVIDER=groq|xai|openrouter` with
   `AI_API_KEY`; `DisabledLlmClient` when the chosen provider has no key → 503). The UI names the provider from
-  `/ai/status`. Invalid
+  `/ai/status`. The assistant (`ai.chat`) answers from `PlannerSnapshot` (refs like T1/G1, never notes); its
+  suggested actions change nothing until applied through the normal planner services. Invalid
   answers retry once with the problems, then 502; refusals are 400. Per-user daily quota in Redis (`AiQuota`; refund
   on 502/503). User text goes inside `<goal>`-style tags and the system prompt says it's data. Send aggregates, not
   task titles, wherever a feature can. Tests use `@MockitoBean LlmClient` (stub `isAvailable()` too).
@@ -110,7 +111,8 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
 - Checks: `npm run lint`, `npm test` (Vitest + Testing Library), `npm run build`.
 - Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`, `rooms.ts`, `ai.ts`, `schedule.ts`).
   Wall-clock times in the user's zone go through `src/lib/zonedTime.ts` (`zonedToIso`, `formatTimeIn`), never the
-  browser's zone. AI screens say what is sent to Anthropic next to the button that sends it. Room live updates go
+  browser's zone. AI screens say what is sent to Anthropic next to the button that sends it. Data changed outside a page (the assistant panel) is announced
+  with `notifyDataChanged()`; pages that show tasks or blocks reload with `useDataChanged`. Room live updates go
   through `src/rooms` (`connectRoom`, `useRoom`); countdowns use the server's `remainingSeconds` plus
   `performance.now()` since it arrived, never the device clock. Calendar days are
   `YYYY-MM-DD` strings handled by `src/lib/dates.ts` (never `new Date('YYYY-MM-DD')` in local time).

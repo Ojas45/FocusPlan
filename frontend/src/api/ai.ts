@@ -6,6 +6,8 @@ export type AiStatus = {
   /** Who answers AI requests, e.g. "Groq". */
   provider: string
   requestsLeftToday: number
+  /** Assistant chat messages left today (a separate allowance). */
+  chatMessagesLeftToday: number
   /** How long tasks really take compared with estimates; 1 without enough history. */
   estimateRatio: number
   estimateSamples: number

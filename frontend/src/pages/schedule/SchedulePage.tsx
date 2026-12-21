@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useDataChanged } from '../../lib/dataEvents'
 import { Link } from 'react-router'
 import { describeError } from '../../api/errors'
 import { scheduleApi, type BlockKind, type PlannerSettings, type ScheduleResult, type TimeBlock } from '../../api/schedule'
@@ -40,6 +41,8 @@ export function SchedulePage() {
       .then(setBlocks)
       .catch((e) => setError(describeError(e).message))
   }, [today, last])
+
+  useDataChanged(load)
 
   useEffect(() => {
     load()

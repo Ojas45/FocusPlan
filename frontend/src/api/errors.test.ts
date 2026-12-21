@@ -30,5 +30,8 @@ describe('describeError', () => {
 
   it('treats a gateway error (API down behind a proxy) as unreachable', () => {
     expect(describeError(httpError(502, '')).message).toMatch(/Can't reach FocusPlan/)
+    expect(describeError(httpError(502, { detail: 'The AI service didn’t answer. Try again in a moment.' })).message)
+      .toBe('The AI service didn’t answer. Try again in a moment.')
+    expect(describeError(httpError(500, { detail: 'boom' })).message).toBe('Something went wrong. Please try again.')
   })
 })

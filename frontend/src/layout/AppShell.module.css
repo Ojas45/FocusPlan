@@ -133,6 +133,19 @@
   display: none;
 }
 
+.assistantButton {
+  width: 100%;
+  margin-top: -16px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.topbarAssistant {
+  margin-left: auto;
+}
+
 .main {
   min-width: 0;
   padding: 40px 48px;

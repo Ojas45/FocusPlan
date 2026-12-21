@@ -94,9 +94,16 @@ Behind `LlmClient` (provider-neutral): Claude (`AnthropicLlmClient`, structured 
 fallbacks) or any OpenAI-compatible API (`OpenAiCompatibleLlmClient`: Groq, xAI, OpenRouter) via `AI_PROVIDER` and
 `AI_API_KEY`. Without a key these answer 503 and the rest of the app works. Answers that fail
 validation are retried once with the problems listed, then 502. Each user gets `AI_DAILY_LIMIT` (10) requests per
-local day, counted in Redis (429 with `Retry-After`).
+local day, counted in Redis (429 with `Retry-After`); assistant messages have their own allowance,
+`AI_CHAT_DAILY_LIMIT` (40).
 
-- `GET /api/v1/ai/status` availability, requests left today, estimate ratio
+- `GET /api/v1/ai/status` availability, provider, requests and chat messages left today, estimate ratio
+- Assistant (`ai.chat`): `POST /api/v1/ai/chat` `{chatId?, message}` answers from a fresh `PlannerSnapshot` (goals,
+  tasks -14..+28 days with short refs like T1/G1, next 7 days of blocks, settings, focus stats; never notes or
+  email) plus the chat's last 20 messages. The reply may carry suggested actions (`CREATE_TASK`, `UPDATE_TASK`,
+  `COMPLETE_TASK`, `ADD_BLOCK`, `PLAN_WEEK`) stored as PROPOSED on the message; `POST
+  /api/v1/ai/chats/{id}/messages/{messageId}/actions/{i}/apply|dismiss` carries one out through the planner services
+  (409 if already settled). `GET /api/v1/ai/chats`, `GET|DELETE /api/v1/ai/chats/{id}`; a user keeps up to 50 chats.
 - `POST /api/v1/ai/breakdown` `{goal, details?, deadline, goalId?}` proposes tasks (nothing saved);
   `POST /api/v1/ai/breakdown/confirm` `{goalId?, deadline?, tasks}` saves the ones the user kept
 - Adaptive estimates: proposals carry `adjustedMinutes`, corrected by the median actual/estimated ratio of the

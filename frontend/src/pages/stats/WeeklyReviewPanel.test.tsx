@@ -18,7 +18,7 @@ describe('WeeklyReviewPanel', () => {
 
   beforeEach(() => {
     mock = new MockAdapter(api)
-    mock.onGet('/ai/status').reply(200, { available: true, provider: 'Groq', requestsLeftToday: 5, estimateRatio: 1, estimateSamples: 0 })
+    mock.onGet('/ai/status').reply(200, { available: true, provider: 'Groq', requestsLeftToday: 5, chatMessagesLeftToday: 40, estimateRatio: 1, estimateSamples: 0 })
     mock.onGet('/planner-settings').reply(200, settings)
     mock.onGet('/ai/weekly-reviews').reply(200, [review('2027-03-01', 'A steady week')])
   })
@@ -53,7 +53,7 @@ describe('WeeklyReviewPanel', () => {
   })
 
   it('stays quiet about AI when it isn’t set up', async () => {
-    mock.onGet('/ai/status').reply(200, { available: false, provider: 'the AI provider', requestsLeftToday: 0, estimateRatio: 1, estimateSamples: 0 })
+    mock.onGet('/ai/status').reply(200, { available: false, provider: 'the AI provider', requestsLeftToday: 0, chatMessagesLeftToday: 40, estimateRatio: 1, estimateSamples: 0 })
     renderAsUser(<WeeklyReviewPanel />)
     expect(await screen.findByText('AI reviews aren’t set up on this server yet.')).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()

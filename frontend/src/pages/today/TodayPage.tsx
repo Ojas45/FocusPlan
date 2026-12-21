@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useDataChanged } from '../../lib/dataEvents'
 import { Link, useNavigate } from 'react-router'
 import { describeError } from '../../api/errors'
 import { plannerApi, type Goal, type Task } from '../../api/planner'
@@ -70,6 +71,11 @@ export function TodayPage() {
       cancelled = true
     }
   }, [today, loadStats])
+
+  useDataChanged(() => {
+    plannerApi.tasks(today, today).then(setTasks).catch((e) => setError(describeError(e).message))
+    void loadStats()
+  })
 
   const replace = (task: Task) =>
     setTasks((list) => {

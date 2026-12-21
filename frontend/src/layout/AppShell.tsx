@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/authContext'
-import { CloseIcon, LogoutIcon, MenuIcon } from '../components/icons'
+import { AssistantIcon, CloseIcon, LogoutIcon, MenuIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { ThemeToggle } from '../components/ThemeToggle'
+import { AssistantPanel } from './AssistantPanel'
 import { NAV_ITEMS } from './navigation'
 import styles from './AppShell.module.css'
 
@@ -11,6 +12,8 @@ export function AppShell() {
   const { user, logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const closeAssistant = useCallback(() => setAssistantOpen(false), [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -42,6 +45,16 @@ export function AppShell() {
           <MenuIcon />
         </button>
         <Logo />
+        <button
+          type="button"
+          className={`${styles.iconButton} ${styles.topbarAssistant}`}
+          aria-label="Open assistant"
+          aria-expanded={assistantOpen}
+          aria-controls="assistant"
+          onClick={() => setAssistantOpen(true)}
+        >
+          <AssistantIcon />
+        </button>
       </header>
 
       {menuOpen && <div className={styles.scrim} onClick={() => setMenuOpen(false)} aria-hidden="true" />}
@@ -67,6 +80,20 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
+
+        <button
+          type="button"
+          className={`${styles.navLink} ${styles.assistantButton} ${assistantOpen ? styles.active : ''}`}
+          aria-expanded={assistantOpen}
+          aria-controls="assistant"
+          onClick={() => {
+            setMenuOpen(false)
+            setAssistantOpen((o) => !o)
+          }}
+        >
+          <AssistantIcon />
+          Assistant
+        </button>
 
         <div className={styles.footer}>
           <ThemeToggle />
@@ -97,6 +124,8 @@ export function AppShell() {
       <main className={styles.main}>
         <Outlet />
       </main>
+
+      <AssistantPanel open={assistantOpen} onClose={closeAssistant} />
     </div>
   )
 }

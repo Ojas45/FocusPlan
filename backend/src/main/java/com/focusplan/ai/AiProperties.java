@@ -18,10 +18,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param effort          Claude only: low | medium | high
  * @param dailyLimit      AI requests a user may make per local day (breakdowns and on-demand reviews)
  * @param timeout         per-request timeout to the provider
+ * @param chatDailyLimit  assistant chat messages a user may send per local day (counted apart from dailyLimit)
  */
 @ConfigurationProperties(prefix = "app.ai")
 public record AiProperties(String provider, String anthropicApiKey, String apiKey, String baseUrl, String model,
-        String effort, Integer dailyLimit, Duration timeout) {
+        String effort, Integer dailyLimit, Duration timeout, Integer chatDailyLimit) {
 
     public enum Provider {
         ANTHROPIC("Anthropic’s Claude", null, "claude-opus-5-5"),
@@ -44,6 +45,7 @@ public record AiProperties(String provider, String anthropicApiKey, String apiKe
         effort = effort == null || effort.isBlank() ? "medium" : effort;
         dailyLimit = dailyLimit == null ? 10 : dailyLimit;
         timeout = timeout == null ? Duration.ofSeconds(90) : timeout;
+        chatDailyLimit = chatDailyLimit == null ? 40 : chatDailyLimit;
     }
 
     public Provider chosenProvider() {
