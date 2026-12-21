@@ -52,6 +52,7 @@ describe('AssistantPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
 
     expect(await screen.findByText(/Tomorrow is busy\./)).toBeInTheDocument()
+    expect(screen.getByText('Move the lab report to Wednesday').tagName).toBe('LI')
     expect(JSON.parse(mock.history.post[0].data)).toEqual({ message: 'Is tomorrow too full?', chatId: null })
     expect(screen.getByText(/39 messages left today/)).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'Is tomorrow too full?' })).toBeInTheDocument()

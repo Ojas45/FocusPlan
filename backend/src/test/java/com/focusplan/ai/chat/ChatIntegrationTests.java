@@ -120,6 +120,7 @@ class ChatIntegrationTests extends IntegrationTest {
                 .contains("<message>\nWhat's on tomorrow?\n</message>")
                 .contains("G1 | Thesis")
                 .contains("T1 | " + today.plusDays(1)).contains("| 1h 30m | MEDIUM | no deadline | G1 | Write chapter 2")
+.contains("Today at a glance: 0 tasks still to do")
                 .doesNotContain("secret notes").doesNotContain(ada.email()).doesNotContain("<history>");
 
         List<ChatSummary> list = get(ada, "/api/v1/ai/chats").expectStatus().isOk()

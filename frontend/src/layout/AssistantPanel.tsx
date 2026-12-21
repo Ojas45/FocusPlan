@@ -232,7 +232,7 @@ export function AssistantPanel({ open, onClose }: Props) {
         ) : (
           messages.map((m) => (
             <div key={m.id} className={m.role === 'USER' ? styles.mine : styles.theirs}>
-              <p className={styles.text}>{m.content}</p>
+              {m.role === 'USER' ? <p className={styles.text}>{m.content}</p> : <ReplyText text={m.content} />}
               {m.actions.length > 0 && (
                 <ul className={styles.actions}>
                   {m.actions.map((a, i) => (
@@ -320,5 +320,46 @@ export function AssistantPanel({ open, onClose }: Props) {
         )}
       </form>
     </aside>
+  )
+}
+
+/** The assistant's plain-text reply: paragraphs, and lines starting with "- " or "* " as bulleted lists. */
+function ReplyText({ text }: { text: string }) {
+  const blocks: { list: boolean; lines: string[] }[] = []
+  for (const raw of text.split('\n')) {
+    const line = raw.trim()
+    if (!line) {
+      blocks.push({ list: false, lines: [] })
+      continue
+    }
+    const item = /^[-*\u2022]\s+(.*)$/.exec(line)
+    const last = blocks.at(-1)
+    if (item) {
+      if (last?.list) last.lines.push(item[1])
+      else blocks.push({ list: true, lines: [item[1]] })
+    } else if (last && !last.list && last.lines.length > 0) {
+      last.lines.push(line)
+    } else {
+      blocks.push({ list: false, lines: [line] })
+    }
+  }
+  return (
+    <div className={styles.reply}>
+      {blocks
+        .filter((b) => b.lines.length > 0)
+        .map((b, i) =>
+          b.list ? (
+            <ul key={i} className={styles.replyList}>
+              {b.lines.map((l, j) => (
+                <li key={j}>{l}</li>
+              ))}
+            </ul>
+          ) : (
+            <p key={i} className={styles.text}>
+              {b.lines.join('\n')}
+            </p>
+          ),
+        )}
+    </div>
   )
 }

@@ -87,6 +87,12 @@ public class PlannerSnapshot {
                 .append(settings.workEnd().format(TIME)).append(", focus limit ")
                 .append(duration(settings.dailyFocusLimitMinutes())).append(" a day.\n");
 
+        java.time.LocalTime nowTime = now.toLocalTime();
+        int hoursLeft = nowTime.isBefore(settings.workEnd())
+                ? (int) java.time.Duration.between(nowTime.isAfter(settings.workStart()) ? nowTime : settings.workStart(),
+                        settings.workEnd()).toMinutes()
+                : 0;
+
         Map<String, GoalResponse> goals = new LinkedHashMap<>();
         Map<UUID, String> goalRefs = new HashMap<>();
         for (GoalResponse g : goalService.list(userId, false)) {
@@ -121,6 +127,17 @@ public class PlannerSnapshot {
                     .append(" | ").append(t.goalId() == null ? "-" : goalRefs.getOrDefault(t.goalId(), "-"))
                     .append(" | ").append(oneLine(t.title())).append('\n');
         }
+
+        List<TaskResponse> todayLeft = all.stream()
+                .filter(t -> t.status() == TaskStatus.TODO && t.plannedDate().equals(today)).toList();
+        long overdue = all.stream().filter(t -> t.status() == TaskStatus.TODO && t.plannedDate().isBefore(today)).count();
+        int todayMinutes = todayLeft.stream().mapToInt(t -> t.estimatedMinutes() == null ? 0 : t.estimatedMinutes()).sum();
+        out.append("\nToday at a glance: ").append(todayLeft.size()).append(" tasks still to do, ")
+                .append(duration(todayMinutes)).append(" estimated")
+                .append(todayLeft.stream().anyMatch(t -> t.estimatedMinutes() == null) ? " (some have no estimate)" : "")
+                .append("; ").append(duration(hoursLeft)).append(" of working hours left; focus limit ")
+                .append(duration(settings.dailyFocusLimitMinutes())).append("; ").append(overdue)
+                .append(" overdue tasks.\n");
 
         out.append("\nCalendar, next 7 days (local times; PLAN = time set for a task, BUSY = unavailable, "
                 + "PREFERRED = preferred focus time):\n");
