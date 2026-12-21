@@ -67,13 +67,6 @@ export const StatsIcon = (p: IconProps) => (
 )
 
 /** A speech bubble with a spark: the planning assistant. */
-export const AssistantIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M20 12.5a7.5 7.5 0 0 1-10.9 6.7L4 20.5l1.3-4.6A7.5 7.5 0 1 1 20 12.5Z" />
-    <path d="M12.5 8.5v4M10.5 10.5h4" />
-  </Icon>
-)
-
 export const SendIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M5 12h13M13 6l6 6-6 6" />

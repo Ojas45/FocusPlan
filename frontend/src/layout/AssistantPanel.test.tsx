@@ -94,13 +94,13 @@ describe('AssistantPanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(screen.queryByRole('option', { name: 'Thesis plan' })).not.toBeInTheDocument())
-    expect(screen.getByText(/Nothing changes until you press Apply/)).toBeInTheDocument()
+    expect(screen.getByText(/Hi, I’m Tempo\./)).toBeInTheDocument()
   })
 
   it('says when the assistant isn’t set up', async () => {
     mock.onGet('/ai/status').reply(200, { ...STATUS, available: false })
     renderAsUser(<AssistantPanel open onClose={() => {}} />)
-    expect(await screen.findByText(/isn’t set up on this server yet/)).toBeInTheDocument()
+    expect(await screen.findByText('Tempo isn’t set up on this server yet.')).toBeInTheDocument()
     expect(screen.getByLabelText('Message')).toBeDisabled()
   })
 })

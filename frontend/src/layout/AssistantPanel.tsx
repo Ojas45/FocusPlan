@@ -7,6 +7,7 @@ import { Button } from '../components/Button'
 import { CloseIcon, SendIcon } from '../components/icons'
 import { Spinner } from '../components/Spinner'
 import { notifyDataChanged } from '../lib/dataEvents'
+import { TempoMark } from '../components/TempoMark'
 import styles from './AssistantPanel.module.css'
 
 const STARTERS = [
@@ -177,12 +178,18 @@ export function AssistantPanel({ open, onClose }: Props) {
       id="assistant"
       className={styles.panel}
       data-open={open}
-      aria-label="Assistant"
+      aria-label="Tempo, AI assistant"
       aria-hidden={!open}
     >
       <header className={styles.header}>
-        <h2 className={styles.title}>Assistant</h2>
-        <button type="button" className={styles.iconButton} onClick={onClose} aria-label="Close assistant">
+        <div className={styles.heading}>
+          <TempoMark />
+          <div>
+            <h2 className={styles.title}>Tempo</h2>
+            <p className={styles.subtitle}>Your AI planning assistant</p>
+          </div>
+        </div>
+        <button type="button" className={styles.iconButton} onClick={onClose} aria-label="Close Tempo">
           <CloseIcon />
         </button>
       </header>
@@ -214,12 +221,12 @@ export function AssistantPanel({ open, onClose }: Props) {
 
       <div className={styles.messages} ref={listRef} aria-live="polite">
         {unavailable ? (
-          <p className={styles.empty}>The assistant isn&rsquo;t set up on this server yet.</p>
+          <p className={styles.empty}>Tempo isn&rsquo;t set up on this server yet.</p>
         ) : messages.length === 0 && !sending ? (
           <div className={styles.intro}>
             <p>
-              Ask about your plan, think a goal through, or ask for changes. Nothing changes until you press Apply on a
-              suggestion.
+              Hi, I&rsquo;m Tempo. Ask me about your plan, think a goal through with me, or ask for changes. Nothing
+              changes until you press Apply on a suggestion.
             </p>
             <div className={styles.starters}>
               {STARTERS.map((s) => (
@@ -275,7 +282,7 @@ export function AssistantPanel({ open, onClose }: Props) {
         )}
         {sending && (
           <div className={styles.theirs}>
-            <Spinner label="Writing a reply" />
+            <Spinner label="Tempo is writing" />
           </div>
         )}
       </div>
@@ -297,7 +304,7 @@ export function AssistantPanel({ open, onClose }: Props) {
             className={styles.input}
             rows={2}
             maxLength={2000}
-            placeholder="Ask about your plan, or ask for a change"
+            placeholder="Ask Tempo about your plan, or for a change"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}

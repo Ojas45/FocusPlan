@@ -98,7 +98,7 @@ local day, counted in Redis (429 with `Retry-After`); assistant messages have th
 `AI_CHAT_DAILY_LIMIT` (40).
 
 - `GET /api/v1/ai/status` availability, provider, requests and chat messages left today, estimate ratio
-- Assistant (`ai.chat`): `POST /api/v1/ai/chat` `{chatId?, message}` answers from a fresh `PlannerSnapshot` (goals,
+- Assistant, named Tempo in the app (`ai.chat`): `POST /api/v1/ai/chat` `{chatId?, message}` answers from a fresh `PlannerSnapshot` (goals,
   tasks -14..+28 days with short refs like T1/G1, next 7 days of blocks, settings, focus stats; never notes or
   email) plus the chat's last 20 messages. The reply may carry suggested actions (`CREATE_TASK`, `UPDATE_TASK`,
   `COMPLETE_TASK`, `ADD_BLOCK`, `PLAN_WEEK`) stored as PROPOSED on the message; `POST

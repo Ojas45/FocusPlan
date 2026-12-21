@@ -47,8 +47,8 @@ export function PrivacyPage() {
             it next to the button that sends it, for example Groq or xAI); nothing is saved
             until you confirm the tasks. A weekly review sends that week’s totals: focus minutes per day and per goal
             (with goal names), task counts, your streak and how your estimates compare with the time you spent; task
-            names are not sent for reviews. Sunday reviews are off unless you turn them on. When you message the
-            assistant, your message, the recent messages of that chat, and a summary of your planner are sent: goal
+            names are not sent for reviews. Sunday reviews are off unless you turn them on. When you message Tempo,
+            the assistant, your message, the recent messages of that chat, and a summary of your planner are sent: goal
             names, tasks from two weeks ago to four weeks ahead (names, days, estimates, priorities, deadlines), your
             calendar for the next week, your settings and your focus totals. Task notes and your email are never
             sent. The assistant only suggests changes; nothing changes until you press Apply. That service

@@ -1,12 +1,17 @@
 import { Link } from 'react-router'
 import { buttonClass } from '../../components/buttonStyles'
 import { Logo } from '../../components/Logo'
+import { TempoMark } from '../../components/TempoMark'
 import { ThemeToggle } from '../../components/ThemeToggle'
+import { useReveal } from '../../lib/useReveal'
 import { DayColumn } from './DayColumn'
+import { TempoDemo } from './TempoDemo'
+import { TypedHeadline } from './TypedHeadline'
 import type { BlockKind } from './sampleDay'
 import styles from './LandingPage.module.css'
 
 const YEAR = new Date().getFullYear()
+
 
 const FEATURES: { kind: BlockKind; title: string; text: string }[] = [
   {
@@ -32,6 +37,9 @@ const FEATURES: { kind: BlockKind; title: string; text: string }[] = [
 ]
 
 export function LandingPage() {
+  const featuresRef = useReveal<HTMLElement>()
+  const dayRef = useReveal<HTMLElement>()
+  const closingRef = useReveal<HTMLElement>()
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -50,10 +58,10 @@ export function LandingPage() {
       <main>
         <section className={styles.hero}>
           <div className={styles.heroText}>
-            <h1 className={styles.headline}>Give every hour a job.</h1>
+            <TypedHeadline text="Level up your day." className={styles.headline} />
             <p className={styles.lede}>
               FocusPlan turns your task list into a timed plan for the day, runs a focus timer for each block, and
-              shows you where the time really went.
+              shows you where the time really went. Tempo, the built-in AI assistant, helps you plan it.
             </p>
             <div className={styles.actions}>
               <Link to="/signup" className={buttonClass('primary', styles.bigButton)}>
@@ -64,16 +72,30 @@ export function LandingPage() {
               </Link>
             </div>
           </div>
-          <div className={styles.heroDay} aria-label="An example day in FocusPlan" role="region">
-            <DayColumn />
-          </div>
+          <section className={styles.heroDemo} aria-labelledby="tempo-heading">
+            <div className={styles.tempoHeader}>
+              <TempoMark />
+              <h2 id="tempo-heading" className={styles.tempoHeading}>
+                Meet Tempo, your AI planning assistant
+              </h2>
+            </div>
+            <p className={styles.tempoText}>
+              Tempo knows your tasks, deadlines and calendar. Ask what to do next, talk a goal through, or ask for a
+              change. Nothing in your plan moves until you press Apply.
+            </p>
+            <TempoDemo />
+            <p className={styles.tempoNote}>
+              Tempo sends your messages and a summary of your plan to an AI service to answer.{' '}
+              <Link to="/privacy">What’s sent</Link>
+            </p>
+          </section>
         </section>
 
-        <section className={styles.features}>
+        <section ref={featuresRef} className={`${styles.features} ${styles.reveal}`}>
           <h2 className={styles.featuresHeading}>Plan it, do it, look back.</h2>
           <ul className={styles.featureList}>
-            {FEATURES.map((f) => (
-              <li key={f.title} className={styles.feature}>
+            {FEATURES.map((f, i) => (
+              <li key={f.title} className={styles.feature} style={{ ['--i' as string]: i }}>
                 <span className={`${styles.swatch} ${styles[f.kind]}`} aria-hidden="true" />
                 <h3 className={styles.featureTitle}>{f.title}</h3>
                 <p className={styles.featureText}>{f.text}</p>
@@ -82,7 +104,22 @@ export function LandingPage() {
           </ul>
         </section>
 
-        <section className={styles.closing}>
+        <section ref={dayRef} className={`${styles.day} ${styles.reveal}`} aria-labelledby="day-heading">
+          <div className={styles.dayIntro}>
+            <h2 id="day-heading" className={styles.dayHeading}>
+              Your whole day, at a glance.
+            </h2>
+            <p className={styles.dayText}>
+              Every task gets a block with a start and an end. Focus time, meetings and breaks each have their own
+              colour, and the yellow line shows where you are right now.
+            </p>
+          </div>
+          <div className={styles.dayColumn} aria-label="An example day in FocusPlan" role="region">
+            <DayColumn />
+          </div>
+        </section>
+
+        <section ref={closingRef} className={`${styles.closing} ${styles.reveal}`}>
           <h2 className={styles.closingHeading}>Plan tomorrow before you close the laptop.</h2>
           <Link to="/signup" className={buttonClass('primary', styles.bigButton)}>
             Create your account

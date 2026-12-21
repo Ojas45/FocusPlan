@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
-import { AssistantIcon, CloseIcon, LogoutIcon, MenuIcon } from '../components/icons'
+import { CloseIcon, LogoutIcon, MenuIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
+import { TempoMark } from '../components/TempoMark'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { AssistantPanel } from './AssistantPanel'
 import { NAV_ITEMS } from './navigation'
@@ -14,6 +15,7 @@ export function AppShell() {
   const [loggingOut, setLoggingOut] = useState(false)
   const [assistantOpen, setAssistantOpen] = useState(false)
   const closeAssistant = useCallback(() => setAssistantOpen(false), [])
+  const { pathname } = useLocation()
 
   useEffect(() => {
     if (!menuOpen) return
@@ -48,12 +50,12 @@ export function AppShell() {
         <button
           type="button"
           className={`${styles.iconButton} ${styles.topbarAssistant}`}
-          aria-label="Open assistant"
+          aria-label="Open Tempo, the AI assistant"
           aria-expanded={assistantOpen}
           aria-controls="assistant"
           onClick={() => setAssistantOpen(true)}
         >
-          <AssistantIcon />
+          <TempoMark size="sm" />
         </button>
       </header>
 
@@ -91,8 +93,9 @@ export function AppShell() {
             setAssistantOpen((o) => !o)
           }}
         >
-          <AssistantIcon />
-          Assistant
+          <TempoMark size="sm" />
+          Tempo
+          <span className={styles.badge}>AI</span>
         </button>
 
         <div className={styles.footer}>
@@ -122,7 +125,10 @@ export function AppShell() {
       </aside>
 
       <main className={styles.main}>
-        <Outlet />
+        {/* Keyed by path so each page plays its entrance when you navigate to it. */}
+        <div key={pathname} className={styles.page}>
+          <Outlet />
+        </div>
       </main>
 
       <AssistantPanel open={assistantOpen} onClose={closeAssistant} />

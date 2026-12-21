@@ -17,6 +17,7 @@ import { TodayPage } from './pages/today/TodayPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { LandingPage } from './pages/landing/LandingPage'
 import { SignupPage } from './pages/auth/SignupPage'
+import { CursorSpray } from './effects/CursorSpray'
 import { ThemeProvider } from './theme/ThemeProvider'
 
 export function AppRoutes() {
@@ -53,6 +54,7 @@ export function AppRoutes() {
 export default function App() {
   return (
     <ThemeProvider>
+      <CursorSpray />
       <AuthProvider>
         <BrowserRouter>
           <AppRoutes />

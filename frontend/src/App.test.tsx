@@ -29,14 +29,14 @@ function renderAt(path: string, status: AuthStatus) {
 describe('routes', () => {
   it('shows the landing page to visitors', () => {
     renderAt('/', 'anonymous')
-    expect(screen.getByRole('heading', { level: 1, name: 'Give every hour a job.' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Level up your day.' })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Example day' })).toBeInTheDocument()
   })
 
   it('sends logged-in users from the landing page to Today', () => {
     renderAt('/', 'authenticated')
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
-    expect(screen.queryByText('Give every hour a job.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Level up your day.')).not.toBeInTheDocument()
   })
 
   it('shows the privacy policy to visitors and to logged-in users', () => {

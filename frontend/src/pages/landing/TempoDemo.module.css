@@ -1,0 +1,190 @@
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 430px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.barName {
+  font-weight: 650;
+}
+
+.barNote {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* New messages appear at the bottom, like a real chat. */
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.messages > * {
+  animation: messageIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+.user {
+  align-self: flex-end;
+  max-width: 80%;
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+  background: var(--accent);
+  color: var(--accent-text);
+  min-height: 1.5em;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: currentColor;
+  animation: blink 900ms steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.tempoRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 88%;
+}
+
+.tempo {
+  padding: 9px 13px;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.tempo p {
+  margin: 0;
+}
+
+.tempo ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: bounce 1s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.dots span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes bounce {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-left: 30px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.actionText {
+  font-weight: 560;
+}
+
+.apply {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.action[data-applied='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.action[data-applied='true'] .apply {
+  background: transparent;
+  color: var(--accent);
+  animation: pop 320ms ease;
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(0.9);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+}
+
+@media (max-width: 520px) {
+  .window {
+    height: 470px;
+  }
+}

@@ -79,7 +79,7 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   SDK. `LlmClient` is the provider seam (`AnthropicLlmClient`: official `anthropic-java`, beta Messages with JSON
   schema output and `fallbacks: default`; `OpenAiCompatibleLlmClient` for `AI_PROVIDER=gemini|groq|xai|openrouter` with
   `AI_API_KEY`; `DisabledLlmClient` when the chosen provider has no key → 503). The UI names the provider from
-  `/ai/status`. The assistant (`ai.chat`) answers from `PlannerSnapshot` (refs like T1/G1, never notes); its
+  `/ai/status`. The assistant, Tempo (`ai.chat`), answers from `PlannerSnapshot` (refs like T1/G1, never notes); its
   suggested actions change nothing until applied through the normal planner services. Invalid
   answers retry once with the problems, then 502; refusals are 400. Per-user daily quota in Redis (`AiQuota`; refund
   on 502/503). User text goes inside `<goal>`-style tags and the system prompt says it's data. Send aggregates, not
@@ -102,6 +102,9 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   them wherever days/blocks appear. Avoid generic AI-template tells: no all-caps eyebrow labels,
   no monospace data labels, no `→` in buttons, no identical card grids.
 - `/` is the public landing page (`pages/landing`); logged-in users are sent to `/today`.
+- Motion: every animation and transition is switched off under `prefers-reduced-motion` (global rule in
+  `index.css`); pointer effects (`src/effects/CursorSpray`) run only for a fine pointer. The assistant is called Tempo,
+  shown with `TempoMark` (⏱️) next to its name.
 - API calls go through `api` in `src/api/client.ts` (base `/api/v1`). It adds the bearer token and,
   on a 401, refreshes once (shared across concurrent requests and, via the Web Locks API, across
   tabs) and retries. Never call the refresh endpoint yourself. Show errors with `describeError`.
@@ -111,7 +114,7 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
 - Checks: `npm run lint`, `npm test` (Vitest + Testing Library), `npm run build`.
 - Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`, `rooms.ts`, `ai.ts`, `schedule.ts`).
   Wall-clock times in the user's zone go through `src/lib/zonedTime.ts` (`zonedToIso`, `formatTimeIn`), never the
-  browser's zone. AI screens say what is sent to Anthropic next to the button that sends it. Data changed outside a page (the assistant panel) is announced
+  browser's zone. AI screens say what is sent to the AI provider (named by `/ai/status`) next to the button that sends it. Data changed outside a page (the assistant panel) is announced
   with `notifyDataChanged()`; pages that show tasks or blocks reload with `useDataChanged`. Room live updates go
   through `src/rooms` (`connectRoom`, `useRoom`); countdowns use the server's `remainingSeconds` plus
   `performance.now()` since it arrived, never the device clock. Calendar days are
