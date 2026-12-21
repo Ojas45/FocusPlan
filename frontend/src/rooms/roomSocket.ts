@@ -9,7 +9,7 @@ export type RoomEvent =
   | { type: 'members' }
   | {
       type: 'timer'
-      event: 'focus-started' | 'break-started' | 'finished' | 'stopped' | 'updated'
+      event: 'focus-started' | 'break-started' | 'paused' | 'resumed' | 'finished' | 'stopped' | 'updated'
       timer?: RoomTimer | null
     }
   | { type: 'leaderboard'; leaderboard: Leaderboard }

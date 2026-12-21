@@ -40,7 +40,9 @@ export type RoomTimer = {
   breakMinutes: number
   phaseStartedAt: string
   phaseEndsAt: string
+  /** Seconds left in this phase as of `serverTime`; frozen while paused. */
   remainingSeconds: number
+  paused: boolean
   participants: string[]
   serverTime: string
 }
@@ -81,6 +83,12 @@ export const roomsApi = {
   },
   async startTimer(id: string, settings: TimerSettings): Promise<RoomTimer> {
     return (await api.post<RoomTimer>(`/rooms/${id}/timer`, settings)).data
+  },
+  async pauseTimer(id: string): Promise<RoomTimer> {
+    return (await api.post<RoomTimer>(`/rooms/${id}/timer/pause`)).data
+  },
+  async resumeTimer(id: string): Promise<RoomTimer> {
+    return (await api.post<RoomTimer>(`/rooms/${id}/timer/resume`)).data
   },
   async stopTimer(id: string): Promise<void> {
     await api.delete(`/rooms/${id}/timer`)

@@ -112,6 +112,22 @@
   letter-spacing: -0.01em;
 }
 
+.pausedTag {
+  margin-left: 10px;
+  padding: 1px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  vertical-align: 3px;
+}
+
+/* Paused: the clock dims so it reads as stopped, not slow. */
+.timer[data-paused] .clock {
+  opacity: 0.55;
+}
+
 .round {
   margin-top: 2px;
   font-size: 14px;

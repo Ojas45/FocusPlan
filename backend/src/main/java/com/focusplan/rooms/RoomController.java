@@ -103,6 +103,16 @@ public class RoomController {
         timers.stop(userId, roomId);
     }
 
+    @PostMapping("/{roomId}/timer/pause")
+    public TimerView pauseTimer(@CurrentUserId UUID userId, @PathVariable UUID roomId) {
+        return timers.pause(userId, roomId);
+    }
+
+    @PostMapping("/{roomId}/timer/resume")
+    public TimerView resumeTimer(@CurrentUserId UUID userId, @PathVariable UUID roomId) {
+        return timers.resume(userId, roomId);
+    }
+
     @PostMapping("/{roomId}/timer/join")
     public TimerView joinTimer(@CurrentUserId UUID userId, @PathVariable UUID roomId) {
         return timers.join(userId, roomId);

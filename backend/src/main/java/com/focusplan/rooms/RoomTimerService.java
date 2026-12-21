@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -39,6 +40,10 @@ import tools.jackson.databind.ObjectMapper;
  * the server), so group focus shows in their stats, streaks and the leaderboard. The participant list
  * ({@code timer-participants:{roomId}}) maps user id to the session the timer started, or "".
  *
+ * <p>The owner can pause the timer for everyone: the phase stops moving and participants' focus sessions
+ * pause too, so paused time never counts as focus. Resuming moves the phase's end later by the length of
+ * the pause. A timer left paused for {@link #MAX_PAUSE} is stopped.
+ *
  * <p>Several instances are safe: only the one whose compare-and-set wins performs a transition. A sweep
  * every 30 seconds catches transitions missed while no instance was running.
  */
@@ -48,6 +53,8 @@ public class RoomTimerService {
     private static final Logger log = LoggerFactory.getLogger(RoomTimerService.class);
     static final String FOCUS = "FOCUS";
     static final String BREAK = "BREAK";
+    /** A timer paused this long is stopped, so a forgotten one doesn't linger. */
+    static final Duration MAX_PAUSE = Duration.ofHours(2);
 
     /** Writes the new state only if the version is still the one we read ("0" = no timer yet). */
     private static final RedisScript<Long> COMPARE_AND_SET = RedisScript.of("""
@@ -60,24 +67,46 @@ public class RoomTimerService {
             return 0
             """, Long.class);
 
+    /** {@code pausedAt} is null while the timer runs. */
     record State(String phase, int round, int rounds, int focusMinutes, int breakMinutes,
-            Instant phaseStartedAt, Instant phaseEndsAt) {
+            Instant phaseStartedAt, Instant phaseEndsAt, Instant pausedAt) {
+
+        boolean paused() {
+            return pausedAt != null;
+        }
+
+        State pause(Instant now) {
+            return new State(phase, round, rounds, focusMinutes, breakMinutes, phaseStartedAt, phaseEndsAt, now);
+        }
+
+        /** Running again, with the phase moved later by however long it was paused. */
+        State resume(Instant now) {
+            Duration paused = Duration.between(pausedAt, now);
+            return new State(phase, round, rounds, focusMinutes, breakMinutes, phaseStartedAt.plus(paused),
+                    phaseEndsAt.plus(paused), null);
+        }
+
+        /** Seconds left in this phase as of {@code now}; frozen while paused. */
+        long secondsLeft(Instant now) {
+            return Math.max(0, Duration.between(paused() ? pausedAt : now, phaseEndsAt).toSeconds());
+        }
 
         /** The next state once this phase is over, or null when the last focus round has finished. */
         State next() {
             if (FOCUS.equals(phase)) {
                 return round >= rounds ? null
                         : new State(BREAK, round, rounds, focusMinutes, breakMinutes, phaseEndsAt,
-                                phaseEndsAt.plus(Duration.ofMinutes(breakMinutes)));
+                                phaseEndsAt.plus(Duration.ofMinutes(breakMinutes)), null);
             }
             return new State(FOCUS, round + 1, rounds, focusMinutes, breakMinutes, phaseEndsAt,
-                    phaseEndsAt.plus(Duration.ofMinutes(focusMinutes)));
+                    phaseEndsAt.plus(Duration.ofMinutes(focusMinutes)), null);
         }
 
-        /** How long the keys must outlive this state: the rest of the timer plus an hour. */
+        /** How long the keys must outlive this state: the rest of the timer (plus any pause allowed) and an hour. */
         Duration keepFor(Instant now) {
             long phasesLeft = (long) (rounds - round) * (focusMinutes + breakMinutes);
-            return Duration.between(now, phaseEndsAt).plusMinutes(phasesLeft).plusHours(1);
+            Duration rest = Duration.ofSeconds(secondsLeft(now)).plusMinutes(phasesLeft).plusHours(1);
+            return paused() ? rest.plus(MAX_PAUSE) : rest;
         }
     }
 
@@ -117,7 +146,7 @@ public class RoomTimerService {
         access.requireOwner(userId, roomId);
         Instant now = clock.instant();
         State state = new State(FOCUS, 1, request.rounds(), request.focusMinutes(), request.breakMinutes(), now,
-                now.plus(Duration.ofMinutes(request.focusMinutes())));
+                now.plus(Duration.ofMinutes(request.focusMinutes())), null);
         if (!compareAndSet(roomId, 0, 1, state, now)) {
             throw new ConflictException("A timer is already running in this room");
         }
@@ -142,6 +171,45 @@ public class RoomTimerService {
         broadcaster.send(roomId, "timer", "event", "stopped", "timer", null);
     }
 
+    /** The owner pauses the timer for everyone; participants' focus sessions pause with it. */
+    public TimerView pause(UUID userId, UUID roomId) {
+        access.requireOwner(userId, roomId);
+        Versioned v = requireTimer(roomId);
+        Instant now = clock.instant();
+        if (v.state().paused()) throw new ConflictException("The timer is already paused");
+        if (!now.isBefore(v.state().phaseEndsAt())) throw new ConflictException("This phase has just ended; try again");
+        State paused = v.state().pause(now);
+        if (!compareAndSet(roomId, v.version(), v.version() + 1, paused, now)) {
+            throw new ConflictException("The timer just changed; try again");
+        }
+        redis.expire(participantsKey(roomId), paused.keepFor(now));
+        forEachSession(roomId, focus::pause);
+        TimerView view = view(roomId, new Versioned(paused, v.version() + 1), now);
+        broadcaster.send(roomId, "timer", "event", "paused", "timer", view);
+        return view;
+    }
+
+    /** The owner resumes a paused timer; the phase ends that much later and sessions carry on. */
+    public TimerView resume(UUID userId, UUID roomId) {
+        access.requireOwner(userId, roomId);
+        Versioned v = requireTimer(roomId);
+        Instant now = clock.instant();
+        if (!v.state().paused()) throw new ConflictException("The timer isn't paused");
+        State running = v.state().resume(now);
+        if (!compareAndSet(roomId, v.version(), v.version() + 1, running, now)) {
+            throw new ConflictException("The timer just changed; try again");
+        }
+        redis.expire(participantsKey(roomId), running.keepFor(now));
+        if (FOCUS.equals(running.phase())) {
+            forEachSession(roomId, focus::resume);
+            startSessionsForNewcomers(roomId, running, now);
+        }
+        schedule(roomId, running.phaseEndsAt());
+        TimerView view = view(roomId, new Versioned(running, v.version() + 1), now);
+        broadcaster.send(roomId, "timer", "event", "resumed", "timer", view);
+        return view;
+    }
+
     /**
      * A member joins the running timer. During a focus phase this starts their focus session for the
      * rest of the phase right away; during a break, at the next focus phase.
@@ -153,7 +221,8 @@ public class RoomTimerService {
         String member = userId.toString();
         if (!redis.opsForHash().hasKey(participantsKey(roomId), member)) {
             redis.opsForHash().put(participantsKey(roomId), member, "");
-            if (FOCUS.equals(v.state().phase())) {
+            // While paused, their session starts when the owner resumes.
+            if (FOCUS.equals(v.state().phase()) && !v.state().paused()) {
                 try {
                     redis.opsForHash().put(participantsKey(roomId), member, startSession(userId, v.state(), now));
                 } catch (ConflictException e) {
@@ -214,7 +283,12 @@ public class RoomTimerService {
     public void advanceIfDue(UUID roomId, Instant now) {
         while (true) {
             Versioned v = load(roomId);
-            if (v == null || now.isBefore(v.state().phaseEndsAt())) return;
+            if (v == null) return;
+            if (v.state().paused()) {
+                stopIfPausedTooLong(roomId, v, now);
+                return;
+            }
+            if (now.isBefore(v.state().phaseEndsAt())) return;
             State next = v.state().next();
             if (next == null) {
                 if (!deleteIfVersion(roomId, v.version())) return;
@@ -241,6 +315,14 @@ public class RoomTimerService {
         }
     }
 
+    private void stopIfPausedTooLong(UUID roomId, Versioned v, Instant now) {
+        if (Duration.between(v.state().pausedAt(), now).compareTo(MAX_PAUSE) < 0) return;
+        if (!deleteIfVersion(roomId, v.version())) return;
+        endSessions(roomId);
+        redis.delete(participantsKey(roomId));
+        broadcaster.send(roomId, "timer", "event", "stopped", "timer", null);
+    }
+
     @Scheduled(cron = "${app.rooms.timer-sweep-cron:*/30 * * * * *}", zone = "UTC")
     public void sweep() {
         Instant now = clock.instant();
@@ -259,7 +341,7 @@ public class RoomTimerService {
         try {
             for (UUID roomId : timerRooms()) {
                 Versioned v = load(roomId);
-                if (v != null) schedule(roomId, v.state().phaseEndsAt());
+                if (v != null && !v.state().paused()) schedule(roomId, v.state().phaseEndsAt());
             }
         } catch (RuntimeException e) {
             log.warn("Could not reschedule room timers; the sweep will catch up", e);
@@ -295,6 +377,32 @@ public class RoomTimerService {
         int minutes = (int) Math.ceil(seconds / 60.0);
         SessionResponse session = focus.start(userId, new StartSessionRequest(null, minutes));
         return session.id().toString();
+    }
+
+    /** Starts sessions for participants who joined while the timer was paused. */
+    private void startSessionsForNewcomers(UUID roomId, State state, Instant now) {
+        for (Map.Entry<Object, Object> p : redis.opsForHash().entries(participantsKey(roomId)).entrySet()) {
+            if (!"".equals(p.getValue())) continue;
+            UUID userId = UUID.fromString((String) p.getKey());
+            try {
+                redis.opsForHash().put(participantsKey(roomId), p.getKey(), startSession(userId, state, now));
+            } catch (ApiException e) {
+                log.debug("Not starting a timer session for user {}: {}", userId, e.getMessage());
+            }
+        }
+    }
+
+    /** Applies a focus action to every participant's timer session, skipping any they changed themselves. */
+    private void forEachSession(UUID roomId, BiFunction<UUID, UUID, ?> action) {
+        for (Map.Entry<Object, Object> p : redis.opsForHash().entries(participantsKey(roomId)).entrySet()) {
+            String sessionId = (String) p.getValue();
+            if (sessionId == null || sessionId.isEmpty()) continue;
+            try {
+                action.apply(UUID.fromString((String) p.getKey()), UUID.fromString(sessionId));
+            } catch (ApiException e) {
+                // Already paused, resumed or ended by them.
+            }
+        }
     }
 
     private void endSessions(UUID roomId) {
@@ -360,8 +468,7 @@ public class RoomTimerService {
         State s = v.state();
         List<UUID> participants = redis.opsForHash().keys(participantsKey(roomId)).stream()
                 .map(k -> UUID.fromString((String) k)).sorted().toList();
-        int remaining = (int) Math.max(0, Duration.between(now, s.phaseEndsAt()).toSeconds());
         return new TimerView(s.phase(), s.round(), s.rounds(), s.focusMinutes(), s.breakMinutes(), s.phaseStartedAt(),
-                s.phaseEndsAt(), remaining, participants, now);
+                s.phaseEndsAt(), (int) s.secondsLeft(now), s.paused(), participants, now);
     }
 }

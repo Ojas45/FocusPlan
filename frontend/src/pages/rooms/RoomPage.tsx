@@ -168,16 +168,23 @@ function TimerPanel({ roomId, timer, now, me, isOwner, ownerName, onTimer }: Tim
     )
   }
 
-  const left = secondsLeft(timer, now)
+  // A paused timer shows the time left when it was paused, without counting down.
+  const left = timer.paused ? timer.remainingSeconds : secondsLeft(timer, now)
   const focus = timer.phase === 'FOCUS'
   const joined = timer.participants.includes(me)
   const count = timer.participants.length
   return (
-    <section className={styles.timer} data-phase={timer.phase} aria-labelledby="timer-heading">
+    <section
+      className={styles.timer}
+      data-phase={timer.phase}
+      data-paused={timer.paused || undefined}
+      aria-labelledby="timer-heading"
+    >
       <div className={styles.timerMain}>
         <div>
           <h2 id="timer-heading" className={styles.phase}>
             {focus ? 'Focus' : 'Break'}
+            {timer.paused && <span className={styles.pausedTag}>Paused</span>}
           </h2>
           <p className={styles.round}>
             Round {timer.round} of {timer.rounds}
@@ -189,11 +196,15 @@ function TimerPanel({ roomId, timer, now, me, isOwner, ownerName, onTimer }: Tim
       </div>
       <p className={styles.timerNote}>
         {count === 1 ? '1 person' : `${count} people`} in this timer.{' '}
-        {joined
-          ? focus
-            ? 'Your focus session is running and ends with this round.'
-            : 'Your next session starts when the break ends.'
-          : 'Join to focus together; your time counts towards your stats.'}
+        {timer.paused
+          ? isOwner
+            ? 'Paused for everyone, along with their focus sessions. It stops on its own after 2 hours.'
+            : `${ownerName ?? 'The owner'} paused the timer${joined && focus ? ', and your focus session with it' : ''}.`
+          : joined
+            ? focus
+              ? 'Your focus session is running and ends with this round.'
+              : 'Your next session starts when the break ends.'
+            : 'Join to focus together; your time counts towards your stats.'}
       </p>
       {error && <Alert>{error}</Alert>}
       <div className={styles.timerActions}>
@@ -206,6 +217,16 @@ function TimerPanel({ roomId, timer, now, me, isOwner, ownerName, onTimer }: Tim
             Join timer
           </Button>
         )}
+        {isOwner &&
+          (timer.paused ? (
+            <Button loading={busy} onClick={() => void run(() => roomsApi.resumeTimer(roomId))}>
+              Resume
+            </Button>
+          ) : (
+            <Button variant="ghost" disabled={busy} onClick={() => void run(() => roomsApi.pauseTimer(roomId))}>
+              Pause for everyone
+            </Button>
+          ))}
         {isOwner && (
           <Button
             variant="ghost"

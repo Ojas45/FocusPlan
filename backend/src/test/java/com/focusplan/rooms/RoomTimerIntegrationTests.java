@@ -150,4 +150,79 @@ class RoomTimerIntegrationTests extends RoomsTestSupport {
         assertThat(now.phaseEndsAt()).isEqualTo(started.phaseStartedAt().plusSeconds((25 + 5 + 25 + 5) * 60));
         assertThat(activeStatusOf(ada)).isNull();
     }
+
+    private TimerView timerAction(TestUser user, UUID roomId, String action) {
+        return post(user, "/api/v1/rooms/" + roomId + "/timer/" + action, null).expectStatus().isOk()
+                .expectBody(TimerView.class).returnResult().getResponseBody();
+    }
+
+    @Test
+    void theOwnerPausesAndResumesTheTimerForEveryone() throws Exception {
+        TestUser ada = newUser();
+        TestUser bob = newUser();
+        TestUser cy = newUser();
+        RoomDetail room = createRoom(ada, "Pausable");
+        join(bob, room.inviteCode());
+        join(cy, room.inviteCode());
+        TimerView started = start(ada, room.id(), 25, 5, 2);
+        timerAction(bob, room.id(), "join");
+
+        try (StompTestClient cys = listen(cy, room.id())) {
+            post(bob, "/api/v1/rooms/" + room.id() + "/timer/pause", null).expectStatus().isForbidden();
+
+            TimerView paused = timerAction(ada, room.id(), "pause");
+            assertThat(paused.paused()).isTrue();
+            assertThat(cys.await("timer")).containsEntry("event", "paused");
+            assertThat(activeStatusOf(ada)).isEqualTo(FocusStatus.PAUSED);
+            assertThat(activeStatusOf(bob)).isEqualTo(FocusStatus.PAUSED);
+            post(ada, "/api/v1/rooms/" + room.id() + "/timer/pause", null).expectStatus().isEqualTo(409);
+
+            // Frozen: time passing doesn't count down, and the phase doesn't end at its old time.
+            Thread.sleep(1_100);
+            assertThat(room(cy, room.id()).timer().remainingSeconds()).isEqualTo(paused.remainingSeconds());
+            timers.advanceIfDue(room.id(), started.phaseEndsAt().plusSeconds(60));
+            assertThat(room(cy, room.id()).timer().phase()).isEqualTo("FOCUS");
+
+            // Joining while paused: their session starts on resume.
+            timerAction(cy, room.id(), "join");
+            assertThat(activeStatusOf(cy)).isNull();
+
+            TimerView resumed = timerAction(ada, room.id(), "resume");
+            assertThat(resumed.paused()).isFalse();
+            assertThat(cys.await(m -> "timer".equals(m.get("type")) && "resumed".equals(m.get("event")),
+                    java.time.Duration.ofSeconds(5))).isNotNull();
+            assertThat(resumed.phaseEndsAt()).isAfter(started.phaseEndsAt().plusMillis(1_000));
+            assertThat(resumed.remainingSeconds()).isBetween(paused.remainingSeconds() - 1, paused.remainingSeconds());
+            assertThat(activeStatusOf(ada)).isEqualTo(FocusStatus.RUNNING);
+            assertThat(activeStatusOf(bob)).isEqualTo(FocusStatus.RUNNING);
+            assertThat(activeStatusOf(cy)).isEqualTo(FocusStatus.RUNNING);
+            post(ada, "/api/v1/rooms/" + room.id() + "/timer/resume", null).expectStatus().isEqualTo(409);
+
+            // The moved end is what counts now.
+            timers.advanceIfDue(room.id(), started.phaseEndsAt());
+            assertThat(room(cy, room.id()).timer().phase()).isEqualTo("FOCUS");
+            timers.advanceIfDue(room.id(), resumed.phaseEndsAt());
+            assertThat(room(cy, room.id()).timer().phase()).isEqualTo("BREAK");
+        }
+        // Paused time isn't focus time: about a second short of the full 25 minutes.
+        int focused = sessions.findAll().stream().filter(s -> s.getUserId().equals(bob.id())
+                && s.getStatus() == FocusStatus.COMPLETED).findFirst().orElseThrow().focusedSecondsAt(Instant.now());
+        assertThat(focused).isLessThan(25 * 60);
+    }
+
+    @Test
+    void aTimerLeftPausedTooLongIsStopped() {
+        TestUser ada = newUser();
+        RoomDetail room = createRoom(ada, "Forgotten");
+        start(ada, room.id(), 25, 5, 2);
+        TimerView paused = timerAction(ada, room.id(), "pause");
+        Instant pausedAt = paused.serverTime();
+
+        timers.advanceIfDue(room.id(), pausedAt.plus(RoomTimerService.MAX_PAUSE).minusSeconds(60));
+        assertThat(room(ada, room.id()).timer()).isNotNull();
+        timers.advanceIfDue(room.id(), pausedAt.plus(RoomTimerService.MAX_PAUSE));
+        assertThat(room(ada, room.id()).timer()).isNull();
+        assertThat(activeStatusOf(ada)).isNull();
+        assertThat(completedSessionsOf(ada)).isEqualTo(1);
+    }
 }

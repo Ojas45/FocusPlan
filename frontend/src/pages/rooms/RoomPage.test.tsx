@@ -182,6 +182,7 @@ describe('RoomPage', () => {
       phaseStartedAt: '',
       phaseEndsAt: '',
       remainingSeconds: 1800,
+      paused: false,
       participants: [ME],
       serverTime: '',
     }
@@ -228,6 +229,7 @@ describe('RoomPage', () => {
       phaseStartedAt: '',
       phaseEndsAt: '',
       remainingSeconds: 600,
+      paused: false,
       participants: [ME],
       serverTime: '',
     }
@@ -264,5 +266,60 @@ describe('RoomPage', () => {
     mock.onGet('/rooms/r1').reply(404, { status: 404, detail: 'Room not found' })
     renderRoom()
     expect(await screen.findByText(/doesn’t exist any more/)).toBeInTheDocument()
+  })
+
+  it('the owner pauses and resumes the timer; everyone sees it frozen', async () => {
+    const timer: RoomTimer = {
+      phase: 'FOCUS',
+      round: 1,
+      rounds: 2,
+      focusMinutes: 25,
+      breakMinutes: 5,
+      phaseStartedAt: '',
+      phaseEndsAt: '',
+      remainingSeconds: 600,
+      paused: false,
+      participants: [ME],
+      serverTime: '',
+    }
+    mock.onGet('/rooms/r1').reply(200, room({ timer }))
+    mock.onPost('/rooms/r1/timer/pause').reply(200, { ...timer, paused: true, remainingSeconds: 599 })
+    mock.onPost('/rooms/r1/timer/resume').reply(200, { ...timer, remainingSeconds: 599 })
+    renderRoom()
+    await userEvent.click(await screen.findByRole('button', { name: 'Pause for everyone' }))
+
+    expect(await screen.findByText('Paused')).toBeInTheDocument()
+    expect(screen.getByText('09:59')).toBeInTheDocument()
+    expect(screen.getByText(/Paused for everyone/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pause for everyone' })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Resume' }))
+    expect(await screen.findByRole('button', { name: 'Pause for everyone' })).toBeInTheDocument()
+    expect(screen.queryByText('Paused')).not.toBeInTheDocument()
+  })
+
+  it('members see who paused it and have no pause control', async () => {
+    const timer: RoomTimer = {
+      phase: 'FOCUS',
+      round: 1,
+      rounds: 2,
+      focusMinutes: 25,
+      breakMinutes: 5,
+      phaseStartedAt: '',
+      phaseEndsAt: '',
+      remainingSeconds: 300,
+      paused: true,
+      participants: [ME, 'u-bob'],
+      serverTime: '',
+    }
+    mock.onGet('/rooms/r1').reply(200, room({ timer }))
+    renderRoom('u-bob')
+    expect(await screen.findByText(/ada paused the timer, and your focus session with it/)).toBeInTheDocument()
+    expect(screen.getByText('05:00')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Resume' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pause for everyone' })).not.toBeInTheDocument()
+
+    act(() => socket.emit({ type: 'timer', event: 'resumed', timer: { ...timer, paused: false } }))
+    expect(screen.queryByText('Paused')).not.toBeInTheDocument()
   })
 })

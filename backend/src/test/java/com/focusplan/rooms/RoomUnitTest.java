@@ -25,7 +25,7 @@ class RoomUnitTest {
     @Test
     void timerPhasesAlternateAndEndAfterTheLastFocus() {
         Instant t0 = Instant.parse("2027-03-01T09:00:00Z");
-        var focus1 = new RoomTimerService.State("FOCUS", 1, 2, 25, 5, t0, t0.plusSeconds(1500));
+        var focus1 = new RoomTimerService.State("FOCUS", 1, 2, 25, 5, t0, t0.plusSeconds(1500), null);
         var break1 = focus1.next();
         assertThat(break1.phase()).isEqualTo("BREAK");
         assertThat(break1.phaseEndsAt()).isEqualTo(t0.plusSeconds(1800));
@@ -34,6 +34,30 @@ class RoomUnitTest {
         assertThat(focus2.round()).isEqualTo(2);
         assertThat(focus2.phaseEndsAt()).isEqualTo(t0.plusSeconds(3300));
         assertThat(focus2.next()).isNull();
+    }
+
+    @Test
+    void pausingFreezesThePhaseAndResumingMovesItsEndLater() {
+        Instant t0 = Instant.parse("2027-03-01T09:00:00Z");
+        var running = new RoomTimerService.State("FOCUS", 1, 2, 25, 5, t0, t0.plusSeconds(1500), null);
+        var paused = running.pause(t0.plusSeconds(600));
+        assertThat(paused.secondsLeft(t0.plusSeconds(600))).isEqualTo(900);
+        assertThat(paused.secondsLeft(t0.plusSeconds(4000))).as("frozen").isEqualTo(900);
+        var resumed = paused.resume(t0.plusSeconds(900));
+        assertThat(resumed.paused()).isFalse();
+        assertThat(resumed.phaseEndsAt()).isEqualTo(t0.plusSeconds(1800));
+        assertThat(resumed.secondsLeft(t0.plusSeconds(900))).isEqualTo(900);
+        assertThat(resumed.next().phaseEndsAt()).isEqualTo(t0.plusSeconds(2100));
+    }
+
+    @Test
+    void timerStatesSavedBeforePausingExistedStillLoad() {
+        var state = tools.jackson.databind.json.JsonMapper.builder().build().readValue(
+                """
+                {"phase":"FOCUS","round":1,"rounds":2,"focusMinutes":25,"breakMinutes":5,
+                 "phaseStartedAt":"2027-03-01T09:00:00Z","phaseEndsAt":"2027-03-01T09:25:00Z"}
+                """, RoomTimerService.State.class);
+        assertThat(state.paused()).isFalse();
     }
 
     @Test

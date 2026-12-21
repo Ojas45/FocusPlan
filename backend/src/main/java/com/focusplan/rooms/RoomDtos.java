@@ -47,7 +47,7 @@ public final class RoomDtos {
      */
     public record TimerView(
             String phase, int round, int rounds, int focusMinutes, int breakMinutes,
-            Instant phaseStartedAt, Instant phaseEndsAt, int remainingSeconds, List<UUID> participants,
+            Instant phaseStartedAt, Instant phaseEndsAt, int remainingSeconds, boolean paused, List<UUID> participants,
             Instant serverTime) {}
 
     /** Everything a member needs to render a room; WebSocket events keep it current afterwards. */
