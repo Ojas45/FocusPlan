@@ -3,11 +3,16 @@ package com.focusplan.focus;
 import com.focusplan.common.error.ConflictException;
 import com.focusplan.common.error.ResourceNotFoundException;
 import com.focusplan.focus.FocusDtos.SessionResponse;
+import com.focusplan.events.EventOutbox;
+import com.focusplan.events.EventType;
 import com.focusplan.focus.FocusDtos.StartSessionRequest;
 import com.focusplan.planner.TaskService;
+import com.focusplan.user.UserService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -26,13 +31,17 @@ public class FocusService {
     private final TaskService taskService;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    private final EventOutbox outbox;
+    private final UserService users;
 
     public FocusService(FocusSessionRepository sessions, TaskService taskService, Clock clock,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, EventOutbox outbox, UserService users) {
         this.sessions = sessions;
         this.taskService = taskService;
         this.clock = clock;
         this.events = events;
+        this.outbox = outbox;
+        this.users = users;
     }
 
     @Transactional
@@ -75,7 +84,20 @@ public class FocusService {
 
     @Transactional
     public SessionResponse end(UUID userId, UUID sessionId) {
-        return apply(userId, sessionId, FocusSession::end);
+        SessionResponse response = apply(userId, sessionId, FocusSession::end);
+        FocusSession session = owned(userId, sessionId);
+        if (session.getStatus() == FocusStatus.COMPLETED) {
+            // Focus time belongs to the local day the session started.
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("sessionId", session.getId());
+            payload.put("taskId", session.getTaskId());
+            payload.put("focusedSeconds", session.focusedSecondsAt(session.getEndedAt()));
+            payload.put("startedAt", session.getStartedAt());
+            payload.put("endedAt", session.getEndedAt());
+            payload.put("day", session.getStartedAt().atZone(users.zoneOf(userId)).toLocalDate());
+            outbox.append(EventType.SESSION_COMPLETED, userId, payload);
+        }
+        return response;
     }
 
     private SessionResponse apply(UUID userId, UUID sessionId, BiConsumer<FocusSession, Instant> action) {

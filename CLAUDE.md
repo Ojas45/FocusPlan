@@ -10,7 +10,8 @@ a deploy, and something real users can use. Don't build ahead of the current ste
   - `common/error/` — `GlobalExceptionHandler` and the `ApiException` family
   - Feature code goes in its own package per feature (e.g. `com.focusplan.auth`), not by layer.
 - `frontend/` — React + Vite + TypeScript. Dev server on :5173 proxies `/api` to :8080.
-- `docker-compose.yml` — Postgres 16 (db/user/password: `focusplan`) and Redis 7 for local dev.
+- `docker-compose.yml` — Postgres 16 (db/user/password: `focusplan`), Redis 7 and Kafka (single KRaft node,
+  `localhost:9092`) for local dev.
 
 ## Commands
 
@@ -87,6 +88,16 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
 - **Scheduling** (`com.focusplan.scheduling`): `AutoScheduler` is pure (no clock/DB); `SchedulingService` feeds it and
   replaces only `auto` blocks that haven't started (plus missed ones), under a per-user advisory lock. A user edit
   clears `auto`. Settings live in `planner_settings` (missing row = `app.scheduler.*` defaults).
+- **Events** (`com.focusplan.events`, design in `docs/ARCHITECTURE.md`): publish with `EventOutbox.append(...)` inside
+  the transaction that makes the change (transactional outbox; never call Kafka directly). `OutboxRelay` sends rows to
+  the `EventTransport`: `kafka` (topic `focusplan.events`, keyed by user, one consumer group per `EventConsumer`) or
+  `direct` (in process; production default until a broker is set, and tests). Consumers implement `EventConsumer` and
+  are run through `IdempotentDelivery` (`processed_events`); anything that must happen once per fact also gets a key
+  (`xp_awards.source`, `EventOutbox.idFor(...)`). Payloads carry ids and numbers, never titles or notes. Tests call
+  `OutboxRelay.relayPending()`; `KafkaEventsIntegrationTests` uses a real broker.
+- **Progress** (`com.focusplan.progress`): XP ledger, `Levels`, `StreakCalculator` (pure; streak freezes), `Badge`
+  rules, daily stats, heatmap and feed, all kept by `ProgressConsumer`/`FeedConsumer`. The Stats streak uses the same
+  `StreakCalculator` over `focus_sessions`.
 - **Production**: `application-prod.yml` reads every secret from env vars with no defaults and requires
   `JWT_SECRET`. CORS origins accept patterns. Deployment steps are in `DEPLOY.md`.
 
@@ -112,7 +123,8 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   new app pages go inside the `<AppShell />` route and get a sidebar entry in `layout/navigation.ts`.
 - Tokens live in localStorage (`focusplan.auth`). Show dates/times in the user's `timezone`.
 - Checks: `npm run lint`, `npm test` (Vitest + Testing Library), `npm run build`.
-- Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`, `rooms.ts`, `ai.ts`, `schedule.ts`).
+- Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`, `rooms.ts`, `ai.ts`, `schedule.ts`,
+  `progress.ts`). The Progress page (`pages/progress`) shows XP, streak freezes, badges, the year heatmap and the feed.
   Wall-clock times in the user's zone go through `src/lib/zonedTime.ts` (`zonedToIso`, `formatTimeIn`), never the
   browser's zone. AI screens say what is sent to the AI provider (named by `/ai/status`) next to the button that sends it. Data changed outside a page (the assistant panel) is announced
   with `notifyDataChanged()`; pages that show tasks or blocks reload with `useDataChanged`. Room live updates go

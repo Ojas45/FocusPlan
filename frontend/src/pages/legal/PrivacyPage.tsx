@@ -40,6 +40,11 @@ export function PrivacyPage() {
             <strong>What you create:</strong> goals, tasks (with their priority and deadline), time blocks (including
             busy and preferred times), focus sessions with their times, your planner settings, the weekly reviews
             written for you, and your chats with the assistant (you can delete any chat in the assistant panel).
+            From these the app also keeps your progress: focus minutes and task counts per day (for the yearly
+            heatmap), the XP each session, task and streak day earned you, your level, streak, streak freezes and
+            badges, and an activity feed of what you finished, missed or unlocked. Behind the scenes, each of these
+            steps is passed between parts of the app as a short event holding ids, minutes and dates, never task
+            names or notes; those events are deleted within about a week.
           </li>
           <li>
             <strong>AI features, only when you use them:</strong> when you ask for a goal to be broken down, the goal,

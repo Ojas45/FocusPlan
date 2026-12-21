@@ -30,5 +30,5 @@ public final class StatsDtos {
     public record WeekStats(LocalDate start, LocalDate end, int totalMinutes, List<DayFocus> days, List<GoalFocus> goals) {}
 
     /** A day counts toward a streak once it has at least {@code thresholdMinutes} of completed focus. */
-    public record StreakStats(int current, int longest, int thresholdMinutes, boolean todayCounts) {}
+    public record StreakStats(int current, int longest, int thresholdMinutes, boolean todayCounts, int freezeTokens) {}
 }

@@ -1,13 +1,18 @@
 package com.focusplan.planner;
 
 import com.focusplan.common.error.ResourceNotFoundException;
+import com.focusplan.events.EventOutbox;
+import com.focusplan.events.EventType;
 import com.focusplan.planner.PlannerDtos.MoveTaskRequest;
 import com.focusplan.planner.PlannerDtos.TaskRequest;
 import com.focusplan.planner.PlannerDtos.TaskResponse;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import com.focusplan.user.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +22,16 @@ public class TaskService {
     private final TaskRepository tasks;
     private final GoalService goalService;
     private final Clock clock;
+    private final EventOutbox outbox;
+    private final UserService users;
 
-    public TaskService(TaskRepository tasks, GoalService goalService, Clock clock) {
+    public TaskService(TaskRepository tasks, GoalService goalService, Clock clock, EventOutbox outbox,
+            UserService users) {
         this.tasks = tasks;
         this.goalService = goalService;
         this.clock = clock;
+        this.outbox = outbox;
+        this.users = users;
     }
 
     @Transactional(readOnly = true)
@@ -75,7 +85,17 @@ public class TaskService {
     @Transactional
     public TaskResponse complete(UUID userId, UUID taskId) {
         Task task = owned(userId, taskId);
+        boolean wasDone = task.getStatus() == TaskStatus.DONE;
         task.complete(clock.instant());
+        if (!wasDone) {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("taskId", task.getId());
+            payload.put("goalId", task.getGoalId());
+            payload.put("priority", task.getPriority().name());
+            payload.put("plannedDate", task.getPlannedDate());
+            payload.put("day", task.getCompletedAt().atZone(users.zoneOf(userId)).toLocalDate());
+            outbox.append(EventType.TASK_COMPLETED, userId, payload);
+        }
         return TaskResponse.from(task);
     }
 

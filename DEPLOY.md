@@ -72,7 +72,8 @@ You don't create any tables yourself. Flyway runs every migration in
    for OpenRouter a comma-separated list is tried in order), `AI_BASE_URL`, `AI_EFFORT` (how much the model thinks first:
    `low`, `medium` or `high`; sent to Gemini/Groq/xAI as `reasoning_effort` and dropped if the model rejects it;
    blank = Claude `medium`, others their own default), `AI_DAILY_LIMIT` (AI requests per user per day, default 10),
-   `AI_CHAT_DAILY_LIMIT` (assistant messages per user per day, default 40). Render sets `PORT` itself and the app listens on it.
+   `AI_CHAT_DAILY_LIMIT` (assistant messages per user per day, default 40), and the event settings below. Render sets
+   `PORT` itself and the app listens on it.
 4. Deploy. In the logs, look for Flyway applying the migrations and `Started FocusPlanApplication`.
 5. Check it: `https://focusplan-api.onrender.com/actuator/health` should return `{"status":"UP",...}`.
 
@@ -91,6 +92,15 @@ Notes:
   - OpenRouter (free `:free` models): `AI_PROVIDER=openrouter`, `AI_API_KEY=sk-or-...`.
   - Claude: `ANTHROPIC_API_KEY` from the Claude Console; uses server-side refusal fallbacks.
   The app names the provider next to every button that sends text to it.
+- Events (Phase 5): with no extra settings the API runs `EVENTS_TRANSPORT=direct`. Events still go through the
+  Postgres outbox, but the relay hands them to the consumers in the same process, so no Kafka cluster is needed. To
+  use a hosted Kafka (Aiven, Confluent Cloud, Redpanda Cloud, ...), set:
+  `EVENTS_TRANSPORT=kafka`, `KAFKA_BOOTSTRAP_SERVERS` (`host:port`), `KAFKA_SECURITY_PROTOCOL` (default `SASL_SSL`),
+  `KAFKA_SASL_MECHANISM` (default `SCRAM-SHA-256`, or `PLAIN`), and `KAFKA_SASL_JAAS_CONFIG`, for example
+  `org.apache.kafka.common.security.scram.ScramLoginModule required username="..." password="...";`.
+  `KAFKA_TOPIC_REPLICAS` (default 3) must not exceed the cluster's brokers. The app creates `focusplan.events` and
+  `focusplan.events.DLT` itself. Switching back to `direct` at any time is safe: nothing is lost, because the
+  outbox is the source of events. The design is in `docs/ARCHITECTURE.md`.
 - The second CORS pattern lets Vercel preview deployments call the API. Leave it out if you don't use
   previews.
 

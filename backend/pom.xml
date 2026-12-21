@@ -59,6 +59,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-websocket</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
         <!-- Claude API client for the AI planner (com.focusplan.ai). -->
         <dependency>
             <groupId>com.anthropic</groupId>
@@ -126,6 +130,16 @@
             <artifactId>testcontainers-postgresql</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-kafka</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -168,6 +182,10 @@
                         <app.ai.api-key></app.ai.api-key>
                         <!-- Tests sign up many users from one IP; RateLimitIntegrationTests turns limits back on. -->
                         <app.rate-limit.enabled>false</app.rate-limit.enabled>
+                        <!-- Events go straight from the outbox to the consumers; KafkaEventsIntegrationTests uses a real broker. -->
+                        <app.events.transport>direct</app.events.transport>
+                        <app.events.relay-cron>-</app.events.relay-cron>
+                        <app.events.cleanup-cron>-</app.events.cleanup-cron>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

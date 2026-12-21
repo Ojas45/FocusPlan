@@ -13,6 +13,7 @@ import { BreakdownPage } from './pages/breakdown/BreakdownPage'
 import { SchedulePage } from './pages/schedule/SchedulePage'
 import { PlannerPage } from './pages/planner/PlannerPage'
 import { StatsPage } from './pages/stats/StatsPage'
+import { ProgressPage } from './pages/progress/ProgressPage'
 import { TodayPage } from './pages/today/TodayPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { LandingPage } from './pages/landing/LandingPage'
@@ -43,6 +44,7 @@ export function AppRoutes() {
           <Route path="/rooms/join/:code" element={<JoinRoomLink />} />
           <Route path="/rooms/:roomId" element={<RoomPage />} />
           <Route path="/stats" element={<StatsPage />} />
+          <Route path="/progress" element={<ProgressPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -29,6 +29,17 @@ spring:
       enabled: true
   jackson:
     default-property-inclusion: non_null
+  kafka:
+    # Local: the broker from docker-compose. Only used when app.events.transport is kafka.
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    client-id: focusplan
+    producer:
+      acks: all
+    consumer:
+      auto-offset-reset: earliest
+    listener:
+      # Several partitions, so each consumer group can work on several users at once.
+      concurrency: 3
 
 server:
   error:
@@ -99,5 +110,19 @@ app:
     horizon-days: 7
     # Re-plans tasks whose auto-placed time ended without them being done.
     missed-cron: "0 */15 * * * *"
+  events:
+    # kafka (default): outbox -> Kafka topic -> consumer groups. direct: outbox -> consumers in this process, no broker.
+    transport: ${EVENTS_TRANSPORT:kafka}
+    topic: focusplan.events
+    partitions: 3
+    replicas: 1
+    # Every second: how quickly stats, XP and the feed follow what you do.
+    relay-cron: "* * * * * *"
+    cleanup-cron: "0 23 3 * * *"
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173}
+
+logging:
+  level:
+    # The Kafka client logs its whole config at INFO on every start.
+    org.apache.kafka: WARN

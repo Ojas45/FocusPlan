@@ -60,6 +60,15 @@ export const RoomsIcon = (p: IconProps) => (
   </Icon>
 )
 
+/** A medal on a ribbon: XP, badges and the activity feed. */
+export const ProgressIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 3l2.5 6M16 3l-2.5 6" />
+    <circle cx="12" cy="15" r="6" />
+    <path d="M12 12.5l.8 1.7 1.8.2-1.3 1.2.4 1.8-1.7-.9-1.7.9.4-1.8-1.3-1.2 1.8-.2z" />
+  </Icon>
+)
+
 export const StatsIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 20V11M10 20V5M16 20v-6M22 20H2" />

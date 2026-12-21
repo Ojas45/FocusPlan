@@ -33,19 +33,33 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     int nextPosition(@Param("userId") UUID userId, @Param("date") LocalDate date);
 
     /**
-     * Moves every unfinished task dated before {@code today} to {@code today}, for users in one time zone.
-     * {@code rolled_over_count} goes up by the number of days skipped, so a missed run still counts correctly.
+     * Moves every unfinished task dated before {@code today} to {@code today}, for users in one time zone, and records a
+     * TASK_MISSED event for each in the outbox, in the same statement. {@code rolled_over_count} goes up by the number of
+     * days skipped, so a missed run still counts correctly. The event id is derived from the task and the day it missed,
+     * so running this twice (or on two instances) never records the same miss twice.
+     *
+     * @return tasks moved
      */
     @Modifying
     @Query(value = """
-            UPDATE tasks t
-               SET rolled_over_count = t.rolled_over_count + (CAST(:today AS date) - t.planned_date),
-                   planned_date      = CAST(:today AS date),
-                   updated_at        = :now
-              FROM users u
-             WHERE u.id = t.user_id
-               AND u.timezone = :timezone
-               AND t.status = 'TODO'
-               AND t.planned_date < CAST(:today AS date)""", nativeQuery = true)
+            WITH moved AS (
+                UPDATE tasks t
+                   SET rolled_over_count = t.rolled_over_count + (CAST(:today AS date) - t.planned_date),
+                       planned_date      = CAST(:today AS date),
+                       updated_at        = :now
+                  FROM users u, tasks before
+                 WHERE u.id = t.user_id
+                   AND before.id = t.id
+                   AND u.timezone = :timezone
+                   AND t.status = 'TODO'
+                   AND t.planned_date < CAST(:today AS date)
+             RETURNING t.id, t.user_id, before.planned_date AS missed_date
+            )
+            INSERT INTO outbox_events (event_id, type, user_id, payload, occurred_at, next_attempt_at)
+            SELECT md5('missed:' || id || ':' || missed_date)::uuid, 'TASK_MISSED', user_id,
+                   jsonb_build_object('taskId', id, 'plannedDate', missed_date, 'movedTo', CAST(:today AS date)),
+                   :now, :now
+              FROM moved
+            ON CONFLICT (event_id) DO NOTHING""", nativeQuery = true)
     int rollOver(@Param("timezone") String timezone, @Param("today") LocalDate today, @Param("now") Instant now);
 }

@@ -13,6 +13,15 @@ spring:
     redis:
       # e.g. Render Key Value's internal URL (redis://red-...:6379), or rediss://... for TLS providers.
       url: ${REDIS_URL}
+  kafka:
+    # Only used when EVENTS_TRANSPORT=kafka. Hosted Kafka usually needs SASL over TLS:
+    # KAFKA_SECURITY_PROTOCOL=SASL_SSL, KAFKA_SASL_MECHANISM=SCRAM-SHA-256 (or PLAIN) and KAFKA_SASL_JAAS_CONFIG.
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+    security:
+      protocol: ${KAFKA_SECURITY_PROTOCOL:SASL_SSL}
+    properties:
+      sasl.mechanism: ${KAFKA_SASL_MECHANISM:SCRAM-SHA-256}
+      sasl.jaas.config: ${KAFKA_SASL_JAAS_CONFIG:}
 
 server:
   port: ${PORT:8080}
@@ -31,6 +40,11 @@ app:
     # Empty when unset, so require-secret stops startup with "JWT_SECRET must be set".
     jwt-secret: ${JWT_SECRET:}
     require-secret: true
+  events:
+    # direct until a Kafka cluster is configured: the outbox relay hands events to the consumers in this process.
+    # Set EVENTS_TRANSPORT=kafka with the KAFKA_* variables above to go through a broker.
+    transport: ${EVENTS_TRANSPORT:direct}
+    replicas: ${KAFKA_TOPIC_REPLICAS:3}
   cors:
     # Comma-separated origins; patterns allowed, e.g. https://focusplan.vercel.app,https://focusplan-*.vercel.app
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
@@ -39,3 +53,4 @@ logging:
   level:
     root: INFO
     org.hibernate.SQL: WARN
+    org.apache.kafka: WARN

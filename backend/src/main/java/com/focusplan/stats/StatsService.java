@@ -2,6 +2,7 @@ package com.focusplan.stats;
 
 import com.focusplan.common.error.BadRequestException;
 import com.focusplan.focus.FocusService;
+import com.focusplan.progress.StreakCalculator;
 import com.focusplan.stats.StatsDtos.DayFocus;
 import com.focusplan.stats.StatsDtos.GoalFocus;
 import com.focusplan.stats.StatsDtos.StreakStats;
@@ -28,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class StatsService {
 
-    public static final int STREAK_THRESHOLD_MINUTES = 25;
+    public static final int STREAK_THRESHOLD_MINUTES = StreakCalculator.THRESHOLD_MINUTES;
 
     private final JdbcClient jdbc;
     private final UserService users;
@@ -138,37 +139,27 @@ public class StatsService {
     }
 
     /**
-     * Current and longest run of consecutive qualifying days, via gaps-and-islands: consecutive dates minus
-     * their row number are equal within a run. The current streak survives until the end of today, so a
-     * run that ended yesterday still counts as current.
+     * Current and longest streak, with freeze tokens ({@link StreakCalculator}). Qualifying days come straight from
+     * completed sessions, so the number is right the moment a session ends.
      */
     @Transactional(readOnly = true)
     public StreakStats streak(UUID userId) {
         ZoneId zone = users.zoneOf(userId);
         LocalDate today = clock.instant().atZone(zone).toLocalDate();
-        return jdbc.sql("""
-                WITH days AS (
-                    SELECT (started_at AT TIME ZONE :tz)::date AS day
-                      FROM focus_sessions
-                     WHERE user_id = :userId AND status = 'COMPLETED'
-                     GROUP BY 1
-                    HAVING SUM(focused_seconds) >= :thresholdSeconds
-                ), runs AS (
-                    SELECT MAX(day) AS last_day, COUNT(*) AS length
-                      FROM (SELECT day, day - CAST(ROW_NUMBER() OVER (ORDER BY day) AS integer) AS run_key FROM days) r
-                     GROUP BY run_key
-                )
-                SELECT COALESCE(MAX(length), 0)                                              AS longest,
-                       COALESCE(MAX(length) FILTER (WHERE last_day >= CAST(:today AS date) - 1), 0) AS current,
-                       COALESCE(BOOL_OR(last_day = CAST(:today AS date)), FALSE)              AS today_counts
-                  FROM runs
+        List<LocalDate> days = jdbc.sql("""
+                SELECT (started_at AT TIME ZONE :tz)::date AS day
+                  FROM focus_sessions
+                 WHERE user_id = :userId AND status = 'COMPLETED'
+                 GROUP BY 1
+                HAVING SUM(focused_seconds) >= :thresholdSeconds
+                 ORDER BY 1
                 """)
                 .param("tz", zone.getId())
                 .param("userId", userId)
                 .param("thresholdSeconds", STREAK_THRESHOLD_MINUTES * 60)
-                .param("today", today)
-                .query((rs, n) -> new StreakStats(rs.getInt("current"), rs.getInt("longest"),
-                        STREAK_THRESHOLD_MINUTES, rs.getBoolean("today_counts")))
-                .single();
+                .query(LocalDate.class)
+                .list();
+        StreakCalculator.Streak s = StreakCalculator.compute(days, today);
+        return new StreakStats(s.current(), s.longest(), STREAK_THRESHOLD_MINUTES, s.todayCounts(), s.freezeTokens());
     }
 }

@@ -14,7 +14,13 @@ export type TodayStats = {
 export type DayFocus = { date: string; focusMinutes: number }
 export type GoalFocus = { goalId?: string; title?: string; color?: GoalColor; focusMinutes: number }
 export type WeekStats = { start: string; end: string; totalMinutes: number; days: DayFocus[]; goals: GoalFocus[] }
-export type StreakStats = { current: number; longest: number; thresholdMinutes: number; todayCounts: boolean }
+export type StreakStats = {
+  current: number
+  longest: number
+  thresholdMinutes: number
+  todayCounts: boolean
+  freezeTokens?: number
+}
 
 export const statsApi = {
   async today(): Promise<TodayStats> {

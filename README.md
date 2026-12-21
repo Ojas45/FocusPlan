@@ -5,7 +5,7 @@ Monorepo: Spring Boot 4.2 / Java 21 API in `backend/`, React + Vite + TypeScript
 ## Run locally
 
 ```bash
-docker compose up -d                 # Postgres 16 on :5432 (db/user/pass: focusplan)
+docker compose up -d                 # Postgres 16 :5432 (focusplan/focusplan), Redis :6379, Kafka :9092
 cd backend && ./mvnw spring-boot:run # API on :8080, Swagger UI at /swagger-ui.html
 cd frontend && npm install && npm run dev   # UI on :5173, proxies /api -> :8080
 ```
@@ -63,7 +63,18 @@ Another user's goal, task, block or session always answers 404.
 
 - `GET /api/v1/stats/today` planned vs focused minutes, tasks done
 - `GET /api/v1/stats/week?start=` focus per day and per goal (default: this week, Monday first)
-- `GET /api/v1/stats/streak` current and longest run of days with ≥ 25 focus minutes
+- `GET /api/v1/stats/streak` current and longest run of days with ≥ 25 focus minutes, with streak freezes
+
+### Progress (events and gamification)
+
+Actions publish domain events through a transactional outbox to Kafka; idempotent consumers keep stats, XP,
+streaks, badges and an activity feed. Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+- `GET /api/v1/progress` XP, level, streak (freeze tokens), totals, every badge with `earnedAt` (null if locked)
+- `GET /api/v1/progress/heatmap?year=` focus per day for a year (default: this year)
+- `GET /api/v1/progress/feed?before=&limit=` activity feed, newest first; pass `nextBefore` for the next page
+- Events: `SESSION_COMPLETED`, `TASK_COMPLETED`, `TASK_MISSED` (from rollover), `LEVEL_UP`, `BADGE_EARNED`.
+  `app.events.transport` is `kafka` (local default) or `direct` (no broker; production default and tests).
 
 ### Rooms
 
