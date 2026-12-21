@@ -20,9 +20,10 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * {@link LlmClient} for OpenAI-compatible chat-completions APIs: Google Gemini, Groq, xAI (Grok) and OpenRouter.
  *
- * <p>Asks for strict JSON-schema output and also states the schema in the system prompt. A provider or model that
- * rejects JSON-schema output (HTTP 400) is asked once more in plain JSON mode; {@link StructuredAi} still validates
- * whatever comes back.
+ * <p>Asks for strict JSON-schema output and also states the schema in the system prompt, and passes {@code AI_EFFORT}
+ * as {@code reasoning_effort} when it is set. A provider or model that rejects the request (HTTP 400, e.g. no
+ * JSON-schema output or no reasoning setting) is asked once more in plain JSON mode without the effort;
+ * {@link StructuredAi} still validates whatever comes back.
  */
 public class OpenAiCompatibleLlmClient implements LlmClient {
 
@@ -72,7 +73,8 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
         try {
             return send(request, true);
         } catch (HttpClientErrorException.BadRequest e) {
-            log.info("{} rejected JSON-schema output, retrying in JSON mode: {}", provider, e.getStatusText());
+            log.info("{} rejected the request ({}), retrying in plain JSON mode without reasoning_effort", provider,
+                    e.getResponseBodyAsString());
             return send(request, false);
         }
     }
@@ -113,6 +115,9 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
         body.put("messages", List.of(Map.of("role", "system", "content", system),
                 Map.of("role", "user", "content", request.prompt())));
         body.put("max_tokens", request.maxTokens() * REASONING_ALLOWANCE);
+        if (schemaMode && properties.effort() != null) {
+            body.put("reasoning_effort", properties.effort());
+        }
         body.put("response_format", schemaMode
                 ? Map.of("type", "json_schema", "json_schema",
                         Map.of("name", "answer", "strict", true, "schema", request.schema()))

@@ -55,6 +55,7 @@ class OpenAiCompatibleLlmClientTest {
                 .andExpect(jsonPath("$.response_format.json_schema.strict").value(true))
                 .andExpect(jsonPath("$.max_tokens").value(4000))
                 .andExpect(jsonPath("$.provider").doesNotExist())
+                .andExpect(jsonPath("$.reasoning_effort").doesNotExist())
                 .andRespond(withSuccess(reply("{\"ok\":true}", "stop"), MediaType.APPLICATION_JSON));
 
         assertThat(groq.generateJson(REQUEST)).isEqualTo("{\"ok\":true}");
@@ -72,6 +73,21 @@ class OpenAiCompatibleLlmClientTest {
                 .andRespond(withSuccess(reply("{\"ok\":true}", "stop"), MediaType.APPLICATION_JSON));
         assertThat(gemini.generateJson(REQUEST)).isEqualTo("{\"ok\":true}");
         assertThat(gemini.providerName()).isEqualTo("Google’s Gemini");
+        server.verify();
+    }
+
+    @Test
+    void aiEffortIsSentAsReasoningEffortAndDroppedIfTheModelRejectsIt() {
+        AiProperties props = new AiProperties("gemini", null, "test-key", null, null, " High ", null,
+                Duration.ofSeconds(5), null);
+        RestClient.Builder builder = OpenAiCompatibleLlmClient.configure(RestClient.builder(), props);
+        server = MockRestServiceServer.bindTo(builder).build();
+        OpenAiCompatibleLlmClient gemini = new OpenAiCompatibleLlmClient(builder.build(), props);
+        server.expect(jsonPath("$.reasoning_effort").value("high")).andRespond(withBadRequest());
+        server.expect(jsonPath("$.reasoning_effort").doesNotExist())
+                .andExpect(jsonPath("$.response_format.type").value("json_object"))
+                .andRespond(withSuccess(reply("{\"ok\":true}", "stop"), MediaType.APPLICATION_JSON));
+        assertThat(gemini.generateJson(REQUEST)).isEqualTo("{\"ok\":true}");
         server.verify();
     }
 
@@ -133,6 +149,8 @@ class OpenAiCompatibleLlmClientTest {
         assertThat(none.chosenProvider()).isEqualTo(AiProperties.Provider.ANTHROPIC);
         assertThat(none.configured()).isFalse();
         assertThat(none.models()).containsExactly("claude-opus-5-5");
+        assertThat(none.effort()).isNull();
+        assertThat(none.claudeEffort()).isEqualTo("medium");
 
         AiProperties groq = new AiProperties(" Groq ", null, "k", null, null, null, null, null, null);
         assertThat(groq.configured()).isTrue();

@@ -81,7 +81,8 @@ app:
     base-url: ${AI_BASE_URL:}
     # Blank = the provider's default model.
     model: ${AI_MODEL:}
-    effort: ${AI_EFFORT:medium}
+    # How much the model thinks first: low | medium | high. Blank = Claude medium, other providers their default.
+    effort: ${AI_EFFORT:}
     # AI requests (goal breakdowns, on-demand reviews) per user per local day.
     daily-limit: ${AI_DAILY_LIMIT:10}
     # Assistant chat messages per user per day, counted apart from the limit above.

@@ -69,8 +69,9 @@ You don't create any tables yourself. Flyway runs every migration in
 
    Optional: `DB_POOL_SIZE` (default 5), `AI_MODEL` (default per provider: `claude-opus-5-5`, Gemini `gemini-3.5-flash-lite`, Groq
    `openai/gpt-oss-120b`, xAI `grok-4-fast`, OpenRouter `z-ai/glm-5.3:free,nvidia/nemotron-3.5-super-vl:free`;
-   for OpenRouter a comma-separated list is tried in order), `AI_BASE_URL`, `AI_EFFORT` (Claude only, default
-   `medium`), `AI_DAILY_LIMIT` (AI requests per user per day, default 10),
+   for OpenRouter a comma-separated list is tried in order), `AI_BASE_URL`, `AI_EFFORT` (how much the model thinks first:
+   `low`, `medium` or `high`; sent to Gemini/Groq/xAI as `reasoning_effort` and dropped if the model rejects it;
+   blank = Claude `medium`, others their own default), `AI_DAILY_LIMIT` (AI requests per user per day, default 10),
    `AI_CHAT_DAILY_LIMIT` (assistant messages per user per day, default 40). Render sets `PORT` itself and the app listens on it.
 4. Deploy. In the logs, look for Flyway applying the migrations and `Started FocusPlanApplication`.
 5. Check it: `https://focusplan-api.onrender.com/actuator/health` should return `{"status":"UP",...}`.

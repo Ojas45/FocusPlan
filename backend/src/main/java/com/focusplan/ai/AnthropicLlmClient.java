@@ -49,7 +49,7 @@ public class AnthropicLlmClient implements LlmClient {
                 .system(request.system())
                 .addUserMessage(request.prompt())
                 .outputConfig(BetaOutputConfig.builder()
-                        .effort(BetaOutputConfig.Effort.of(properties.effort()))
+                        .effort(BetaOutputConfig.Effort.of(properties.claudeEffort()))
                         .format(BetaJsonOutputFormat.builder().schema(schema.build()).build())
                         .build())
                 .fallbacksDefault()

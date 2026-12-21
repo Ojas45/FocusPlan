@@ -16,7 +16,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param baseUrl         optional override of the provider's API address
  * @param model           model id, or several separated by commas (OpenRouter tries them in order); blank = the
  *                        provider's default
- * @param effort          Claude only: low | medium | high
+ * @param effort          how much the model thinks before answering (low | medium | high; Gemini also minimal,
+ *                        Claude also xhigh | max); blank = Claude medium, other providers their own default
  * @param dailyLimit      AI requests a user may make per local day (breakdowns and on-demand reviews)
  * @param timeout         per-request timeout to the provider
  * @param chatDailyLimit  assistant chat messages a user may send per local day (counted apart from dailyLimit)
@@ -44,7 +45,7 @@ public record AiProperties(String provider, String anthropicApiKey, String apiKe
     }
 
     public AiProperties {
-        effort = effort == null || effort.isBlank() ? "medium" : effort;
+        effort = effort == null || effort.isBlank() ? null : effort.strip().toLowerCase(Locale.ROOT);
         dailyLimit = dailyLimit == null ? 10 : dailyLimit;
         timeout = timeout == null ? Duration.ofSeconds(90) : timeout;
         chatDailyLimit = chatDailyLimit == null ? 40 : chatDailyLimit;
@@ -53,6 +54,11 @@ public record AiProperties(String provider, String anthropicApiKey, String apiKe
     public Provider chosenProvider() {
         if (provider == null || provider.isBlank()) return Provider.ANTHROPIC;
         return Provider.valueOf(provider.strip().toUpperCase(Locale.ROOT));
+    }
+
+    /** Claude always takes an effort; medium unless AI_EFFORT says otherwise. */
+    public String claudeEffort() {
+        return effort == null ? "medium" : effort;
     }
 
     public boolean configured() {
