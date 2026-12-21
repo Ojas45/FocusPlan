@@ -13,6 +13,10 @@ export type Goal = {
 
 export type TaskStatus = 'TODO' | 'DONE' | 'SKIPPED'
 
+export const PRIORITIES = ['HIGH', 'MEDIUM', 'LOW'] as const
+export type Priority = (typeof PRIORITIES)[number]
+export const PRIORITY_LABELS: Record<Priority, string> = { HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' }
+
 export type Task = {
   id: string
   title: string
@@ -22,6 +26,9 @@ export type Task = {
   estimatedMinutes?: number
   goalId?: string
   status: TaskStatus
+  priority: Priority
+  /** The last local day it should be done by, YYYY-MM-DD. */
+  deadline?: string
   position: number
   rolledOverCount: number
   completedAt?: string
@@ -35,6 +42,10 @@ export type TaskInput = {
   estimatedMinutes?: number | null
   goalId?: string | null
   position?: number
+  /** Omitted keeps the current priority. */
+  priority?: Priority
+  /** Omitted or null clears the deadline. */
+  deadline?: string | null
 }
 
 export type GoalInput = { title: string; color: GoalColor; archived?: boolean }
@@ -90,5 +101,7 @@ export function taskToInput(task: Task): TaskInput {
     plannedDate: task.plannedDate,
     estimatedMinutes: task.estimatedMinutes ?? null,
     goalId: task.goalId ?? null,
+    priority: task.priority,
+    deadline: task.deadline ?? null,
   }
 }

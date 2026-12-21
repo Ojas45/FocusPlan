@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { describeError } from '../../api/errors'
-import { plannerApi, type Goal, type Task, type TaskInput } from '../../api/planner'
+import { plannerApi, PRIORITIES, PRIORITY_LABELS, type Goal, type Priority, type Task, type TaskInput } from '../../api/planner'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
@@ -37,6 +37,8 @@ export function TaskDialog({ task, date, goals, onClose, onSaved, onDeleted }: P
     initial !== null && !ESTIMATES.includes(initial) ? String(initial) : '',
   )
   const [goalId, setGoalId] = useState(task?.goalId ?? '')
+  const [priority, setPriority] = useState<Priority>(task?.priority ?? 'MEDIUM')
+  const [deadline, setDeadline] = useState(task?.deadline ?? '')
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
@@ -63,6 +65,8 @@ export function TaskDialog({ task, date, goals, onClose, onSaved, onDeleted }: P
       plannedDate,
       estimatedMinutes,
       goalId: goalId || null,
+      priority,
+      deadline: deadline || null,
     }
     setSaving(true)
     setError(null)
@@ -148,6 +152,22 @@ export function TaskDialog({ task, date, goals, onClose, onSaved, onDeleted }: P
             autoComplete="off"
           />
         )}
+        <div className={styles.row}>
+          <SelectField label="Priority" value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
+            {PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {PRIORITY_LABELS[p]}
+              </option>
+            ))}
+          </SelectField>
+          <TextField
+            label="Deadline"
+            type="date"
+            value={deadline}
+            onChange={(e) => setDeadline(e.target.value)}
+            hint="Optional. The scheduler plans it before this day."
+          />
+        </div>
         <SelectField label="Goal" value={goalId} onChange={(e) => setGoalId(e.target.value)}>
           <option value="">No goal</option>
           {visibleGoals.map((g) => (

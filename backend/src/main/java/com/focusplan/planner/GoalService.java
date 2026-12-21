@@ -56,7 +56,7 @@ public class GoalService {
     }
 
     /** Throws 404 unless the goal exists and belongs to the user (never reveals other users' ids). */
-    void requireOwned(UUID userId, UUID goalId) {
+    public void requireOwned(UUID userId, UUID goalId) {
         if (goalId != null && !goals.existsByIdAndUserId(goalId, userId)) {
             throw new ResourceNotFoundException("Goal not found");
         }

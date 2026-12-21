@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { Link } from 'react-router'
 import { describeError } from '../../api/errors'
 import { plannerApi, type Goal, type Task } from '../../api/planner'
 import { useAuth } from '../../auth/authContext'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
+import { buttonClass } from '../../components/buttonStyles'
 import { Spinner } from '../../components/Spinner'
 import { goalVar } from '../../lib/goals'
 import { addDays, formatDay, formatMinutes, todayIn, weekDays, weekStart } from '../../lib/dates'
@@ -95,6 +97,10 @@ export function PlannerPage() {
             <time dateTime={start}>{weekLabel(start)}</time>
           </p>
         </div>
+        <div className={styles.headerActions}>
+          <Link to="/planner/breakdown" className={buttonClass('ghost')}>
+            Break down a goal
+          </Link>
         <nav className={styles.weekNav} aria-label="Week">
           <Button variant="ghost" onClick={() => goToWeek(addDays(start, -7))} aria-label="Previous week">
             Previous
@@ -106,6 +112,7 @@ export function PlannerPage() {
             Next
           </Button>
         </nav>
+        </div>
       </header>
 
       {error && <Alert>{error}</Alert>}

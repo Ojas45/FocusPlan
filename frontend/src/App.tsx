@@ -9,6 +9,8 @@ import { RoomPage } from './pages/rooms/RoomPage'
 import { RoomsPage } from './pages/rooms/RoomsPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 import { FocusPage } from './pages/focus/FocusPage'
+import { BreakdownPage } from './pages/breakdown/BreakdownPage'
+import { SchedulePage } from './pages/schedule/SchedulePage'
 import { PlannerPage } from './pages/planner/PlannerPage'
 import { StatsPage } from './pages/stats/StatsPage'
 import { TodayPage } from './pages/today/TodayPage'
@@ -33,6 +35,8 @@ export function AppRoutes() {
         <Route element={<AppShell />}>
           <Route path="/today" element={<TodayPage />} />
           <Route path="/planner" element={<PlannerPage />} />
+          <Route path="/planner/breakdown" element={<BreakdownPage />} />
+          <Route path="/schedule" element={<SchedulePage />} />
           <Route path="/focus" element={<FocusPage />} />
           <Route path="/rooms" element={<RoomsPage />} />
           <Route path="/rooms/join/:code" element={<JoinRoomLink />} />

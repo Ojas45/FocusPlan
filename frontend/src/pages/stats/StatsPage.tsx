@@ -9,6 +9,7 @@ import { goalVar } from '../../lib/goals'
 import { addDays, formatDay, formatMinutes, todayIn, weekStart } from '../../lib/dates'
 import { PageHeader } from '../app/PageHeader'
 import styles from './StatsPage.module.css'
+import { WeeklyReviewPanel } from './WeeklyReviewPanel'
 
 export function StatsPage() {
   const { user } = useAuth()
@@ -111,6 +112,8 @@ export function StatsPage() {
         </header>
         {week && <GoalBars week={week} />}
       </section>
+
+      <WeeklyReviewPanel />
     </div>
   )
 }

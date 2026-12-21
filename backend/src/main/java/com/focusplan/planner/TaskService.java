@@ -43,6 +43,7 @@ public class TaskService {
                 : tasks.nextPosition(userId, request.plannedDate());
         Task task = new Task(userId, request.title().trim(), request.plannedDate(), position, now);
         task.edit(task.getTitle(), blankToNull(request.notes()), request.goalId(), request.estimatedMinutes(), now);
+        task.plan(request.priority() != null ? request.priority() : TaskPriority.MEDIUM, request.deadline(), now);
         return TaskResponse.from(tasks.save(task));
     }
 
@@ -53,6 +54,7 @@ public class TaskService {
         Task task = owned(userId, taskId);
         Instant now = clock.instant();
         task.edit(request.title().trim(), blankToNull(request.notes()), request.goalId(), request.estimatedMinutes(), now);
+        task.plan(request.priority() != null ? request.priority() : task.getPriority(), request.deadline(), now);
         if (!request.plannedDate().equals(task.getPlannedDate())) {
             int position = request.position() != null ? request.position() : tasks.nextPosition(userId, request.plannedDate());
             task.moveTo(request.plannedDate(), position, now);

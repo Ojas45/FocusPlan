@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/authContext'
 import { Logo } from '../../components/Logo'
 import styles from './PrivacyPage.module.css'
 
-const UPDATED = '20 December 2026'
+const UPDATED = '21 December 2026'
 /** Optional contact address for privacy questions, set at build time. */
 const CONTACT = import.meta.env.VITE_CONTACT_EMAIL
 
@@ -22,7 +22,7 @@ export function PrivacyPage() {
       <main className={styles.content}>
         <h1>Privacy policy</h1>
         <p className={styles.updated}>
-          Last updated <time dateTime="2026-12-20">{UPDATED}</time>
+          Last updated <time dateTime="2026-12-21">{UPDATED}</time>
         </p>
 
         <p>
@@ -37,7 +37,18 @@ export function PrivacyPage() {
             a one-way hash of it (bcrypt), so no one can read it back, including us.
           </li>
           <li>
-            <strong>What you create:</strong> goals, tasks, time blocks and focus sessions, with their times.
+            <strong>What you create:</strong> goals, tasks (with their priority and deadline), time blocks (including
+            busy and preferred times), focus sessions with their times, your planner settings, and the weekly reviews
+            written for you.
+          </li>
+          <li>
+            <strong>AI features, only when you use them:</strong> when you ask for a goal to be broken down, the goal,
+            its deadline and any notes you add are sent to Anthropic’s Claude API to suggest tasks; nothing is saved
+            until you confirm the tasks. A weekly review sends that week’s totals: focus minutes per day and per goal
+            (with goal names), task counts, your streak and how your estimates compare with the time you spent. Task
+            names, notes and your email are never sent. Sunday reviews are off unless you turn them on. Anthropic
+            processes this to answer the request and doesn’t use it to train its models. To keep the AI fair to share,
+            we count your AI requests per day.
           </li>
           <li>
             <strong>Rooms you join:</strong> the other members of a room see a name made from the part of your email
@@ -66,7 +77,8 @@ export function PrivacyPage() {
         <p>
           The website is served by Vercel. The app’s server runs on Render and the database on Neon, both in Singapore.
           Live room status (who is online or focusing, the shared timer, weekly totals) is held briefly in a cache on
-          Render, also in Singapore; it expires on its own and is rebuilt from the database when needed.
+          Render, also in Singapore; it expires on its own and is rebuilt from the database when needed, and so is
+          the count of your AI requests for the day. AI requests are processed by Anthropic, a US company, outside Singapore.
           All traffic between your browser, the server and the database is encrypted (HTTPS/TLS).
         </p>
 

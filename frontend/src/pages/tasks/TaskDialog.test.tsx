@@ -13,6 +13,7 @@ const existing: Task = {
   plannedDate: '2027-03-01',
   estimatedMinutes: 40,
   status: 'TODO',
+  priority: 'MEDIUM',
   position: 0,
   rolledOverCount: 0,
   createdAt: '',
@@ -53,5 +54,16 @@ describe('TaskDialog estimate', () => {
     await userEvent.selectOptions(screen.getByLabelText('Estimate'), '60')
     await userEvent.click(screen.getByRole('button', { name: /save/i }))
     expect(JSON.parse(mock.history.put[0].data)).toMatchObject({ estimatedMinutes: 60 })
+  })
+
+  it('saves the priority and deadline, and keeps an existing deadline', async () => {
+    renderAsUser(
+      <TaskDialog task={{ ...existing, priority: 'HIGH', deadline: '2027-03-05' }} date="2027-03-01" goals={[]} onClose={() => {}} onSaved={() => {}} />,
+    )
+    expect(screen.getByLabelText('Priority')).toHaveValue('HIGH')
+    expect(screen.getByLabelText('Deadline')).toHaveValue('2027-03-05')
+    await userEvent.selectOptions(screen.getByLabelText('Priority'), 'LOW')
+    await userEvent.click(screen.getByRole('button', { name: /save/i }))
+    expect(JSON.parse(mock.history.put[0].data)).toMatchObject({ priority: 'LOW', deadline: '2027-03-05' })
   })
 })

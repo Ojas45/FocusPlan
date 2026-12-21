@@ -35,6 +35,15 @@ export const PlannerIcon = (p: IconProps) => (
   </Icon>
 )
 
+/** Rows of time on a clock face: the week's schedule. */
+export const ScheduleIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 6h9M4 11h6M4 16h5" />
+    <circle cx="16.5" cy="15" r="5" />
+    <path d="M16.5 12.6V15l1.6 1.1" />
+  </Icon>
+)
+
 export const FocusIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="12" cy="12" r="9" />

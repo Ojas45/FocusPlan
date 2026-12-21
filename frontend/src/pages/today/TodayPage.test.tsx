@@ -14,6 +14,7 @@ const task = (over: Partial<Task>): Task => ({
   title: 'Write spec',
   plannedDate: today,
   status: 'TODO',
+  priority: 'MEDIUM',
   position: 0,
   rolledOverCount: 0,
   createdAt: '2027-03-01T08:00:00Z',

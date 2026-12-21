@@ -39,6 +39,13 @@ public class Task {
     @Column(nullable = false, length = 16)
     private TaskStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 8)
+    private TaskPriority priority;
+
+    @Column
+    private LocalDate deadline;
+
     @Column(nullable = false)
     private int position;
 
@@ -63,6 +70,7 @@ public class Task {
         this.plannedDate = plannedDate;
         this.position = position;
         this.status = TaskStatus.TODO;
+        this.priority = TaskPriority.MEDIUM;
         this.createdAt = now;
         this.updatedAt = now;
     }
@@ -72,6 +80,12 @@ public class Task {
         this.notes = notes;
         this.goalId = goalId;
         this.estimatedMinutes = estimatedMinutes;
+        this.updatedAt = now;
+    }
+
+    public void plan(TaskPriority priority, LocalDate deadline, Instant now) {
+        this.priority = priority;
+        this.deadline = deadline;
         this.updatedAt = now;
     }
 
@@ -113,6 +127,8 @@ public class Task {
     public LocalDate getPlannedDate() { return plannedDate; }
     public Integer getEstimatedMinutes() { return estimatedMinutes; }
     public TaskStatus getStatus() { return status; }
+    public TaskPriority getPriority() { return priority; }
+    public LocalDate getDeadline() { return deadline; }
     public int getPosition() { return position; }
     public int getRolledOverCount() { return rolledOverCount; }
     public Instant getCompletedAt() { return completedAt; }

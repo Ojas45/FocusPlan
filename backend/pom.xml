@@ -59,6 +59,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-websocket</artifactId>
         </dependency>
+        <!-- Claude API client for the AI planner (com.focusplan.ai). -->
+        <dependency>
+            <groupId>com.anthropic</groupId>
+            <artifactId>anthropic-java</artifactId>
+            <version>3.25.0</version>
+        </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
@@ -154,6 +160,10 @@
                         <app.auth.token-cleanup-cron>-</app.auth.token-cleanup-cron>
                         <app.focus.stale-check-cron>-</app.focus.stale-check-cron>
                         <app.rooms.timer-sweep-cron>-</app.rooms.timer-sweep-cron>
+                        <app.scheduler.missed-cron>-</app.scheduler.missed-cron>
+                        <app.ai.weekly-review-cron>-</app.ai.weekly-review-cron>
+                        <!-- Tests never call a real AI provider; they replace LlmClient with a fake. -->
+                        <app.ai.anthropic-api-key></app.ai.anthropic-api-key>
                         <!-- Tests sign up many users from one IP; RateLimitIntegrationTests turns limits back on. -->
                         <app.rate-limit.enabled>false</app.rate-limit.enabled>
                     </systemPropertyVariables>

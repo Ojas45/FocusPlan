@@ -22,6 +22,13 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
             order by t.plannedDate, t.position, t.createdAt""")
     List<Task> findInRange(@Param("userId") UUID userId, @Param("from") LocalDate from, @Param("to") LocalDate to);
 
+    /** Unfinished tasks dated up to {@code last}, overdue ones included. */
+    @Query("""
+            select t from Task t
+            where t.userId = :userId and t.status = com.focusplan.planner.TaskStatus.TODO and t.plannedDate <= :last
+            order by t.plannedDate, t.position, t.createdAt""")
+    List<Task> findTodoUpTo(@Param("userId") UUID userId, @Param("last") LocalDate last);
+
     @Query("select coalesce(max(t.position), -1) + 1 from Task t where t.userId = :userId and t.plannedDate = :date")
     int nextPosition(@Param("userId") UUID userId, @Param("date") LocalDate date);
 

@@ -45,6 +45,9 @@ Another user's goal, task, block or session always answers 404.
 - `GET /api/v1/tasks?from=&to=`, `POST /api/v1/tasks`, `GET/PUT/DELETE /api/v1/tasks/{id}`
 - `POST /api/v1/tasks/{id}/move` `{date}`, `/complete`, `/skip`, `/reopen`
 - `GET /api/v1/time-blocks?from=&to=`, `POST /api/v1/time-blocks`, `PUT/DELETE /api/v1/time-blocks/{id}`
+- Tasks have `priority` (`HIGH`/`MEDIUM`/`LOW`, default `MEDIUM`) and an optional `deadline` (a local day).
+  Time blocks have a `kind`: `PLAN` (default; the only kind that can link a task), `BUSY` or `PREFERRED`, and
+  `auto` is true while a block is the scheduler's (editing it makes it the user's).
 - Every 15 minutes, unfinished tasks from earlier days roll over to the user's new day (in their time zone)
   and `rolledOverCount` goes up by the days skipped.
 
@@ -74,6 +77,32 @@ Another user's goal, task, block or session always answers 404.
   `/topic/rooms/{id}`, send `/app/rooms/{id}/ping` every 30 s to stay online. Messages have a `type`:
   `presence`, `online`, `members`, `timer`, `leaderboard`.
 - Postgres holds rooms and members; Redis holds only live state (presence, online, timers, leaderboards).
+
+### Scheduling
+
+- `GET/PUT /api/v1/planner-settings` `{dailyFocusLimitMinutes, workStart, workEnd, weeklyReview}` (times `HH:mm`)
+- `POST /api/v1/schedule/auto` `{days?, dryRun?}` places unscheduled tasks (to do, dated up to the last day, with
+  no plan block from now on) into free time: working hours plus `PREFERRED` blocks (filled first), minus `BUSY`
+  and planned blocks, never more than the daily limit. Earliest deadline first, then priority; a task goes in one
+  piece when it fits, otherwise in pieces of at least 25 minutes. Each run replaces the scheduler's own future
+  blocks; `dryRun` previews without saving. The algorithm is `AutoScheduler` (pure, unit-tested).
+- Every 15 minutes, users with a missed auto block (ended, task still to do) are re-planned.
+
+### AI
+
+Claude through `LlmClient` (provider-neutral; `AnthropicLlmClient` with structured outputs and server-side refusal
+fallbacks). Without `ANTHROPIC_API_KEY` these answer 503 and the rest of the app works. Answers that fail
+validation are retried once with the problems listed, then 502. Each user gets `AI_DAILY_LIMIT` (10) requests per
+local day, counted in Redis (429 with `Retry-After`).
+
+- `GET /api/v1/ai/status` availability, requests left today, estimate ratio
+- `POST /api/v1/ai/breakdown` `{goal, details?, deadline, goalId?}` proposes tasks (nothing saved);
+  `POST /api/v1/ai/breakdown/confirm` `{goalId?, deadline?, tasks}` saves the ones the user kept
+- Adaptive estimates: proposals carry `adjustedMinutes`, corrected by the median actual/estimated ratio of the
+  user's last 50 finished tasks (90 days, at least 3, pulled toward 1 with few samples, clamped to 0.5–2.5)
+- `GET /api/v1/ai/weekly-reviews`, `GET .../{weekStart}`, `POST .../weekly-reviews` `{weekStart?}` (default last
+  week, this week on Sunday). Reviews use aggregated numbers only. Users who opt in get one written on Sunday
+  from 18:00 local time (hourly job).
 
 ## Deploy
 

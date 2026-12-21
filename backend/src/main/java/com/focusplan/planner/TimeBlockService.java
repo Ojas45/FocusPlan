@@ -44,6 +44,7 @@ public class TimeBlockService {
         validate(userId, request);
         TimeBlock block = new TimeBlock(userId, request.title().trim(), request.startAt(), request.endAt(),
                 request.taskId(), clock.instant());
+        block.setKind(kindOf(request));
         return TimeBlockResponse.from(blocks.save(block));
     }
 
@@ -52,6 +53,7 @@ public class TimeBlockService {
         TimeBlock block = owned(userId, blockId);
         validate(userId, request);
         block.update(request.title().trim(), request.startAt(), request.endAt(), request.taskId(), clock.instant());
+        block.setKind(kindOf(request));
         return TimeBlockResponse.from(block);
     }
 
@@ -68,6 +70,13 @@ public class TimeBlockService {
             throw new BadRequestException("A time block can be at most 24 hours long");
         }
         taskService.requireOwned(userId, request.taskId());
+        if (request.taskId() != null && kindOf(request) != BlockKind.PLAN) {
+            throw new BadRequestException("Only a PLAN block can be linked to a task");
+        }
+    }
+
+    private static BlockKind kindOf(TimeBlockRequest request) {
+        return request.kind() != null ? request.kind() : BlockKind.PLAN;
     }
 
     private TimeBlock owned(UUID userId, UUID blockId) {

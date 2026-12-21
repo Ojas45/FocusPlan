@@ -36,7 +36,17 @@ public final class PlannerDtos {
             @NotNull LocalDate plannedDate,
             @Min(1) @Max(1440) Integer estimatedMinutes,
             UUID goalId,
-            @Min(0) Integer position) {}
+            @Min(0) Integer position,
+            /** Null keeps the current priority (MEDIUM for a new task). */
+            TaskPriority priority,
+            LocalDate deadline) {
+
+        /** The fields every client sent before priorities and deadlines existed. */
+        public TaskRequest(String title, String notes, LocalDate plannedDate, Integer estimatedMinutes, UUID goalId,
+                Integer position) {
+            this(title, notes, plannedDate, estimatedMinutes, goalId, position, null, null);
+        }
+    }
 
     public record MoveTaskRequest(@NotNull LocalDate date, @Min(0) Integer position) {}
 
@@ -48,13 +58,15 @@ public final class PlannerDtos {
             Integer estimatedMinutes,
             UUID goalId,
             TaskStatus status,
+            TaskPriority priority,
+            LocalDate deadline,
             int position,
             int rolledOverCount,
             Instant completedAt,
             Instant createdAt) {
         static TaskResponse from(Task t) {
             return new TaskResponse(t.getId(), t.getTitle(), t.getNotes(), t.getPlannedDate(), t.getEstimatedMinutes(),
-                    t.getGoalId(), t.getStatus(), t.getPosition(), t.getRolledOverCount(), t.getCompletedAt(),
+                    t.getGoalId(), t.getStatus(), t.getPriority(), t.getDeadline(), t.getPosition(), t.getRolledOverCount(), t.getCompletedAt(),
                     t.getCreatedAt());
         }
     }
@@ -63,11 +75,20 @@ public final class PlannerDtos {
             @NotBlank @Size(max = 200) String title,
             @NotNull Instant startAt,
             @NotNull Instant endAt,
-            UUID taskId) {}
+            UUID taskId,
+            /** Null means PLAN. */
+            BlockKind kind) {
 
-    public record TimeBlockResponse(UUID id, String title, Instant startAt, Instant endAt, UUID taskId) {
-        static TimeBlockResponse from(TimeBlock b) {
-            return new TimeBlockResponse(b.getId(), b.getTitle(), b.getStartAt(), b.getEndAt(), b.getTaskId());
+        public TimeBlockRequest(String title, Instant startAt, Instant endAt, UUID taskId) {
+            this(title, startAt, endAt, taskId, null);
+        }
+    }
+
+    public record TimeBlockResponse(UUID id, String title, Instant startAt, Instant endAt, UUID taskId, BlockKind kind,
+            boolean auto) {
+        public static TimeBlockResponse from(TimeBlock b) {
+            return new TimeBlockResponse(b.getId(), b.getTitle(), b.getStartAt(), b.getEndAt(), b.getTaskId(), b.getKind(),
+                    b.isAuto());
         }
     }
 }

@@ -23,6 +23,18 @@
   color: var(--text-muted);
 }
 
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.headerActions > a {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
 .weekNav {
   display: flex;
   gap: 6px;
