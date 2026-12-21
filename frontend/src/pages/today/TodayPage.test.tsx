@@ -71,14 +71,25 @@ describe('TodayPage', () => {
     expect(JSON.parse(mock.history.post[0].data)).toMatchObject({ title: 'Call the bank', plannedDate: today, estimatedMinutes: 25 })
   })
 
-  it('starts a 25 minute focus session on a task and opens the timer', async () => {
+  it("starts a focus session as long as the task's estimate and opens the timer", async () => {
     mock.onPost('/focus/sessions').reply(201, {
-      id: 's1', taskId: 't1', status: 'RUNNING', plannedMinutes: 25, startedAt: '', focusedSeconds: 0, serverTime: '',
+      id: 's1', taskId: 't1', status: 'RUNNING', plannedMinutes: 45, startedAt: '', focusedSeconds: 0, serverTime: '',
     })
     renderAsUser(<TodayPage />)
     const row = (await screen.findByText('Write spec')).closest('li')!
     await userEvent.click(within(row).getByRole('button', { name: 'Start focus' }))
     expect(await screen.findByText('Focus page')).toBeInTheDocument()
-    expect(JSON.parse(mock.history.post[0].data)).toEqual({ taskId: 't1', plannedMinutes: 25 })
+    expect(JSON.parse(mock.history.post[0].data)).toEqual({ taskId: 't1', plannedMinutes: 45 })
+  })
+
+  it('uses 25 minutes for a task without an estimate', async () => {
+    mock.onPost('/focus/sessions').reply(201, {
+      id: 's1', taskId: 't2', status: 'RUNNING', plannedMinutes: 25, startedAt: '', focusedSeconds: 0, serverTime: '',
+    })
+    renderAsUser(<TodayPage />)
+    const row = (await screen.findByText('Review PRs')).closest('li')!
+    await userEvent.click(within(row).getByRole('button', { name: 'Start focus' }))
+    expect(await screen.findByText('Focus page')).toBeInTheDocument()
+    expect(JSON.parse(mock.history.post[0].data)).toEqual({ taskId: 't2', plannedMinutes: 25 })
   })
 })

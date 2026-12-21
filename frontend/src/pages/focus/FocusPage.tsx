@@ -9,7 +9,7 @@ import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { TextField } from '../../components/Field'
 import { FullPageSpinner } from '../../components/Spinner'
-import { breakMinutesAfter, remainingSeconds } from '../../focus/timer'
+import { breakMinutesAfter, MAX_SESSION_MINUTES, remainingSeconds, sessionMinutesFor } from '../../focus/timer'
 import { useFocusSession } from '../../focus/useFocusSession'
 import { addDays, formatClock, formatDay, formatMinutes, todayIn } from '../../lib/dates'
 import { describeMinutes, parseMinutes } from '../../lib/minutes'
@@ -18,8 +18,7 @@ import styles from './FocusPage.module.css'
 const LENGTHS = [15, 25, 50, 90]
 /** The picker offers today's open tasks and those planned for the next few days. */
 const DAYS_AHEAD = 6
-/** The backend's limit for one focus session. */
-const MAX_LENGTH = 240
+const MAX_LENGTH = MAX_SESSION_MINUTES
 
 type Finished = { session: FocusSession; task?: Task; breakMinutes: number }
 type Break = { minutes: number; endsAt: number }
@@ -232,11 +231,12 @@ export function FocusPage() {
     return formatDay(day, { weekday: 'long', day: 'numeric', month: 'short' })
   }
 
-  /** Picks a task and, if it has an estimate that fits one session, uses that as the length. */
+  /** Picks a task and, if it has an estimate, uses that (capped at one session's limit) as the length. */
   function chooseTask(id: string) {
     setTaskId(id)
-    const minutes = open.find((t) => t.id === id)?.estimatedMinutes
-    if (!minutes || minutes > MAX_LENGTH) return
+    const estimate = open.find((t) => t.id === id)?.estimatedMinutes
+    if (!estimate) return
+    const minutes = sessionMinutesFor(estimate)
     setCustomError(null)
     if (LENGTHS.includes(minutes)) {
       setLength(minutes)

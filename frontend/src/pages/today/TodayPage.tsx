@@ -8,7 +8,7 @@ import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { buttonClass } from '../../components/buttonStyles'
 import { Spinner } from '../../components/Spinner'
-import { remainingSeconds } from '../../focus/timer'
+import { remainingSeconds, sessionMinutesFor } from '../../focus/timer'
 import { useFocusSession } from '../../focus/useFocusSession'
 import { addDays, formatClock, formatMinutes, todayIn } from '../../lib/dates'
 import { PageHeader } from '../app/PageHeader'
@@ -108,7 +108,7 @@ export function TodayPage() {
 
   async function startFocus(task: Task) {
     setError(null)
-    const session = await focus.start({ taskId: task.id, plannedMinutes: 25 })
+    const session = await focus.start({ taskId: task.id, plannedMinutes: sessionMinutesFor(task.estimatedMinutes) })
     if (session) navigate('/focus')
   }
 

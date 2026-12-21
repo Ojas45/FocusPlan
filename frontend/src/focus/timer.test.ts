@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FocusSession } from '../api/focus'
-import { breakMinutesAfter, liveFocusedSeconds, remainingSeconds } from './timer'
+import { breakMinutesAfter, liveFocusedSeconds, remainingSeconds, sessionMinutesFor } from './timer'
 
 const session = (over: Partial<FocusSession> = {}): FocusSession => ({
   id: 's1',
@@ -32,5 +32,15 @@ describe('focus timer', () => {
     expect(breakMinutesAfter(3)).toBe(5)
     expect(breakMinutesAfter(4)).toBe(15)
     expect(breakMinutesAfter(8)).toBe(15)
+  })
+})
+
+describe('sessionMinutesFor', () => {
+  it("uses the task's estimate, capped at one session's limit, or 25 minutes", () => {
+    expect(sessionMinutesFor(120)).toBe(120)
+    expect(sessionMinutesFor(40)).toBe(40)
+    expect(sessionMinutesFor(480)).toBe(240)
+    expect(sessionMinutesFor(null)).toBe(25)
+    expect(sessionMinutesFor(undefined)).toBe(25)
   })
 })
