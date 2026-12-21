@@ -63,11 +63,11 @@ You don't create any tables yourself. Flyway runs every migration in
    | `JWT_SECRET` | the secret you generated (at least 32 bytes) |
    | `CORS_ALLOWED_ORIGINS` | `https://focusplan.vercel.app,https://focusplan-*.vercel.app` |
    | `REDIS_URL` | the Key Value's internal URL (`redis://red-...:6379`) |
-   | `AI_PROVIDER` | optional: `groq`, `xai`, `openrouter` or `anthropic` (default) for the AI planner (see below) |
-   | `AI_API_KEY` | the key for `groq` / `xai` / `openrouter` |
+   | `AI_PROVIDER` | optional: `gemini`, `groq`, `xai`, `openrouter` or `anthropic` (default) for the AI planner (see below) |
+   | `AI_API_KEY` | the key for `gemini` / `groq` / `xai` / `openrouter` |
    | `ANTHROPIC_API_KEY` | the key for `anthropic` |
 
-   Optional: `DB_POOL_SIZE` (default 5), `AI_MODEL` (default per provider: `claude-opus-5-5`, Groq
+   Optional: `DB_POOL_SIZE` (default 5), `AI_MODEL` (default per provider: `claude-opus-5-5`, Gemini `gemini-3.5-flash-lite`, Groq
    `openai/gpt-oss-120b`, xAI `grok-4-fast`, OpenRouter `z-ai/glm-5.3:free,nvidia/nemotron-3.5-super-vl:free`;
    for OpenRouter a comma-separated list is tried in order), `AI_BASE_URL`, `AI_EFFORT` (Claude only, default
    `medium`), `AI_DAILY_LIMIT` (AI requests per user per day, default 10),
@@ -83,6 +83,8 @@ Notes:
 - On the free plan the API sleeps when idle; an open room reconnects by itself once it wakes.
 - AI features: pick a provider and set its key on Render. Without a key, goal breakdown and weekly reviews
   answer 503 and say so in the app; everything else works.
+  - Google Gemini (free tier): `AI_PROVIDER=gemini`, `AI_API_KEY` from Google AI Studio (API keys). On the free
+    tier Google uses requests to improve its products; the privacy page says so.
   - Groq (free tier): `AI_PROVIDER=groq`, `AI_API_KEY=gsk_...` from console.groq.com.
   - xAI Grok (paid): `AI_PROVIDER=xai`, `AI_API_KEY=xai-...` from console.x.ai.
   - OpenRouter (free `:free` models): `AI_PROVIDER=openrouter`, `AI_API_KEY=sk-or-...`.

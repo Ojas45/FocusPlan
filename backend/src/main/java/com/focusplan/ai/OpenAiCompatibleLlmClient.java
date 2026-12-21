@@ -18,7 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@link LlmClient} for OpenAI-compatible chat-completions APIs: Groq, xAI (Grok) and OpenRouter.
+ * {@link LlmClient} for OpenAI-compatible chat-completions APIs: Google Gemini, Groq, xAI (Grok) and OpenRouter.
  *
  * <p>Asks for strict JSON-schema output and also states the schema in the system prompt. A provider or model that
  * rejects JSON-schema output (HTTP 400) is asked once more in plain JSON mode; {@link StructuredAi} still validates

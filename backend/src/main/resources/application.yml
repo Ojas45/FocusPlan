@@ -73,10 +73,10 @@ app:
     # Safety net for room timers whose scheduled step was missed (e.g. after a restart).
     timer-sweep-cron: "*/30 * * * * *"
   ai:
-    # anthropic (default), groq, xai or openrouter. No key for it = AI features answer 503, the rest works.
+    # anthropic (default), gemini, groq, xai or openrouter. No key for it = AI features answer 503, the rest works.
     provider: ${AI_PROVIDER:}
     anthropic-api-key: ${ANTHROPIC_API_KEY:}
-    # Key for groq / xai / openrouter.
+    # Key for gemini / groq / xai / openrouter.
     api-key: ${AI_API_KEY:}
     base-url: ${AI_BASE_URL:}
     # Blank = the provider's default model.

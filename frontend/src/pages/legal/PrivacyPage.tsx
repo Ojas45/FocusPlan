@@ -52,7 +52,10 @@ export function PrivacyPage() {
             names, tasks from two weeks ago to four weeks ahead (names, days, estimates, priorities, deadlines), your
             calendar for the next week, your settings and your focus totals. Task notes and your email are never
             sent. The assistant only suggests changes; nothing changes until you press Apply. That service
-            processes what it is sent to answer the request, under its own privacy terms. To keep the AI fair to share,
+            processes what it is sent to answer the request, under its own privacy terms. FocusPlan currently uses a
+            free plan, and some providers (Google’s Gemini free tier, for example) may use what they are sent to
+            improve their products, so don’t put anything in a goal, task name or message that you wouldn’t want
+            shared that way. To keep the AI fair to share,
             we count your AI requests and assistant messages per day.
           </li>
           <li>

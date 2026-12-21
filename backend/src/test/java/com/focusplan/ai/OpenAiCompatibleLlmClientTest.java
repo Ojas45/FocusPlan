@@ -63,6 +63,19 @@ class OpenAiCompatibleLlmClientTest {
     }
 
     @Test
+    void geminiUsesGooglesOpenAiCompatibleEndpoint() {
+        OpenAiCompatibleLlmClient gemini = client("gemini", null);
+        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"))
+                .andExpect(header("Authorization", "Bearer test-key"))
+                .andExpect(jsonPath("$.model").value("gemini-3.5-flash-lite"))
+                .andExpect(jsonPath("$.provider").doesNotExist())
+                .andRespond(withSuccess(reply("{\"ok\":true}", "stop"), MediaType.APPLICATION_JSON));
+        assertThat(gemini.generateJson(REQUEST)).isEqualTo("{\"ok\":true}");
+        assertThat(gemini.providerName()).isEqualTo("Google’s Gemini");
+        server.verify();
+    }
+
+    @Test
     void openRouterGetsFallbackModelsAndOnlyHostsThatSupportTheParameters() {
         OpenAiCompatibleLlmClient openRouter = client("openrouter", "a/one:free, b/two:free");
         server.expect(requestTo("https://openrouter.ai/api/v1/chat/completions"))
@@ -106,6 +119,12 @@ class OpenAiCompatibleLlmClientTest {
                 .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
         assertThatThrownBy(() -> limited.generateJson(REQUEST)).extracting(e -> ((LlmException) e).kind())
                 .isEqualTo(LlmException.Kind.FAILED);
+    }
+
+    @Test
+    void anUnknownProviderTurnsAiOffInsteadOfFailingStartup() {
+        AiProperties typo = new AiProperties("gemeni", null, "k", null, null, null, null, null, null);
+        assertThat(new AiConfig().llmClient(typo).isAvailable()).isFalse();
     }
 
     @Test

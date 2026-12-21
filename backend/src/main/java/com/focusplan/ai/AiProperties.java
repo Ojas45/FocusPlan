@@ -9,7 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * {@code app.ai.*}. With no key for the chosen provider the AI features stay off (503) and everything else works.
  *
- * @param provider        {@code anthropic}, {@code groq}, {@code xai} or {@code openrouter}; blank = anthropic
+ * @param provider        {@code anthropic}, {@code gemini}, {@code groq}, {@code xai} or {@code openrouter}; blank =
+ *                        anthropic
  * @param anthropicApiKey from {@code ANTHROPIC_API_KEY}, for {@code anthropic}
  * @param apiKey          from {@code AI_API_KEY}, for the OpenAI-compatible providers
  * @param baseUrl         optional override of the provider's API address
@@ -26,6 +27,7 @@ public record AiProperties(String provider, String anthropicApiKey, String apiKe
 
     public enum Provider {
         ANTHROPIC("Anthropic’s Claude", null, "claude-opus-5-5"),
+        GEMINI("Google’s Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.5-flash-lite"),
         GROQ("Groq", "https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
         XAI("xAI’s Grok", "https://api.x.ai/v1", "grok-4-fast"),
         OPENROUTER("OpenRouter", "https://openrouter.ai/api/v1", "z-ai/glm-5.3:free,nvidia/nemotron-3.5-super-vl:free");
