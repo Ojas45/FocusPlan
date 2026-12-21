@@ -43,11 +43,12 @@ export function PrivacyPage() {
           </li>
           <li>
             <strong>AI features, only when you use them:</strong> when you ask for a goal to be broken down, the goal,
-            its deadline and any notes you add are sent to Anthropic’s Claude API to suggest tasks; nothing is saved
+            its deadline and any notes you add are sent to the AI service FocusPlan uses to suggest tasks (the app names
+            it next to the button that sends it, for example Groq or xAI); nothing is saved
             until you confirm the tasks. A weekly review sends that week’s totals: focus minutes per day and per goal
             (with goal names), task counts, your streak and how your estimates compare with the time you spent. Task
-            names, notes and your email are never sent. Sunday reviews are off unless you turn them on. Anthropic
-            processes this to answer the request and doesn’t use it to train its models. To keep the AI fair to share,
+            names, notes and your email are never sent. Sunday reviews are off unless you turn them on. That service
+            processes what it is sent to answer the request, under its own privacy terms. To keep the AI fair to share,
             we count your AI requests per day.
           </li>
           <li>
@@ -78,7 +79,7 @@ export function PrivacyPage() {
           The website is served by Vercel. The app’s server runs on Render and the database on Neon, both in Singapore.
           Live room status (who is online or focusing, the shared timer, weekly totals) is held briefly in a cache on
           Render, also in Singapore; it expires on its own and is rebuilt from the database when needed, and so is
-          the count of your AI requests for the day. AI requests are processed by Anthropic, a US company, outside Singapore.
+          the count of your AI requests for the day. AI requests are processed by the AI service, outside Singapore (usually in the United States).
           All traffic between your browser, the server and the database is encrypted (HTTPS/TLS).
         </p>
 

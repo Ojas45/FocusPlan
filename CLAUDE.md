@@ -77,7 +77,9 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   only through the Lua compare-and-set in `RoomTimerService`, so several instances stay safe.
 - **AI** (`com.focusplan.ai`): features call `StructuredAi.generate(LlmRequest, Class, validator)`, never a provider
   SDK. `LlmClient` is the provider seam (`AnthropicLlmClient`: official `anthropic-java`, beta Messages with JSON
-  schema output and `fallbacks: default`; `DisabledLlmClient` when `ANTHROPIC_API_KEY` is unset → 503). Invalid
+  schema output and `fallbacks: default`; `OpenAiCompatibleLlmClient` for `AI_PROVIDER=groq|xai|openrouter` with
+  `AI_API_KEY`; `DisabledLlmClient` when the chosen provider has no key → 503). The UI names the provider from
+  `/ai/status`. Invalid
   answers retry once with the problems, then 502; refusals are 400. Per-user daily quota in Redis (`AiQuota`; refund
   on 502/503). User text goes inside `<goal>`-style tags and the system prompt says it's data. Send aggregates, not
   task titles, wherever a feature can. Tests use `@MockitoBean LlmClient` (stub `isAvailable()` too).

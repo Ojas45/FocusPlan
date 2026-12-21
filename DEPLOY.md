@@ -63,9 +63,13 @@ You don't create any tables yourself. Flyway runs every migration in
    | `JWT_SECRET` | the secret you generated (at least 32 bytes) |
    | `CORS_ALLOWED_ORIGINS` | `https://focusplan.vercel.app,https://focusplan-*.vercel.app` |
    | `REDIS_URL` | the Key Value's internal URL (`redis://red-...:6379`) |
-   | `ANTHROPIC_API_KEY` | optional: a Claude API key for the AI planner (see below) |
+   | `AI_PROVIDER` | optional: `groq`, `xai`, `openrouter` or `anthropic` (default) for the AI planner (see below) |
+   | `AI_API_KEY` | the key for `groq` / `xai` / `openrouter` |
+   | `ANTHROPIC_API_KEY` | the key for `anthropic` |
 
-   Optional: `DB_POOL_SIZE` (default 5), `AI_MODEL` (default `claude-opus-5-5`), `AI_EFFORT` (default
+   Optional: `DB_POOL_SIZE` (default 5), `AI_MODEL` (default per provider: `claude-opus-5-5`, Groq
+   `openai/gpt-oss-120b`, xAI `grok-4-fast`, OpenRouter `z-ai/glm-5.3:free,nvidia/nemotron-3.5-super-vl:free`;
+   for OpenRouter a comma-separated list is tried in order), `AI_BASE_URL`, `AI_EFFORT` (Claude only, default
    `medium`), `AI_DAILY_LIMIT` (AI requests per user per day, default 10). Render sets `PORT` itself and the app listens on it.
 4. Deploy. In the logs, look for Flyway applying the migrations and `Started FocusPlanApplication`.
 5. Check it: `https://focusplan-api.onrender.com/actuator/health` should return `{"status":"UP",...}`.
@@ -76,10 +80,13 @@ Notes:
 - Rooms use a WebSocket at `wss://<api>/ws`. Its allowed origins are the same `CORS_ALLOWED_ORIGINS`, and the
   site's CSP (`frontend/vercel.json`, `connect-src`) must list the `wss://` origin of the API.
 - On the free plan the API sleeps when idle; an open room reconnects by itself once it wakes.
-- AI features: create a key in the [Claude Console](https://platform.claude.com) (API keys), set it as
-  `ANTHROPIC_API_KEY` on Render, and add credits or a spend limit under Billing. Without it, goal breakdown and
-  weekly reviews answer 503 and say so in the app; everything else works. Requests use server-side refusal
-  fallbacks, so a rare refusal is retried on a fallback model automatically.
+- AI features: pick a provider and set its key on Render. Without a key, goal breakdown and weekly reviews
+  answer 503 and say so in the app; everything else works.
+  - Groq (free tier): `AI_PROVIDER=groq`, `AI_API_KEY=gsk_...` from console.groq.com.
+  - xAI Grok (paid): `AI_PROVIDER=xai`, `AI_API_KEY=xai-...` from console.x.ai.
+  - OpenRouter (free `:free` models): `AI_PROVIDER=openrouter`, `AI_API_KEY=sk-or-...`.
+  - Claude: `ANTHROPIC_API_KEY` from the Claude Console; uses server-side refusal fallbacks.
+  The app names the provider next to every button that sends text to it.
 - The second CORS pattern lets Vercel preview deployments call the API. Leave it out if you don't use
   previews.
 
@@ -120,5 +127,6 @@ If you use a custom domain, add it to `CORS_ALLOWED_ORIGINS` on Render and redep
 | Site loads but every call fails or hits `/api` on Vercel | `VITE_API_URL` wasn't set at build time; set it and redeploy |
 | Reloading `/today` on Vercel gives 404 | `frontend/vercel.json` isn't in the deployed root; check the root directory is `frontend` |
 | First request is very slow | Render free instance waking up |
-| "AI features aren't set up on this server yet" | `ANTHROPIC_API_KEY` isn't set on Render |
+| "AI features aren't set up on this server yet" | No key for the chosen `AI_PROVIDER` on Render (`AI_API_KEY`, or `ANTHROPIC_API_KEY` for Claude) |
+| AI requests fail and the log says `404`/`model` | The model id doesn't exist for that provider; set `AI_MODEL` to one listed in its console |
 | AI requests fail with "The AI service didn't answer" | Key invalid or out of credits; check the API logs and the Console |

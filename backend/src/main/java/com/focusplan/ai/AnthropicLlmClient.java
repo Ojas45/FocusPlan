@@ -33,13 +33,18 @@ public class AnthropicLlmClient implements LlmClient {
     }
 
     @Override
+    public String providerName() {
+        return AiProperties.Provider.ANTHROPIC.displayName;
+    }
+
+    @Override
     public String generateJson(LlmRequest request) {
         BetaJsonOutputFormat.Schema.Builder schema = BetaJsonOutputFormat.Schema.builder();
         for (Map.Entry<String, Object> e : request.schema().entrySet()) {
             schema.putAdditionalProperty(e.getKey(), JsonValue.from(e.getValue()));
         }
         MessageCreateParams params = MessageCreateParams.builder()
-                .model(properties.model())
+                .model(properties.models().getFirst())
                 .maxTokens(request.maxTokens())
                 .system(request.system())
                 .addUserMessage(request.prompt())

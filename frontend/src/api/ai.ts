@@ -3,6 +3,8 @@ import type { Priority, Task } from './planner'
 
 export type AiStatus = {
   available: boolean
+  /** Who answers AI requests, e.g. "Groq". */
+  provider: string
   requestsLeftToday: number
   /** How long tasks really take compared with estimates; 1 without enough history. */
   estimateRatio: number

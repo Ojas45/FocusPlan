@@ -36,6 +36,10 @@ public class StructuredAi {
         return llm.isAvailable();
     }
 
+    public String providerName() {
+        return llm.providerName();
+    }
+
     /** Throws 503 when no AI provider is configured. */
     public void requireAvailable() {
         if (!llm.isAvailable()) {

@@ -14,7 +14,7 @@ describe('StatsPage', () => {
       date: '2027-03-03', plannedMinutes: 120, scheduledMinutes: 0, focusMinutes: 50, sessionsCompleted: 2, tasksDone: 1, tasksTotal: 3,
     })
     mock.onGet('/ai/weekly-reviews').reply(200, [])
-    mock.onGet('/ai/status').reply(200, { available: true, requestsLeftToday: 5, estimateRatio: 1, estimateSamples: 0 })
+    mock.onGet('/ai/status').reply(200, { available: true, provider: 'Groq', requestsLeftToday: 5, estimateRatio: 1, estimateSamples: 0 })
     mock.onGet('/planner-settings').reply(200, { dailyFocusLimitMinutes: 240, workStart: '09:00', workEnd: '18:00', weeklyReview: false })
     mock.onGet('/stats/streak').reply(200, { current: 2, longest: 6, thresholdMinutes: 25, todayCounts: true })
     mock.onGet('/stats/week').reply(200, {

@@ -18,4 +18,9 @@ public interface LlmClient {
     default boolean isAvailable() {
         return true;
     }
+
+    /** Who answers, for telling users where their text goes, e.g. "Groq". */
+    default String providerName() {
+        return "the AI provider";
+    }
 }

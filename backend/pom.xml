@@ -164,6 +164,8 @@
                         <app.ai.weekly-review-cron>-</app.ai.weekly-review-cron>
                         <!-- Tests never call a real AI provider; they replace LlmClient with a fake. -->
                         <app.ai.anthropic-api-key></app.ai.anthropic-api-key>
+                        <app.ai.provider></app.ai.provider>
+                        <app.ai.api-key></app.ai.api-key>
                         <!-- Tests sign up many users from one IP; RateLimitIntegrationTests turns limits back on. -->
                         <app.rate-limit.enabled>false</app.rate-limit.enabled>
                     </systemPropertyVariables>

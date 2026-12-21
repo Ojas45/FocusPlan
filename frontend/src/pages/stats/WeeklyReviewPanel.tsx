@@ -101,7 +101,7 @@ export function WeeklyReviewPanel() {
             Write my review every Sunday evening
             <span className={styles.muted}>
               {' '}
-              Reviews send your week’s totals (focus per day and goal, task counts) to Anthropic’s Claude. Task names and
+              Reviews send your week’s totals (focus per day and goal, task counts) to {status?.provider}. Task names and
               notes are never sent.
             </span>
           </span>

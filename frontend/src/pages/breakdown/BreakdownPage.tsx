@@ -197,7 +197,7 @@ export function BreakdownPage() {
             />
           </div>
           <p className={styles.privacy}>
-            Your goal and these notes are sent to Anthropic’s Claude to suggest tasks.
+            Your goal and these notes are sent to {status?.provider ?? 'an AI service'} to suggest tasks.
             {status?.available ? ` ${status.requestsLeftToday} of today’s AI requests left.` : ''}
           </p>
           <div className={styles.actions}>

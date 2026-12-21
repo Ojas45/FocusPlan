@@ -14,7 +14,7 @@ describe('BreakdownPage', () => {
   beforeEach(() => {
     mock = new MockAdapter(api)
     mock.onGet('/goals').reply(200, [{ id: 'g1', title: 'Statistics', color: 'sage', archived: false, createdAt: '' }])
-    mock.onGet('/ai/status').reply(200, { available: true, requestsLeftToday: 9, estimateRatio: 1.5, estimateSamples: 8 })
+    mock.onGet('/ai/status').reply(200, { available: true, provider: 'Groq', requestsLeftToday: 9, estimateRatio: 1.5, estimateSamples: 8 })
     mock.onPost('/ai/breakdown').reply(200, {
       goal: 'Pass the exam',
       deadline: addDays(today, 7),
@@ -37,7 +37,7 @@ describe('BreakdownPage', () => {
     await screen.findByRole('option', { name: 'Statistics' })
     fireEvent.change(screen.getByLabelText('Goal'), { target: { value: 'g1' } })
     expect(goalInput).toHaveValue('Statistics')
-    expect(screen.getByText(/sent to Anthropic’s Claude/)).toBeInTheDocument()
+    expect(screen.getByText(/sent to Groq to suggest tasks/)).toBeInTheDocument()
 
     fireEvent.change(goalInput, { target: { value: 'Pass the exam' } })
     fireEvent.click(screen.getByRole('button', { name: 'Suggest tasks' }))
@@ -84,7 +84,7 @@ describe('BreakdownPage', () => {
   })
 
   it('says so when AI isn’t set up', async () => {
-    mock.onGet('/ai/status').reply(200, { available: false, requestsLeftToday: 0, estimateRatio: 1, estimateSamples: 0 })
+    mock.onGet('/ai/status').reply(200, { available: false, provider: 'the AI provider', requestsLeftToday: 0, estimateRatio: 1, estimateSamples: 0 })
     renderAsUser(<BreakdownPage />)
     expect(await screen.findByText('AI planning isn’t set up on this server yet.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Suggest tasks' })).toBeDisabled()

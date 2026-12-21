@@ -40,12 +40,14 @@ public class AiController {
         this.ai = ai;
     }
 
-    public record AiStatus(boolean available, int requestsLeftToday, double estimateRatio, int estimateSamples) {}
+    /** @param provider who answers AI requests, shown next to the buttons that send text to it */
+    public record AiStatus(boolean available, String provider, int requestsLeftToday, double estimateRatio,
+            int estimateSamples) {}
 
     @GetMapping("/status")
     public AiStatus status(@CurrentUserId UUID userId) {
         EstimateCalibration.Calibration cal = calibration.forUser(userId);
-        return new AiStatus(ai.isAvailable(), ai.isAvailable() ? quota.remaining(userId) : 0, cal.ratio(),
+        return new AiStatus(ai.isAvailable(), ai.providerName(), ai.isAvailable() ? quota.remaining(userId) : 0, cal.ratio(),
                 cal.sampleSize());
     }
 

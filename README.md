@@ -90,8 +90,9 @@ Another user's goal, task, block or session always answers 404.
 
 ### AI
 
-Claude through `LlmClient` (provider-neutral; `AnthropicLlmClient` with structured outputs and server-side refusal
-fallbacks). Without `ANTHROPIC_API_KEY` these answer 503 and the rest of the app works. Answers that fail
+Behind `LlmClient` (provider-neutral): Claude (`AnthropicLlmClient`, structured outputs, server-side refusal
+fallbacks) or any OpenAI-compatible API (`OpenAiCompatibleLlmClient`: Groq, xAI, OpenRouter) via `AI_PROVIDER` and
+`AI_API_KEY`. Without a key these answer 503 and the rest of the app works. Answers that fail
 validation are retried once with the problems listed, then 502. Each user gets `AI_DAILY_LIMIT` (10) requests per
 local day, counted in Redis (429 with `Retry-After`).
 
