@@ -5,26 +5,36 @@ import { getFirebase } from '../../auth/getFirebase'
 import { Button } from '../../components/Button'
 import styles from './form.module.css'
 
-/** "Continue with Google", in a window of its own. Shows nothing if the server doesn't use Firebase. */
+const RETRY_MS = 3000
+
+/**
+ * "Continue with Google", in a window of its own. Waits, visibly, for a server that's still waking up; disappears once
+ * the server says it doesn't use Firebase.
+ */
 export function GoogleButton({ onError }: { onError: (message: string | null) => void }) {
   const { loginWithGoogle } = useAuth()
-  const [ready, setReady] = useState(false)
+  const [state, setState] = useState<'waiting' | 'ready' | 'off'>('waiting')
   const [busy, setBusy] = useState(false)
 
   // Loaded before the click: browsers block a window that opens too long after it.
   useEffect(() => {
     let cancelled = false
-    getFirebase()
-      .then((firebase) => !cancelled && setReady(firebase !== null))
-      .catch(() => {
-        // Email and password report their own errors.
-      })
+    let retry: number | undefined
+    function load() {
+      getFirebase()
+        .then((firebase) => !cancelled && setState(firebase ? 'ready' : 'off'))
+        .catch(() => {
+          if (!cancelled) retry = window.setTimeout(load, RETRY_MS)
+        })
+    }
+    load()
     return () => {
       cancelled = true
+      window.clearTimeout(retry)
     }
   }, [])
 
-  if (!ready) return null
+  if (state === 'off') return null
 
   async function go() {
     onError(null)
@@ -41,7 +51,7 @@ export function GoogleButton({ onError }: { onError: (message: string | null) =>
   return (
     <div className={styles.google}>
       <p className={styles.divider}>or</p>
-      <Button type="button" variant="ghost" block loading={busy} onClick={() => void go()}>
+      <Button type="button" variant="ghost" block loading={busy} disabled={state === 'waiting'} onClick={() => void go()}>
         <GoogleLogo />
         Continue with Google
       </Button>

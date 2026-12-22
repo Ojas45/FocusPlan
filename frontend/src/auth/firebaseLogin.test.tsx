@@ -173,10 +173,26 @@ describe('signing in through Firebase', () => {
     firebase.signInWithGoogle.mockRejectedValueOnce({ code: 'auth/popup-closed-by-user' })
     renderAt('/login')
     const google = await screen.findByRole('button', { name: 'Continue with Google' })
+    await waitFor(() => expect(google).toBeEnabled())
     await userEvent.click(google)
     expect(await screen.findByText('The Google window was closed before you finished.')).toBeInTheDocument()
     await userEvent.click(google)
     expect(await screen.findByText('Today for ada@example.com')).toBeInTheDocument()
+  })
+
+  it('shows the Google button while the server wakes up, and retries until it answers', async () => {
+    vi.mocked(getFirebase).mockRejectedValueOnce(new Error('timeout'))
+    renderAt('/login')
+    const google = await screen.findByRole('button', { name: 'Continue with Google' })
+    expect(google).toBeDisabled()
+    await waitFor(() => expect(google).toBeEnabled(), { timeout: 4500 })
+  })
+
+  it('hides the Google button when Firebase is off', async () => {
+    vi.mocked(getFirebase).mockResolvedValue(null)
+    renderAt('/login')
+    await screen.findByLabelText('Email')
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Continue with Google' })).not.toBeInTheDocument())
   })
 
   it('hides Google and says resets are unavailable when Firebase is off', async () => {
