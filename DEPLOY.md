@@ -111,8 +111,8 @@ Notes:
 Firebase sends the confirmation and password-reset emails and handles Google login. Without it, people sign up with an
 unconfirmed email and password, and there is no Google button.
 
-1. In the [Firebase console](https://console.firebase.google.com), **Add project** and pick the existing Google Cloud
-   project (`focusplan-518506`). Google Analytics isn't needed.
+1. In the [Firebase console](https://console.firebase.google.com), create a project (ours is
+   `focusplan-79b4d`). Google Analytics isn't needed.
 2. **Authentication → Get started → Sign-in method**: enable **Email/Password** (not "Email link") and **Google**.
 3. **Authentication → Settings → Authorized domains**: add the site's domain, e.g. `focus-plan-nine.vercel.app`.
 4. **Authentication → Settings → User actions**: keep **email enumeration protection** on. Under **Password policy**,
