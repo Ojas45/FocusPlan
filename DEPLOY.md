@@ -66,6 +66,8 @@ You don't create any tables yourself. Flyway runs every migration in
    | `AI_PROVIDER` | optional: `gemini`, `groq`, `xai`, `openrouter` or `anthropic` (default) for the AI planner (see below) |
    | `AI_API_KEY` | the key for `gemini` / `groq` / `xai` / `openrouter` |
    | `ANTHROPIC_API_KEY` | the key for `anthropic` |
+   | `FIREBASE_PROJECT_ID` | optional: turns on confirmed emails and Google login (see 2b) |
+   | `FIREBASE_API_KEY` | the web API key of the same Firebase project; set both or neither |
 
    Optional: `DB_POOL_SIZE` (default 5), `AI_MODEL` (default per provider: `claude-opus-5-5`, Gemini `gemini-3.5-flash-lite`, Groq
    `openai/gpt-oss-120b`, xAI `grok-4-fast`, OpenRouter `z-ai/glm-5.3:free,nvidia/nemotron-3.5-super-vl:free`;
@@ -103,6 +105,24 @@ Notes:
   outbox is the source of events. The design is in `docs/ARCHITECTURE.md`.
 - The second CORS pattern lets Vercel preview deployments call the API. Leave it out if you don't use
   previews.
+
+## 2b. Sign-in: Firebase
+
+Firebase sends the confirmation and password-reset emails and handles Google login. Without it, people sign up with an
+unconfirmed email and password, and there is no Google button.
+
+1. In the [Firebase console](https://console.firebase.google.com), **Add project** and pick the existing Google Cloud
+   project (`focusplan-518506`). Google Analytics isn't needed.
+2. **Authentication → Get started → Sign-in method**: enable **Email/Password** (not "Email link") and **Google**.
+3. **Authentication → Settings → Authorized domains**: add the site's domain, e.g. `focus-plan-nine.vercel.app`.
+4. **Authentication → Settings → User actions**: keep **email enumeration protection** on. Under **Password policy**,
+   require at least 8 characters, like the sign-up form.
+5. **Project settings → General → Your apps → Web (`</>`)**: register an app (no Hosting). From the config it shows, copy
+   `projectId` and `apiKey` to `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` on Render.
+
+Both values are public: the browser needs them. Never create or share a service account key; nothing here uses one.
+The site's CSP (`frontend/vercel.json`, `frame-src`) names `https://<projectId>.firebaseapp.com`, so change it there if the
+project id is different. Accounts made before this keep their password login.
 
 ## 3. Web app: Vercel
 
@@ -143,4 +163,6 @@ If you use a custom domain, add it to `CORS_ALLOWED_ORIGINS` on Render and redep
 | First request is very slow | Render free instance waking up |
 | "AI features aren't set up on this server yet" | No key for the chosen `AI_PROVIDER` on Render (`AI_API_KEY`, or `ANTHROPIC_API_KEY` for Claude) |
 | AI requests fail and the log says `404`/`model` | The model id doesn't exist for that provider; set `AI_MODEL` to one listed in its console |
+| "Continue with Google" doesn't appear | `FIREBASE_PROJECT_ID` / `FIREBASE_API_KEY` not set on Render |
+| The Google window opens and closes with an error | The site's domain isn't in Firebase's authorized domains, or `frame-src` in `frontend/vercel.json` names another project |
 | AI requests fail with "The AI service didn't answer" | Key invalid or out of credits; check the API logs and the Console |

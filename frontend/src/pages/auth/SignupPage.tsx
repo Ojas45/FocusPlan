@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { describeError } from '../../api/errors'
 import { useAuth } from '../../auth/authContext'
 import { Alert } from '../../components/Alert'
@@ -7,6 +7,7 @@ import { Button } from '../../components/Button'
 import { SelectField, TextField } from '../../components/Field'
 import { detectTimezone, listTimezones } from '../../lib/timezones'
 import { AuthLayout } from './AuthLayout'
+import { GoogleButton } from './GoogleButton'
 import styles from './form.module.css'
 
 type Errors = Partial<Record<'email' | 'password' | 'timezone', string>>
@@ -22,8 +23,10 @@ function validate(email: string, password: string): Errors {
 }
 
 export function SignupPage() {
-  const { signup } = useAuth()
+  const { signup, pendingConfirmation } = useAuth()
   const location = useLocation()
+  // One left over from before this page opened doesn't count: the user came back to change something.
+  const [earlier] = useState(pendingConfirmation)
   const [timezones] = useState(listTimezones)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -48,6 +51,10 @@ export function SignupPage() {
       setError(info.message || null)
       setSubmitting(false)
     }
+  }
+
+  if (pendingConfirmation && pendingConfirmation !== earlier) {
+    return <Navigate to="/confirm-email" replace state={location.state} />
   }
 
   return (
@@ -105,6 +112,7 @@ export function SignupPage() {
           See how your data is handled in the <Link to="/privacy">privacy policy</Link>.
         </p>
       </form>
+      <GoogleButton onError={setError} />
     </AuthLayout>
   )
 }

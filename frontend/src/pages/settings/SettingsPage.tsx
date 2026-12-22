@@ -1,12 +1,14 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { describeError } from '../../api/errors'
 import { useAuth } from '../../auth/authContext'
+import { getFirebase } from '../../auth/getFirebase'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { TextField } from '../../components/Field'
 import { PageHeader } from '../app/PageHeader'
+import { SoundSettings } from './SoundSettings'
 import styles from './SettingsPage.module.css'
 
 export function SettingsPage() {
@@ -44,6 +46,8 @@ export function SettingsPage() {
         </dl>
       </section>
 
+      <SoundSettings />
+
       <section className={styles.section} aria-labelledby="privacy-heading">
         <h2 id="privacy-heading" className={styles.heading}>
           Privacy
@@ -69,28 +73,33 @@ export function SettingsPage() {
         </div>
       </section>
 
-      {deleting && <DeleteAccountDialog email={user?.email ?? ''} onClose={() => setDeleting(false)} />}
+      {deleting && <DeleteAccountDialog email={user?.email ?? ''} offerGoogle={user?.hasPassword === false} onClose={() => setDeleting(false)} />}
     </div>
   )
 }
 
-function DeleteAccountDialog({ email, onClose }: { email: string; onClose: () => void }) {
+function DeleteAccountDialog({ email, offerGoogle, onClose }: { email: string; offerGoogle: boolean; onClose: () => void }) {
   const { deleteAccount } = useAuth()
+  // Load Firebase before it's needed: browsers block a Google window that opens too long after the click.
+  useEffect(() => {
+    if (offerGoogle) getFirebase().catch(() => {})
+  }, [offerGoogle])
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault()
-    if (!password) {
-      setError('Enter your password to confirm.')
-      return
-    }
+    if (password) void confirm({ password })
+    else setError('Enter your password to confirm.')
+  }
+
+  async function confirm(proof: { password: string } | 'google') {
     setBusy(true)
     setError(null)
     try {
       // On success the app signs out and this dialog unmounts with the page.
-      await deleteAccount(password)
+      await deleteAccount(proof)
     } catch (err) {
       const info = describeError(err)
       setError(info.message || info.fieldErrors.password || 'Something went wrong. Please try again.')
@@ -113,6 +122,14 @@ function DeleteAccountDialog({ email, onClose }: { email: string; onClose: () =>
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        {offerGoogle && (
+          <p className={styles.text}>
+            Do you sign in with Google?{' '}
+            <button type="button" className={styles.linkButton} disabled={busy} onClick={() => void confirm('google')}>
+              Confirm with Google and delete forever
+            </button>
+          </p>
+        )}
         <div className={styles.actions}>
           <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
             Keep my account

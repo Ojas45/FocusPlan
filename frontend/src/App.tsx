@@ -17,6 +17,8 @@ import { ProgressPage } from './pages/progress/ProgressPage'
 import { TodayPage } from './pages/today/TodayPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { LandingPage } from './pages/landing/LandingPage'
+import { ConfirmEmailPage } from './pages/auth/ConfirmEmailPage'
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { SignupPage } from './pages/auth/SignupPage'
 import { CursorSpray } from './effects/CursorSpray'
 import { ThemeProvider } from './theme/ThemeProvider'
@@ -31,6 +33,8 @@ export function AppRoutes() {
         <Route index element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/confirm-email" element={<ConfirmEmailPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
 
       <Route element={<RequireAuth />}>

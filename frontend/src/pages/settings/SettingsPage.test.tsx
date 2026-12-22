@@ -43,7 +43,7 @@ describe('SettingsPage', () => {
     await userEvent.clear(screen.getByLabelText('Password'))
     await userEvent.type(screen.getByLabelText('Password'), 'the right one')
     await userEvent.click(screen.getByRole('button', { name: 'Delete forever' }))
-    expect(deleteAccount).toHaveBeenLastCalledWith('the right one')
+    expect(deleteAccount).toHaveBeenLastCalledWith({ password: 'the right one' })
   })
 
   it('can be cancelled', async () => {

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { focusApi, type FocusSession } from '../api/focus'
 import { describeError } from '../api/errors'
+import { playSound } from '../sound/player'
+import type { SoundEvent } from '../sound/sounds'
 import { liveFocusedSeconds } from './timer'
 
 const RESYNC_MS = 30_000
@@ -58,14 +60,15 @@ export function useFocusSession() {
     return () => window.clearInterval(id)
   }, [running])
 
-  /** Runs a server action, then shows its result. Ignores clicks while one is in flight. */
+  /** Runs a server action, then plays its sound and shows its result. Ignores clicks while one is in flight. */
   const act = useCallback(
-    async (action: () => Promise<FocusSession>): Promise<FocusSession | null> => {
+    async (action: () => Promise<FocusSession>, sound: SoundEvent): Promise<FocusSession | null> => {
       if (busy.current) return null
       busy.current = true
       try {
         const result = await action()
         accept(result)
+        playSound(sound)
         return result
       } catch (error) {
         setState((s) => ({ ...s, error: describeError(error).message }))
@@ -85,9 +88,10 @@ export function useFocusSession() {
     error: state.error,
     focusedSeconds: session ? liveFocusedSeconds(session, state.receivedAt, now) : 0,
     refresh,
-    start: (input: { taskId?: string; plannedMinutes?: number }) => act(() => focusApi.start(input)),
-    pause: () => (session ? act(() => focusApi.pause(session.id)) : Promise.resolve(null)),
-    resume: () => (session ? act(() => focusApi.resume(session.id)) : Promise.resolve(null)),
-    end: () => (session ? act(() => focusApi.end(session.id)) : Promise.resolve(null)),
+    start: (input: { taskId?: string; plannedMinutes?: number }) => act(() => focusApi.start(input), 'timerStart'),
+    pause: () => (session ? act(() => focusApi.pause(session.id), 'timerStop') : Promise.resolve(null)),
+    resume: () => (session ? act(() => focusApi.resume(session.id), 'timerStart') : Promise.resolve(null)),
+    /** `timeUp`: the countdown reached zero, rather than someone pressing End. */
+    end: (timeUp = false) => (session ? act(() => focusApi.end(session.id), timeUp ? 'timerDone' : 'timerStop') : Promise.resolve(null)),
   }
 }

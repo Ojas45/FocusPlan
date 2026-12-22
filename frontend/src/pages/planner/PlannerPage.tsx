@@ -12,6 +12,7 @@ import { goalVar } from '../../lib/goals'
 import { addDays, formatDay, formatMinutes, todayIn, weekDays, weekStart } from '../../lib/dates'
 import { TaskDialog } from '../tasks/TaskDialog'
 import { GoalsPanel } from './GoalsPanel'
+import { completeTask } from '../../sound/completeTask'
 import styles from './PlannerPage.module.css'
 
 type Editing = { task: Task | null; date: string }
@@ -166,7 +167,7 @@ export function PlannerPage() {
                       task={task}
                       goal={task.goalId ? goalById.get(task.goalId) : undefined}
                       onOpen={() => setEditing({ task, date: day })}
-                      onToggle={() => run(() => plannerApi.setStatus(task.id, task.status === 'TODO' ? 'complete' : 'reopen'))}
+                      onToggle={() => run(() => (task.status === 'TODO' ? completeTask(task.id) : plannerApi.setStatus(task.id, 'reopen')))}
                     />
                   ))}
                 </ul>

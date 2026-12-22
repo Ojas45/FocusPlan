@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/authContext'
 import { Logo } from '../../components/Logo'
 import styles from './PrivacyPage.module.css'
 
-const UPDATED = '21 December 2026'
+const UPDATED = '22 December 2026'
 /** Optional contact address for privacy questions, set at build time. */
 const CONTACT = import.meta.env.VITE_CONTACT_EMAIL
 
@@ -22,7 +22,7 @@ export function PrivacyPage() {
       <main className={styles.content}>
         <h1>Privacy policy</h1>
         <p className={styles.updated}>
-          Last updated <time dateTime="2026-12-21">{UPDATED}</time>
+          Last updated <time dateTime="2026-12-22">{UPDATED}</time>
         </p>
 
         <p>
@@ -33,8 +33,12 @@ export function PrivacyPage() {
         <h2>What we store</h2>
         <ul>
           <li>
-            <strong>Your account:</strong> your email address and your time zone. Your password is never stored, only
-            a one-way hash of it (bcrypt), so no one can read it back, including us.
+            <strong>Your account:</strong> your email address and your time zone. Sign-up, email confirmation, password
+            resets and “Continue with Google” are handled by Firebase, a Google service: it keeps your email address and,
+            if you chose a password, a scrambled form of it, and it sees your IP address when you sign in. If you use
+            Google, Firebase also receives your name and profile picture from Google; FocusPlan itself keeps only your
+            email address and the id Firebase gave you. Accounts made before we used Firebase have a one-way hash of the
+            password (bcrypt) with us instead, so no one can read it back, including us.
           </li>
           <li>
             <strong>What you create:</strong> goals, tasks (with their priority and deadline), time blocks (including
@@ -82,7 +86,8 @@ export function PrivacyPage() {
 
         <h2>What we don’t do</h2>
         <ul>
-          <li>No advertising, no analytics or tracking scripts, and no cookies.</li>
+          <li>No advertising, no analytics or tracking scripts, and no cookies of our own. Google may set its own in its sign-in
+            window.</li>
           <li>We don’t sell or share your data, and we don’t use it for anything other than running FocusPlan.</li>
         </ul>
 
@@ -92,13 +97,14 @@ export function PrivacyPage() {
           Live room status (who is online or focusing, the shared timer, weekly totals) is held briefly in a cache on
           Render, also in Singapore; it expires on its own and is rebuilt from the database when needed, and so is
           the counts of your AI requests and assistant messages for the day. AI requests are processed by the AI service, outside Singapore (usually in the United States).
+          Sign-in details kept by Firebase are processed by Google, usually in the United States.
           All traffic between your browser, the server and the database is encrypted (HTTPS/TLS).
         </p>
 
         <h2>How long we keep it</h2>
         <p>
           As long as you have an account. When you delete it, your account and everything in it are removed from the
-          database immediately. Our database provider keeps short-lived recovery copies, which expire within days.
+          database immediately, and your sign-in is removed from Firebase. Our database provider keeps short-lived recovery copies, which expire within days.
         </p>
 
         <h2>Your choices</h2>

@@ -2,7 +2,7 @@ package com.focusplan.user;
 
 import com.focusplan.common.security.CurrentUserId;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,12 +27,13 @@ public class UserController {
         return userService.getById(userId);
     }
 
-    public record DeleteAccountRequest(@NotBlank String password) {}
+    /** {@code password}, or for accounts without one a {@code firebaseToken} from signing in again just now. */
+    public record DeleteAccountRequest(@Size(max = 200) String password, @Size(max = 8192) String firebaseToken) {}
 
-    /** Permanently deletes the account and everything in it. Needs the current password. */
+    /** Permanently deletes the account and everything in it. Needs the current password, or a fresh Firebase sign-in. */
     @DeleteMapping("/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMe(@CurrentUserId UUID userId, @Valid @RequestBody DeleteAccountRequest request) {
-        userService.deleteAccount(userId, request.password());
+        userService.deleteAccount(userId, request.password(), request.firebaseToken());
     }
 }

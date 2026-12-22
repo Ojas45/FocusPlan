@@ -18,6 +18,19 @@ public final class AuthDtos {
 
     public record LoginRequest(@NotBlank String email, @NotBlank String password) {}
 
+    public record SignupCheckRequest(@NotBlank @Email @Size(max = 254) String email) {}
+
+    /** @param idToken Firebase's ID token; {@code timezone} is used if this creates an account */
+    public record FirebaseLoginRequest(
+            @NotBlank @Size(max = 8192) String idToken,
+            @NotBlank @ValidTimezone String timezone) {}
+
+    /** How this server signs people in. {@code firebase} is absent when it isn't set up. */
+    public record AuthConfigResponse(FirebaseWebConfig firebase) {}
+
+    /** Public values the browser needs to talk to Firebase. */
+    public record FirebaseWebConfig(String projectId, String apiKey) {}
+
     public record RefreshRequest(@NotBlank String refreshToken) {}
 
     public record TokenResponse(

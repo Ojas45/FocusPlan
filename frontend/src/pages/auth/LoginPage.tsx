@@ -1,16 +1,19 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { describeError } from '../../api/errors'
 import { useAuth } from '../../auth/authContext'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { TextField } from '../../components/Field'
 import { AuthLayout } from './AuthLayout'
+import { GoogleButton } from './GoogleButton'
 import styles from './form.module.css'
 
 export function LoginPage() {
-  const { login, notice } = useAuth()
+  const { login, notice, pendingConfirmation } = useAuth()
   const location = useLocation()
+  // One left over from before this page opened doesn't count: the user came back to change something.
+  const [earlier] = useState(pendingConfirmation)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -27,6 +30,10 @@ export function LoginPage() {
       setError(describeError(err).message || 'Check your email and password.')
       setSubmitting(false)
     }
+  }
+
+  if (pendingConfirmation && pendingConfirmation !== earlier) {
+    return <Navigate to="/confirm-email" replace state={location.state} />
   }
 
   return (
@@ -64,7 +71,13 @@ export function LoginPage() {
         <Button type="submit" block loading={submitting} className={styles.submit} disabled={!email || !password}>
           Log in
         </Button>
+        <p className={styles.legal}>
+          <Link to="/reset-password" state={location.state}>
+            Forgot your password?
+          </Link>
+        </p>
       </form>
+      <GoogleButton onError={setError} />
     </AuthLayout>
   )
 }

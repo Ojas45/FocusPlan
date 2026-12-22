@@ -53,6 +53,10 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   resource server; get the current user with `@AuthenticationPrincipal Jwt jwt` →
   `UUID.fromString(jwt.getSubject())`. Refresh tokens are opaque, 7 days, stored only as SHA-256,
   single-use and rotated; replaying a rotated token revokes all of that user's sessions.
+  Firebase (off unless `FIREBASE_PROJECT_ID` + `FIREBASE_API_KEY`) only proves who someone is: `FirebaseTokens` checks
+  its ID token (verified email required), `FirebaseAccounts` finds/links/creates the user, and we issue our own tokens.
+  With it on, `/auth/signup` is closed. Accounts from before keep `password_hash`; only a Google-owned Gmail sign-in may
+  take one over (its password and sessions then stop working), never a clicked confirmation link.
   Passwords are BCrypt (max 72 bytes). Emails are stored lower-cased (`EmailNormalizer`).
 - **Time**: inject `java.time.Clock` instead of calling `Instant.now()`, so tests can fix time.
   Users have an IANA `timezone` (validated with `@ValidTimezone`); store instants in UTC.
@@ -121,6 +125,9 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   tabs) and retries. Never call the refresh endpoint yourself. Show errors with `describeError`.
 - Auth state: `useAuth()` (`src/auth`). Protected routes sit under `<RequireAuth />` in `App.tsx`;
   new app pages go inside the `<AppShell />` route and get a sidebar entry in `layout/navigation.ts`.
+- Firebase: only `src/auth/firebase.ts` imports the SDK, loaded on demand by `getFirebase()` (null = off), with in-memory
+  state. Login asks our API first, then Firebase. Load it before a click that opens the Google window.
+- Sounds: `playSound(event)` in `src/sound`, synthesised with Web Audio; choices live in localStorage (`focusplan.sounds`).
 - Tokens live in localStorage (`focusplan.auth`). Show dates/times in the user's `timezone`.
 - Checks: `npm run lint`, `npm test` (Vitest + Testing Library), `npm run build`.
 - Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`, `rooms.ts`, `ai.ts`, `schedule.ts`,

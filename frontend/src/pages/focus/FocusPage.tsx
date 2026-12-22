@@ -12,6 +12,8 @@ import { FullPageSpinner } from '../../components/Spinner'
 import { breakMinutesAfter, MAX_SESSION_MINUTES, remainingSeconds, sessionMinutesFor } from '../../focus/timer'
 import { useFocusSession } from '../../focus/useFocusSession'
 import { addDays, formatClock, formatDay, formatMinutes, todayIn } from '../../lib/dates'
+import { completeTask } from '../../sound/completeTask'
+import { playSound } from '../../sound/player'
 import { describeMinutes, parseMinutes } from '../../lib/minutes'
 import styles from './FocusPage.module.css'
 
@@ -22,27 +24,6 @@ const MAX_LENGTH = MAX_SESSION_MINUTES
 
 type Finished = { session: FocusSession; task?: Task; breakMinutes: number }
 type Break = { minutes: number; endsAt: number }
-
-/** A short two-note chime, so the end of a session is noticed without looking. */
-function chime() {
-  try {
-    const ctx = new AudioContext()
-    ;[660, 880].forEach((freq, i) => {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.frequency.value = freq
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.18)
-      gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + i * 0.18 + 0.02)
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.18 + 0.5)
-      osc.connect(gain).connect(ctx.destination)
-      osc.start(ctx.currentTime + i * 0.18)
-      osc.stop(ctx.currentTime + i * 0.18 + 0.55)
-    })
-    window.setTimeout(() => void ctx.close(), 1500)
-  } catch {
-    // No audio available; the screen still shows the session ended.
-  }
-}
 
 export function FocusPage() {
   const { user } = useAuth()
@@ -70,13 +51,12 @@ export function FocusPage() {
   const remaining = session ? remainingSeconds(session, focus.focusedSeconds) : null
   const task = session?.taskId ? tasks.find((t) => t.id === session.taskId) : undefined
 
-  async function finish() {
+  async function finish(timeUp = false) {
     if (ending.current) return
     ending.current = true
-    const ended = await focus.end()
+    const ended = await focus.end(timeUp)
     ending.current = false
     if (!ended) return
-    chime()
     let sessionsToday = 1
     try {
       sessionsToday = (await statsApi.today()).sessionsCompleted
@@ -89,7 +69,7 @@ export function FocusPage() {
   // A timed session ends itself when the time is up.
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- async: state is only set after the request resolves
-    if (session?.status === 'RUNNING' && remaining === 0) void finish()
+    if (session?.status === 'RUNNING' && remaining === 0) void finish(true)
   })
 
   // Show the countdown in the tab title.
@@ -121,7 +101,7 @@ export function FocusPage() {
 
   async function markTaskDone(t: Task) {
     try {
-      const updated = await plannerApi.setStatus(t.id, 'complete')
+      const updated = await completeTask(t.id)
       setTasks((list) => list.map((x) => (x.id === updated.id ? updated : x)))
       setFinished((f) => (f ? { ...f, task: updated } : f))
     } catch (e) {
@@ -367,7 +347,7 @@ function BreakTimer({ pause, onDone }: { pause: Break; onDone: () => void }) {
   }, [])
   useEffect(() => {
     if (left === 0) {
-      chime()
+      playSound('timerDone')
       onDone()
     }
   }, [left, onDone])

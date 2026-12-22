@@ -80,6 +80,11 @@ app:
     issuer: focusplan
     access-token-ttl: 15m
     refresh-token-ttl: 7d
+  firebase:
+    # Sign-up with a confirmed email, and Google login. Both values are public. Blank = off: people sign up with just
+    # an email and password, unconfirmed.
+    project-id: ${FIREBASE_PROJECT_ID:}
+    api-key: ${FIREBASE_API_KEY:}
   rooms:
     # Safety net for room timers whose scheduled step was missed (e.g. after a restart).
     timer-sweep-cron: "*/30 * * * * *"

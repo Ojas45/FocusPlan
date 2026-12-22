@@ -17,11 +17,15 @@ public class User {
     @Column(nullable = false, length = 254)
     private String email;
 
-    @Column(name = "password_hash", nullable = false, length = 100)
+    /** Null for accounts that sign in through Firebase. */
+    @Column(name = "password_hash", length = 100)
     private String passwordHash;
 
     @Column(nullable = false, length = 64)
     private String timezone;
+
+    @Column(name = "firebase_uid", length = 128)
+    private String firebaseUid;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -42,6 +46,19 @@ public class User {
         this.updatedAt = now;
     }
 
+    public static User fromFirebase(String email, String firebaseUid, String timezone, Instant now) {
+        User user = new User(email, null, timezone, now);
+        user.firebaseUid = firebaseUid;
+        return user;
+    }
+
+    /** From now on this person signs in through Firebase; the password kept here stops working. */
+    public void moveToFirebase(String firebaseUid, Instant now) {
+        this.firebaseUid = firebaseUid;
+        this.passwordHash = null;
+        this.updatedAt = now;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -52,6 +69,14 @@ public class User {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public boolean hasPassword() {
+        return passwordHash != null;
+    }
+
+    public String getFirebaseUid() {
+        return firebaseUid;
     }
 
     public String getTimezone() {

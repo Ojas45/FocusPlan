@@ -10,6 +10,7 @@ import { TextField } from '../../components/Field'
 import { FullPageSpinner } from '../../components/Spinner'
 import { formatClock, formatDay, formatMinutes } from '../../lib/dates'
 import { secondsLeft, useNow, useRoom, type LiveMember, type Synced } from '../../rooms/useRoom'
+import { useRoomTimerSounds } from '../../rooms/useRoomTimerSounds'
 import styles from './RoomPage.module.css'
 
 export function RoomPage() {
@@ -18,6 +19,7 @@ export function RoomPage() {
   const navigate = useNavigate()
   const room = useRoom(roomId)
   const now = useNow()
+  useRoomTimerSounds(room.room ? room.timer : undefined, user?.id ?? '')
   const [leaving, setLeaving] = useState(false)
 
   if (room.gone) {

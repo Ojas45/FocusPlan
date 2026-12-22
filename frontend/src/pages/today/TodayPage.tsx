@@ -15,6 +15,7 @@ import { addDays, formatClock, formatMinutes, todayIn } from '../../lib/dates'
 import { PageHeader } from '../app/PageHeader'
 import { TaskDialog } from '../tasks/TaskDialog'
 import { TaskRow } from './TaskRow'
+import { completeTask } from '../../sound/completeTask'
 import styles from './TodayPage.module.css'
 
 function greeting(hour: number): string {
@@ -236,7 +237,7 @@ export function TodayPage() {
               focusState={
                 focus.session?.taskId === task.id ? 'this' : focus.session ? 'other' : 'none'
               }
-              onToggle={() => run(() => plannerApi.setStatus(task.id, 'complete'))}
+              onToggle={() => run(() => completeTask(task.id))}
               onStartFocus={() => startFocus(task)}
               onEdit={() => setEditing(task)}
               onTomorrow={() => run(() => plannerApi.moveTask(task.id, addDays(today, 1)))}

@@ -46,7 +46,7 @@ class AuthWebTest {
     @Test
     void signupReturns201WithTheUser() throws Exception {
         when(authService.signup(any())).thenReturn(
-                new UserResponse(USER_ID, "ada@example.com", "Asia/Kolkata", Instant.parse("2027-01-01T00:00:00Z")));
+                new UserResponse(USER_ID, "ada@example.com", "Asia/Kolkata", Instant.parse("2027-01-01T00:00:00Z"), true));
 
         mvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -107,7 +107,7 @@ class AuthWebTest {
     @Test
     void meReturnsTheUserFromTheTokenSubject() throws Exception {
         when(userService.getById(USER_ID)).thenReturn(
-                new UserResponse(USER_ID, "ada@example.com", "UTC", Instant.parse("2027-01-01T00:00:00Z")));
+                new UserResponse(USER_ID, "ada@example.com", "UTC", Instant.parse("2027-01-01T00:00:00Z"), true));
 
         mvc.perform(get("/api/v1/users/me").with(jwt().jwt(j -> j.subject(USER_ID.toString()))))
                 .andExpect(status().isOk())

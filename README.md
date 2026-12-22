@@ -30,7 +30,10 @@ Integration tests use Testcontainers (Postgres 16) and are skipped when Docker i
 
 ## API
 
-- `POST /api/v1/auth/signup` `{email, password, timezone}` → 201 user
+- `POST /api/v1/auth/signup` `{email, password, timezone}` → 201 user (403 while Firebase is on: sign-up goes through it)
+- `GET /api/v1/auth/config` → the public Firebase settings, if Firebase is on (`FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`)
+- `POST /api/v1/auth/signup-check` `{email}` → 204, or 409 if the email already has an account
+- `POST /api/v1/auth/firebase` `{idToken, timezone}` → tokens, for a Firebase sign-in with a confirmed email
 - `POST /api/v1/auth/login` `{email, password}` → access token (15 min) + refresh token (7 days)
 - `POST /api/v1/auth/refresh` `{refreshToken}` → new pair; the old refresh token stops working
 - `POST /api/v1/auth/logout` `{refreshToken}` → 204

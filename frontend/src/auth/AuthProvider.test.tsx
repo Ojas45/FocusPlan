@@ -34,7 +34,7 @@ describe('AuthProvider', () => {
       </AuthProvider>,
     )
     await screen.findByText('authenticated')
-    await act(() => auth.deleteAccount('pw'))
+    await act(() => auth.deleteAccount({ password: 'pw' }))
     expect(JSON.parse(mock.history.delete[0].data)).toEqual({ password: 'pw' })
     await waitFor(() => expect(auth.status).toBe('anonymous'))
     expect(tokenStore.get()).toBeNull()
@@ -49,7 +49,7 @@ describe('AuthProvider', () => {
       </AuthProvider>,
     )
     await screen.findByText('authenticated')
-    await expect(auth.deleteAccount('nope')).rejects.toThrow()
+    await expect(auth.deleteAccount({ password: 'nope' })).rejects.toThrow()
     expect(auth.status).toBe('authenticated')
     expect(tokenStore.get()).not.toBeNull()
   })

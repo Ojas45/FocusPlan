@@ -17,7 +17,7 @@ type RetryableConfig = InternalAxiosRequestConfig & {
 }
 
 /** Endpoints that must never trigger a refresh-and-retry. */
-const AUTH_PATHS = ['/auth/login', '/auth/signup', '/auth/refresh', '/auth/logout']
+const AUTH_PATHS = ['/auth/login', '/auth/signup', '/auth/refresh', '/auth/logout', '/auth/config', '/auth/signup-check', '/auth/firebase']
 
 /**
  * Same origin in development (Vite proxies /api). In production VITE_API_URL points at the API host,

@@ -40,13 +40,16 @@ class AuthServiceTest {
     @Mock PasswordEncoder passwordEncoder;
     @Mock AccessTokenService accessTokens;
     @Mock RefreshTokenService refreshTokens;
+    @Mock FirebaseTokens firebaseTokens;
+    @Mock FirebaseAccounts firebaseAccounts;
 
     private AuthService service;
 
     @BeforeEach
     void setUp() {
         when(passwordEncoder.encode("timing-equalizer-not-a-real-password")).thenReturn("dummy-hash");
-        service = new AuthService(users, passwordEncoder, accessTokens, refreshTokens, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new AuthService(users, passwordEncoder, accessTokens, refreshTokens, firebaseTokens, firebaseAccounts,
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test

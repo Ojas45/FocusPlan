@@ -11,6 +11,11 @@ function renderAt(path: string, status: AuthStatus, state?: unknown) {
     notice: null,
     login: async () => {},
     signup: async () => {},
+    pendingConfirmation: null,
+    checkConfirmation: async () => false,
+    resendConfirmation: async () => {},
+    loginWithGoogle: async () => {},
+    sendPasswordReset: async () => {},
     logout: async () => {},
     deleteAccount: async () => {},
   }
