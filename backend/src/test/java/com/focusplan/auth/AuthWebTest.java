@@ -18,6 +18,7 @@ import com.focusplan.user.UserResponse;
 import com.focusplan.user.UserService;
 import java.time.Instant;
 import java.util.UUID;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -31,7 +32,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /** HTTP contract of the auth and user endpoints: validation, status codes, and which routes need a token. */
 @WebMvcTest(controllers = {AuthController.class, UserController.class})
-@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+@Import({SecurityConfig.class, GlobalExceptionHandler.class, SimpleMeterRegistry.class})
 @EnableConfigurationProperties(AppProperties.class)
 class AuthWebTest {
 

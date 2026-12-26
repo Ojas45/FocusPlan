@@ -32,6 +32,8 @@ public class SecurityConfig {
         "/actuator/health", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error",
         "/api/v1/auth/signup", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout",
         "/api/v1/auth/config", "/api/v1/auth/signup-check", "/api/v1/auth/firebase",
+        // Telegram calls this one; it carries a secret (see TelegramController).
+        "/api/v1/telegram/webhook",
         // WebSocket handshake; STOMP CONNECT carries the token (see StompAuthInterceptor).
         "/ws"
     };

@@ -52,6 +52,14 @@ class ProdProfileTests {
     }
 
     @Test
+    void metricsAreClosedUntilATokenIsSet() {
+        rest.get().uri("/actuator/prometheus").exchange().expectStatus().isUnauthorized();
+        rest.get().uri("/actuator/prometheus").header("Authorization", "Bearer ").exchange().expectStatus().isUnauthorized();
+        rest.get().uri("/actuator/prometheus").header("Authorization", "Bearer local-metrics-token").exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
     void hidesApiDocsAndKeepsHealthPublic() {
         rest.get().uri("/actuator/health").exchange().expectStatus().isOk();
         rest.get().uri("/v3/api-docs").exchange().expectStatus().value(s -> assertThat(s).isIn(401, 404));

@@ -25,7 +25,7 @@ class RateLimiterTest {
     }
 
     private final MutableClock clock = new MutableClock();
-    private final RateLimiter limiter = new RateLimiter(clock, true);
+    private final RateLimiter limiter = new RateLimiter(clock, new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), true);
 
     @Test
     void allowsUpToTheLimitThenRefusesWithTheTimeLeft() {
@@ -64,7 +64,7 @@ class RateLimiterTest {
 
     @Test
     void canBeSwitchedOff() {
-        RateLimiter off = new RateLimiter(clock, false);
+        RateLimiter off = new RateLimiter(clock, new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), false);
         for (int i = 0; i < 10; i++) off.consume(THREE_PER_MINUTE, "a");
         assertThat(off.size()).isZero();
     }

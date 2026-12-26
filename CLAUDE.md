@@ -11,7 +11,8 @@ a deploy, and something real users can use. Don't build ahead of the current ste
   - Feature code goes in its own package per feature (e.g. `com.focusplan.auth`), not by layer.
 - `frontend/` — React + Vite + TypeScript. Dev server on :5173 proxies `/api` to :8080.
 - `docker-compose.yml` — Postgres 16 (db/user/password: `focusplan`), Redis 7 and Kafka (single KRaft node,
-  `localhost:9092`) for local dev.
+  `localhost:9092`) for local dev; Prometheus and Grafana (`:3000`) with `--profile monitoring`, set up in `monitoring/`.
+- `docs/` — `API.md` (endpoints), `ARCHITECTURE.md` (events), `images/` (README screenshots).
 
 ## Commands
 
@@ -102,6 +103,14 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
 - **Progress** (`com.focusplan.progress`): XP ledger, `Levels`, `StreakCalculator` (pure; streak freezes), `Badge`
   rules, daily stats, heatmap and feed, all kept by `ProgressConsumer`/`FeedConsumer`. The Stats streak uses the same
   `StreakCalculator` over `focus_sessions`.
+- **Telegram** (`com.focusplan.telegram`): off unless `TELEGRAM_BOT_TOKEN`. `TelegramBot` registers a webhook (or polls when
+  there's no public address), `TelegramCommands` answers through the normal services, `TelegramJobs` sends check-ins and
+  "time's up", claimed with one UPDATE before sending. The token is part of every Telegram URL: only `TelegramApi` may call
+  Telegram, and its exceptions never carry a URL or cause. Tests fake `TelegramApi` with `@MockitoBean`.
+- **Metrics**: Micrometer, names start with `focusplan.`; tags are small fixed sets, never ids or emails. Database counts go
+  in `DatabaseMetrics`. `/actuator/prometheus` needs `METRICS_TOKEN` (`MetricsSecurityConfig`). New metrics get a panel in
+  `monitoring/grafana/dashboards/focusplan.json`.
+- **Coverage**: `./mvnw verify` fails if the core packages drop below the JaCoCo limits in `pom.xml`.
 - **Production**: `application-prod.yml` reads every secret from env vars with no defaults and requires
   `JWT_SECRET`. CORS origins accept patterns. Deployment steps are in `DEPLOY.md`.
 
@@ -131,7 +140,7 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
 - Tokens live in localStorage (`focusplan.auth`). Show dates/times in the user's `timezone`.
 - Checks: `npm run lint`, `npm test` (Vitest + Testing Library), `npm run build`.
 - Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`, `rooms.ts`, `ai.ts`, `schedule.ts`,
-  `progress.ts`). The Progress page (`pages/progress`) shows XP, streak freezes, badges, the year heatmap and the feed.
+  `progress.ts`, `telegram.ts`). The Progress page (`pages/progress`) shows XP, streak freezes, badges, the year heatmap and the feed.
   Wall-clock times in the user's zone go through `src/lib/zonedTime.ts` (`zonedToIso`, `formatTimeIn`), never the
   browser's zone. AI screens say what is sent to the AI provider (named by `/ai/status`) next to the button that sends it. Data changed outside a page (the assistant panel) is announced
   with `notifyDataChanged()`; pages that show tasks or blocks reload with `useDataChanged`. Room live updates go

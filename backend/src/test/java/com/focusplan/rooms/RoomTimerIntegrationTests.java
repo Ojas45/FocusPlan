@@ -225,4 +225,26 @@ class RoomTimerIntegrationTests extends RoomsTestSupport {
         assertThat(activeStatusOf(ada)).isNull();
         assertThat(completedSessionsOf(ada)).isEqualTo(1);
     }
+
+    @Test
+    void theSweepLeavesARunningTimerAloneAndADeletedRoomTakesItsTimerAlong() {
+        TestUser ada = newUser();
+        TestUser bob = newUser();
+        RoomDetail room = createRoom(ada, "Sweep");
+        join(bob, room.inviteCode());
+        TimerView started = start(ada, room.id(), 25, 5, 2);
+        post(bob, "/api/v1/rooms/" + room.id() + "/timer/join", null).expectStatus().isOk();
+
+        timers.rescheduleAll();
+        timers.sweep();
+        assertThat(timers.current(room.id()).phaseEndsAt()).isEqualTo(started.phaseEndsAt());
+
+        timers.memberLeft(room.id(), bob.id());
+        assertThat(activeStatusOf(bob)).isNull();
+        assertThat(timers.current(room.id()).participants()).containsExactly(ada.id());
+
+        timers.roomDeleted(room.id());
+        assertThat(timers.current(room.id())).isNull();
+        assertThat(activeStatusOf(ada)).isNull();
+    }
 }

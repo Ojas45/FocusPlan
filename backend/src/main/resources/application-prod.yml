@@ -40,6 +40,9 @@ app:
     # Empty when unset, so require-secret stops startup with "JWT_SECRET must be set".
     jwt-secret: ${JWT_SECRET:}
     require-secret: true
+  metrics:
+    # Closed unless set. Use a long random value.
+    token: ${METRICS_TOKEN:}
   events:
     # direct until a Kafka cluster is configured: the outbox relay hands events to the consumers in this process.
     # Set EVENTS_TRANSPORT=kafka with the KAFKA_* variables above to go through a broker.

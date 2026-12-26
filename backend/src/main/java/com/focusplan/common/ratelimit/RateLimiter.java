@@ -1,6 +1,7 @@
 package com.focusplan.common.ratelimit;
 
 import com.focusplan.common.error.TooManyRequestsException;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -24,10 +25,12 @@ public class RateLimiter {
 
     private final ConcurrentHashMap<String, Window> windows = new ConcurrentHashMap<>();
     private final Clock clock;
+    private final MeterRegistry metrics;
     private final boolean enabled;
 
-    public RateLimiter(Clock clock, @Value("${app.rate-limit.enabled:true}") boolean enabled) {
+    public RateLimiter(Clock clock, MeterRegistry metrics, @Value("${app.rate-limit.enabled:true}") boolean enabled) {
         this.clock = clock;
+        this.metrics = metrics;
         this.enabled = enabled;
     }
 
@@ -81,7 +84,8 @@ public class RateLimiter {
         return !now.isBefore(w.start().plus(limit.window()));
     }
 
-    private static TooManyRequestsException tooMany(Window w, RateLimit limit, Instant now) {
+    private TooManyRequestsException tooMany(Window w, RateLimit limit, Instant now) {
+        metrics.counter("focusplan.rate.limited", "limit", limit.name()).increment();
         Duration wait = Duration.between(now, w.start().plus(limit.window()));
         return new TooManyRequestsException(MESSAGE, wait.isNegative() ? Duration.ZERO : wait);
     }

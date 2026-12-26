@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 
 class StructuredAiTest {
@@ -44,7 +45,7 @@ class StructuredAiTest {
     @Test
     void aValidFirstAnswerIsUsed() {
         ScriptedLlm llm = new ScriptedLlm("{\"word\":\"hello\"}");
-        assertThat(new StructuredAi(llm).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello).word())
+        assertThat(new StructuredAi(llm, new SimpleMeterRegistry()).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello).word())
                 .isEqualTo("hello");
         assertThat(llm.requests).hasSize(1);
     }
@@ -52,7 +53,7 @@ class StructuredAiTest {
     @Test
     void anInvalidAnswerIsRetriedOnceWithTheProblems() {
         ScriptedLlm llm = new ScriptedLlm("{\"word\":\"bye\"}", "{\"word\":\"hello\"}");
-        assertThat(new StructuredAi(llm).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello).word())
+        assertThat(new StructuredAi(llm, new SimpleMeterRegistry()).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello).word())
                 .isEqualTo("hello");
         assertThat(llm.requests).hasSize(2);
         assertThat(llm.requests.get(1).prompt()).startsWith("prompt").contains("word must be hello");
@@ -62,7 +63,7 @@ class StructuredAiTest {
     @Test
     void brokenJsonAndUnknownFieldsCountAsInvalid() {
         ScriptedLlm llm = new ScriptedLlm("{\"word\":", "{\"word\":\"hello\",\"extra\":1}");
-        assertThatThrownBy(() -> new StructuredAi(llm).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello))
+        assertThatThrownBy(() -> new StructuredAi(llm, new SimpleMeterRegistry()).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello))
                 .isInstanceOf(BadGatewayException.class);
         assertThat(llm.requests).as("one retry only").hasSize(2);
         assertThat(llm.requests.get(1).prompt()).contains("wasn't valid JSON");
@@ -71,14 +72,14 @@ class StructuredAiTest {
     @Test
     void aTruncatedAnswerIsRetriedAskingForSomethingShorter() {
         ScriptedLlm llm = new ScriptedLlm(new LlmException(LlmException.Kind.TRUNCATED, "cut"), "{\"word\":\"hello\"}");
-        new StructuredAi(llm).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello);
+        new StructuredAi(llm, new SimpleMeterRegistry()).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello);
         assertThat(llm.requests.get(1).prompt()).contains("too long");
     }
 
     @Test
     void aRefusalIsA400AndNotRetried() {
         ScriptedLlm llm = new ScriptedLlm(new LlmException(LlmException.Kind.REFUSED, "no"));
-        assertThatThrownBy(() -> new StructuredAi(llm).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello))
+        assertThatThrownBy(() -> new StructuredAi(llm, new SimpleMeterRegistry()).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello))
                 .isInstanceOf(BadRequestException.class);
         assertThat(llm.requests).hasSize(1);
     }
@@ -86,7 +87,7 @@ class StructuredAiTest {
     @Test
     void aProviderFailureIsA502AndNotRetried() {
         ScriptedLlm llm = new ScriptedLlm(new LlmException(LlmException.Kind.FAILED, "down"));
-        assertThatThrownBy(() -> new StructuredAi(llm).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello))
+        assertThatThrownBy(() -> new StructuredAi(llm, new SimpleMeterRegistry()).generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello))
                 .isInstanceOf(BadGatewayException.class)
                 .hasMessageNotContaining("down");
         assertThat(llm.requests).hasSize(1);
@@ -94,7 +95,7 @@ class StructuredAiTest {
 
     @Test
     void withoutAProviderItIsA503() {
-        assertThatThrownBy(() -> new StructuredAi(new DisabledLlmClient())
+        assertThatThrownBy(() -> new StructuredAi(new DisabledLlmClient(), new SimpleMeterRegistry())
                 .generate(REQUEST, Answer.class, StructuredAiTest::mustBeHello))
                 .isInstanceOf(ServiceUnavailableException.class);
     }

@@ -3,6 +3,8 @@ package com.focusplan.ai;
 import com.focusplan.common.error.BadGatewayException;
 import com.focusplan.common.error.BadRequestException;
 import com.focusplan.common.error.ServiceUnavailableException;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.util.List;
 import java.util.function.Function;
 import org.slf4j.Logger;
@@ -27,9 +29,11 @@ public class StructuredAi {
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
     private final LlmClient llm;
+    private final MeterRegistry metrics;
 
-    public StructuredAi(LlmClient llm) {
+    public StructuredAi(LlmClient llm, MeterRegistry metrics) {
         this.llm = llm;
+        this.metrics = metrics;
     }
 
     public boolean isAvailable() {
@@ -52,6 +56,21 @@ public class StructuredAi {
      */
     public <T> T generate(LlmRequest request, Class<T> type, Function<T, List<String>> validate) {
         requireAvailable();
+        Timer.Sample timer = Timer.start(metrics);
+        String outcome = "failed";
+        try {
+            T answer = answer(request, type, validate);
+            outcome = "answered";
+            return answer;
+        } catch (BadRequestException e) {
+            outcome = "refused";
+            throw e;
+        } finally {
+            timer.stop(metrics.timer("focusplan.ai.requests", "outcome", outcome));
+        }
+    }
+
+    private <T> T answer(LlmRequest request, Class<T> type, Function<T, List<String>> validate) {
         List<String> problems = List.of();
         for (int attempt = 1; attempt <= 2; attempt++) {
             LlmRequest current = attempt == 1 ? request : retryOf(request, problems);

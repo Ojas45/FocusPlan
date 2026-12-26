@@ -9,6 +9,7 @@ import { Dialog } from '../../components/Dialog'
 import { TextField } from '../../components/Field'
 import { PageHeader } from '../app/PageHeader'
 import { SoundSettings } from './SoundSettings'
+import { TelegramSettings } from './TelegramSettings'
 import styles from './SettingsPage.module.css'
 
 export function SettingsPage() {
@@ -47,6 +48,8 @@ export function SettingsPage() {
       </section>
 
       <SoundSettings />
+
+      <TelegramSettings />
 
       <section className={styles.section} aria-labelledby="privacy-heading">
         <h2 id="privacy-heading" className={styles.heading}>

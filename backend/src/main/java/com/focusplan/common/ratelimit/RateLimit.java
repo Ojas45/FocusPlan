@@ -13,6 +13,11 @@ public record RateLimit(String name, int max, Duration window) {
     /** Across everyone: caps mass account creation even if IPs are spoofed. */
     public static final RateLimit SIGNUP_GLOBAL = new RateLimit("signup-all", 300, Duration.ofHours(1));
     public static final RateLimit REFRESH_PER_IP = new RateLimit("refresh-ip", 120, Duration.ofMinutes(10));
+    public static final RateLimit LOGOUT_PER_IP = new RateLimit("logout-ip", 60, Duration.ofMinutes(10));
+    /** New Telegram link codes, per user. */
+    public static final RateLimit TELEGRAM_LINK_PER_USER = new RateLimit("telegram-link", 20, Duration.ofHours(1));
+    /** Messages to the bot, per chat; more than this are ignored. */
+    public static final RateLimit TELEGRAM_PER_CHAT = new RateLimit("telegram-chat", 30, Duration.ofMinutes(1));
     /** Invite-code attempts per user, so codes can't be guessed by brute force. */
     public static final RateLimit JOIN_ROOM_PER_USER = new RateLimit("join-room", 20, Duration.ofHours(1));
     /** Password checks when deleting an account, per user. */

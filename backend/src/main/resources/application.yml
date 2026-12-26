@@ -2,7 +2,7 @@ spring:
   application:
     name: focusplan
   autoconfigure:
-    # No default in-memory user; real authentication arrives with the auth feature.
+    # No default in-memory user: people sign in through com.focusplan.auth.
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/focusplan}
@@ -50,7 +50,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
   endpoint:
     health:
       probes:
@@ -59,6 +59,14 @@ management:
     redis:
       # Rooms degrade without Redis but the rest of the app works, so Redis doesn't decide "healthy".
       enabled: false
+  metrics:
+    tags:
+      application: focusplan
+    distribution:
+      # Fixed buckets instead of a full histogram: enough for p95 graphs, and light on a 512 MB instance.
+      slo:
+        http.server.requests: 25ms,50ms,100ms,250ms,500ms,1s,2500ms,5s
+        focusplan.ai.requests: 1s,2500ms,5s,10s,20s,40s,90s
 
 springdoc:
   api-docs:
@@ -85,6 +93,20 @@ app:
     # an email and password, unconfirmed.
     project-id: ${FIREBASE_PROJECT_ID:}
     api-key: ${FIREBASE_API_KEY:}
+  metrics:
+    # Prometheus sends this as a bearer token to read /actuator/prometheus. Not a secret locally; blank in prod = closed.
+    token: ${METRICS_TOKEN:local-metrics-token}
+  telegram:
+    # From @BotFather. Blank = no bot. Use a separate bot for development: polling takes the webhook away.
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    # This API's public https address, for the webhook. Render sets RENDER_EXTERNAL_URL itself. Blank = poll instead.
+    webhook-base-url: ${TELEGRAM_WEBHOOK_URL:${RENDER_EXTERNAL_URL:}}
+    # The website, linked from messages. Blank = no link.
+    site-url: ${SITE_URL:}
+    # Sends each check-in at the user's chosen time, or as soon after it as the app is running.
+    reminder-cron: "0 */5 * * * *"
+    time-up-cron: "*/20 * * * * *"
+    cleanup-cron: "0 41 3 * * *"
   rooms:
     # Safety net for room timers whose scheduled step was missed (e.g. after a restart).
     timer-sweep-cron: "*/30 * * * * *"

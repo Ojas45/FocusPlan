@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: focusplan-api
+    metrics_path: /actuator/prometheus
+    authorization:
+      # The local default of METRICS_TOKEN (application.yml). For a deployed API use its own token, from a file:
+      # credentials_file: /run/secrets/metrics_token
+      credentials: local-metrics-token
+    static_configs:
+      - targets: ["host.docker.internal:8080"]

@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/authContext'
 import { Logo } from '../../components/Logo'
 import styles from './PrivacyPage.module.css'
 
-const UPDATED = '22 December 2026'
+const UPDATED = '26 December 2026'
 /** Optional contact address for privacy questions, set at build time. */
 const CONTACT = import.meta.env.VITE_CONTACT_EMAIL
 
@@ -22,7 +22,7 @@ export function PrivacyPage() {
       <main className={styles.content}>
         <h1>Privacy policy</h1>
         <p className={styles.updated}>
-          Last updated <time dateTime="2026-12-22">{UPDATED}</time>
+          Last updated <time dateTime="2026-12-26">{UPDATED}</time>
         </p>
 
         <p>
@@ -74,13 +74,22 @@ export function PrivacyPage() {
             leaderboard. Leave a room and none of this is shown to its members any more.
           </li>
           <li>
+            <strong>Telegram, only if you connect it:</strong> we store your chat’s id, your check-in time and whether
+            check-ins are on. What the bot sends you (task names, focus times, your streak and part of your email
+            address) and what you write to it pass through Telegram, under its own privacy terms. We don’t keep your
+            messages; a name you start with /start becomes a task like any other. Disconnect in Settings or with /unlink
+            and we forget the chat.
+          </li>
+          <li>
             <strong>Sign-in tokens:</strong> to keep you logged in, your browser keeps two tokens in its local storage.
             We keep only a hash of the long-lived one, so we can end sessions when you log out.
           </li>
           <li>
             <strong>Technical logs:</strong> like any website, our hosting providers record requests, including IP
             addresses, to run and protect the service. To slow down password guessing, the app also counts recent
-            sign-in attempts per IP address and email. Those counts are kept in memory only and cleared within a day.
+            sign-in attempts per IP address and email. Those counts are kept in memory only and cleared within a day. We
+            also measure how the service runs (how many requests, how fast, how many errors) as totals that say nothing
+            about any one person.
           </li>
         </ul>
 

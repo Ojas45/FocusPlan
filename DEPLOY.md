@@ -67,6 +67,9 @@ You don't create any tables yourself. Flyway runs every migration in
    | `AI_API_KEY` | the key for `gemini` / `groq` / `xai` / `openrouter` |
    | `ANTHROPIC_API_KEY` | the key for `anthropic` |
    | `FIREBASE_PROJECT_ID` | optional: turns on confirmed emails and Google login (see 2b) |
+   | `TELEGRAM_BOT_TOKEN` | optional: turns on the Telegram bot (see 2c). A secret |
+   | `SITE_URL` | optional: the website's address, linked from the bot's messages |
+   | `METRICS_TOKEN` | optional: a long random value that lets Prometheus read `/actuator/prometheus` (see 2d). A secret |
    | `FIREBASE_API_KEY` | the web API key of the same Firebase project; set both or neither |
 
    Optional: `DB_POOL_SIZE` (default 5), `AI_MODEL` (default per provider: `claude-opus-5-5`, Gemini `gemini-3.5-flash-lite`, Groq
@@ -124,6 +127,34 @@ Both values are public: the browser needs them. Never create or share a service 
 The site's CSP (`frontend/vercel.json`, `frame-src`) names `https://<projectId>.firebaseapp.com`, so change it there if the
 project id is different. Accounts made before this keep their password login.
 
+## 2c. Telegram bot
+
+1. In Telegram, message [@BotFather](https://t.me/BotFather): send `/newbot`, then pick a name and a username ending in
+   `bot`. It answers with a token.
+2. On Render, set `TELEGRAM_BOT_TOKEN` to it, and `SITE_URL` to the website's address. Anyone with the token controls the
+   bot, so keep it out of the repo and out of chats; `/revoke` in BotFather replaces it.
+3. After the deploy the log says `Telegram bot @... connected (webhook)`. The menu and webhook are set up by the app,
+   using `RENDER_EXTERNAL_URL`, which Render provides. On another host set `TELEGRAM_WEBHOOK_URL` to the API's
+   `https://` address.
+4. On the website: **Settings → Telegram → Connect Telegram**.
+
+For local development use a **second bot**. Without a public address the app polls, and that removes the live
+bot's webhook.
+
+**Evening check-ins on Render's free plan.** A free service stops after 15 minutes without traffic. Messages to the bot wake
+it, but nothing does when it's time for a check-in or a "time's up". A check-in is sent by the first run after its time
+and before midnight, so it's enough to wake the API in the evening: have a free scheduler such as
+[cron-job.org](https://cron-job.org) open `https://<api>/actuator/health` every 10 minutes from 20:50 to 22:00 in your
+users' time zone. Don't keep it awake all day: the API looks at the database every second, and a full month of that is
+about 186 compute hours, over the 100 a month in Neon's free plan, which suspends the database. A paid Render instance
+stays awake by itself, but then the database needs a paid plan too.
+
+## 2d. Metrics
+
+`/actuator/prometheus` answers only to `Authorization: Bearer <METRICS_TOKEN>`, and to nobody while that's unset. To graph
+the live API, copy `monitoring/prometheus.yml`, set `scheme: https`, the live host as the target and the token, and run
+it anywhere. Scraping counts as traffic, so it keeps a free API awake (see above).
+
 ## 3. Web app: Vercel
 
 1. **Add New → Project**, import the same repository.
@@ -165,4 +196,7 @@ If you use a custom domain, add it to `CORS_ALLOWED_ORIGINS` on Render and redep
 | AI requests fail and the log says `404`/`model` | The model id doesn't exist for that provider; set `AI_MODEL` to one listed in its console |
 | "Continue with Google" doesn't appear | `FIREBASE_PROJECT_ID` / `FIREBASE_API_KEY` not set on Render |
 | The Google window opens and closes with an error | The site's domain isn't in Firebase's authorized domains, or `frame-src` in `frontend/vercel.json` names another project |
+| Settings has no Telegram section | `TELEGRAM_BOT_TOKEN` isn't set, or the log says Telegram rejected it |
+| The bot doesn't answer | The API is waking up (about a minute), or a local run with the same token took its webhook; redeploy to set it again |
+| Evening check-ins don't arrive | The free API was asleep all evening; see 2c |
 | AI requests fail with "The AI service didn't answer" | Key invalid or out of credits; check the API logs and the Console |

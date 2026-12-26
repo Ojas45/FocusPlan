@@ -1,5 +1,6 @@
 package com.focusplan.events;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
@@ -33,14 +34,16 @@ public class OutboxRelay {
     private final EventsProperties props;
     private final Clock clock;
     private final TransactionTemplate tx;
+    private final MeterRegistry metrics;
 
     public OutboxRelay(JdbcClient jdbc, EventTransport transport, ObjectMapper mapper, EventsProperties props, Clock clock,
-            PlatformTransactionManager txManager) {
+            PlatformTransactionManager txManager, MeterRegistry metrics) {
         this.jdbc = jdbc;
         this.transport = transport;
         this.mapper = mapper;
         this.props = props;
         this.clock = clock;
+        this.metrics = metrics;
         this.tx = new TransactionTemplate(txManager);
     }
 
@@ -88,12 +91,18 @@ public class OutboxRelay {
                         mapper.readTree(row.payload())));
                 jdbc.sql("UPDATE outbox_events SET published_at = :now, attempts = attempts + 1, last_error = NULL WHERE id = :id")
                         .param("now", Timestamp.from(now)).param("id", row.id()).update();
+                count(row, "sent");
                 sent++;
             } catch (Exception e) {
+                count(row, "failed");
                 failed(row, e, now);
             }
         }
         return sent;
+    }
+
+    private void count(Row row, String result) {
+        metrics.counter("focusplan.events.relayed", "type", row.type().name(), "result", result).increment();
     }
 
     private void failed(Row row, Exception e, Instant now) {
