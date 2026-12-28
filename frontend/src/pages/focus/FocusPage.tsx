@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import type { FocusSession } from '../../api/focus'
 import { describeError } from '../../api/errors'
 import { plannerApi, type Task } from '../../api/planner'
-import { statsApi } from '../../api/stats'
+import { statsApi, type TodayStats } from '../../api/stats'
 import { useAuth } from '../../auth/authContext'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
@@ -20,6 +20,7 @@ import styles from './FocusPage.module.css'
 const LENGTHS = [15, 25, 50, 90]
 /** The picker offers today's open tasks and those planned for the next few days. */
 const DAYS_AHEAD = 6
+const MAX_PICKS = 5
 const MAX_LENGTH = MAX_SESSION_MINUTES
 
 type Finished = { session: FocusSession; task?: Task; breakMinutes: number }
@@ -227,82 +228,142 @@ export function FocusPage() {
     }
   }
   return (
-    <div className={styles.page}>
-      {shownError && <Alert>{shownError}</Alert>}
-      <div className={styles.setup}>
-        <h1 className={styles.setupTitle}>What are you focusing on?</h1>
-        <label className={styles.fieldLabel} htmlFor="focus-task">
-          Task
-        </label>
-        <select id="focus-task" className={styles.select} value={taskId} onChange={(e) => chooseTask(e.target.value)}>
-          <option value="">No particular task</option>
-          {byDay.map(([day, list]) => (
-            <optgroup key={day} label={dayLabel(day)}>
-              {list.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.estimatedMinutes ? `${t.title} (${formatMinutes(t.estimatedMinutes)})` : t.title}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-        {open.length === 0 && (
-          <p className={styles.hint}>
-            Nothing planned for this week. <Link to="/planner">Add a task</Link> to track focus against it.
-          </p>
-        )}
-        <fieldset className={styles.lengths}>
-          <legend className={styles.fieldLabel}>Length</legend>
-          {LENGTHS.map((m) => (
-            <label key={m} className={styles.length}>
-              <input
-                type="radio"
-                name="length"
-                value={m}
-                checked={!custom && length === m}
-                onChange={() => {
-                  setLength(m)
-                  setCustom(false)
+    <div className={`${styles.page} ${styles.idle}`}>
+      <div className={styles.setupColumn}>
+        {shownError && <Alert>{shownError}</Alert>}
+        <div className={styles.setup}>
+          <h1 className={styles.setupTitle}>What are you focusing on?</h1>
+          <label className={styles.fieldLabel} htmlFor="focus-task">
+            Task
+          </label>
+          <select id="focus-task" className={styles.select} value={taskId} onChange={(e) => chooseTask(e.target.value)}>
+            <option value="">No particular task</option>
+            {byDay.map(([day, list]) => (
+              <optgroup key={day} label={dayLabel(day)}>
+                {list.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.estimatedMinutes ? `${t.title} (${formatMinutes(t.estimatedMinutes)})` : t.title}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          {open.length === 0 && (
+            <p className={styles.hint}>
+              Nothing planned for this week. <Link to="/planner">Add a task</Link> to track focus against it.
+            </p>
+          )}
+          <fieldset className={styles.lengths}>
+            <legend className={styles.fieldLabel}>Length</legend>
+            {LENGTHS.map((m) => (
+              <label key={m} className={styles.length}>
+                <input
+                  type="radio"
+                  name="length"
+                  value={m}
+                  checked={!custom && length === m}
+                  onChange={() => {
+                    setLength(m)
+                    setCustom(false)
+                    setCustomError(null)
+                  }}
+                />
+                <span className="tabular">{m} min</span>
+              </label>
+            ))}
+            <label className={styles.length}>
+              <input type="radio" name="length" value="custom" checked={custom} onChange={() => setCustom(true)} />
+              <span>Custom</span>
+            </label>
+          </fieldset>
+          {custom && (
+            <div className={styles.custom}>
+              <TextField
+                label="Minutes"
+                value={customLength}
+                onChange={(e) => {
+                  setCustomLength(e.target.value)
                   setCustomError(null)
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void start()
+                }}
+                placeholder="e.g. 40 or 1h 15"
+                hint={
+                  parseMinutes(customLength, MAX_LENGTH) !== null
+                    ? describeMinutes(parseMinutes(customLength, MAX_LENGTH)!)
+                    : 'Up to 4 hours.'
+                }
+                error={customError ?? undefined}
+                autoFocus
+                autoComplete="off"
               />
-              <span className="tabular">{m} min</span>
-            </label>
-          ))}
-          <label className={styles.length}>
-            <input type="radio" name="length" value="custom" checked={custom} onChange={() => setCustom(true)} />
-            <span>Custom</span>
-          </label>
-        </fieldset>
-        {custom && (
-          <div className={styles.custom}>
-            <TextField
-              label="Minutes"
-              value={customLength}
-              onChange={(e) => {
-                setCustomLength(e.target.value)
-                setCustomError(null)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') void start()
-              }}
-              placeholder="e.g. 40 or 1h 15"
-              hint={
-                parseMinutes(customLength, MAX_LENGTH) !== null
-                  ? describeMinutes(parseMinutes(customLength, MAX_LENGTH)!)
-                  : 'Up to 4 hours.'
-              }
-              error={customError ?? undefined}
-              autoFocus
-              autoComplete="off"
-            />
-          </div>
-        )}
-        <Button block onClick={() => void start()}>
-          Start focus
-        </Button>
+            </div>
+          )}
+          <Button block onClick={() => void start()}>
+            Start focus
+          </Button>
+        </div>
       </div>
+      <FocusAside
+        tasks={open.filter((t) => t.plannedDate === today).slice(0, MAX_PICKS)}
+        chosen={taskId}
+        onChoose={chooseTask}
+      />
     </div>
+  )
+}
+
+/** Today's tasks to pick with one click, and how today is going. Hidden once the timer runs: then only the task counts. */
+function FocusAside({ tasks, chosen, onChoose }: { tasks: Task[]; chosen: string; onChoose: (id: string) => void }) {
+  const [stats, setStats] = useState<TodayStats | null>(null)
+  useEffect(() => {
+    statsApi.today().then(setStats, () => {
+      // An extra: the timer works without it.
+    })
+  }, [])
+  return (
+    <aside className={styles.aside}>
+      {tasks.length > 0 && (
+        <section aria-labelledby="picks-heading">
+          <h2 id="picks-heading" className={styles.asideTitle}>
+            Pick from today
+          </h2>
+          <ul className={styles.picks}>
+            {tasks.map((t) => (
+              <li key={t.id}>
+                <button type="button" aria-pressed={chosen === t.id} onClick={() => onChoose(t.id)}>
+                  <span>{t.title}</span>
+                  {t.estimatedMinutes && <span className="tabular">{formatMinutes(t.estimatedMinutes)}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {stats && (
+        <section aria-labelledby="so-far-heading">
+          <h2 id="so-far-heading" className={styles.asideTitle}>
+            Today so far
+          </h2>
+          <p className={styles.soFar}>
+            {stats.sessionsCompleted === 0
+              ? 'No sessions yet. The first one is the hardest to start.'
+              : `${formatMinutes(stats.focusMinutes)} of focus in ${stats.sessionsCompleted} ${stats.sessionsCompleted === 1 ? 'session' : 'sessions'}.`}
+          </p>
+        </section>
+      )}
+      <section aria-labelledby="how-heading">
+        <h2 id="how-heading" className={styles.asideTitle}>
+          How it works
+        </h2>
+        <ul className={styles.tips}>
+          <li>The timer keeps running if you close the tab, and on your other devices.</li>
+          <li>When it ends you’re offered a break, and every fourth one is longer.</li>
+          <li>Finished sessions count towards your streak, your level and your stats.</li>
+        </ul>
+      </section>
+    </aside>
   )
 }
 

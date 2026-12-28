@@ -5,11 +5,11 @@ import { Link } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../../api/client'
 import { renderAsUser } from '../../test/renderApp'
-import { CalendarSettings } from './CalendarSettings'
+import { CalendarConnection } from './CalendarConnection'
 
 const WORK = { id: 'c1', name: 'Work', upcoming: 3, lastSyncedAt: '2026-12-28T09:00:00Z' }
 
-describe('CalendarSettings', () => {
+describe('CalendarConnection', () => {
   let mock: MockAdapter
   beforeEach(() => {
     mock = new MockAdapter(api)
@@ -21,7 +21,7 @@ describe('CalendarSettings', () => {
     mock.onPost('/calendars/imports').reply(201, WORK)
     mock.onPost('/calendars/imports/c1/sync').reply(200, { ...WORK, lastError: 'Couldn’t reach the calendar.' })
     mock.onDelete('/calendars/imports/c1').reply(204)
-    renderAsUser(<CalendarSettings />)
+    renderAsUser(<CalendarConnection />)
 
     await userEvent.type(await screen.findByLabelText('Private calendar link'), 'https://calendar.google.com/x.ics')
     await userEvent.click(screen.getByRole('button', { name: 'Add calendar' }))
@@ -43,7 +43,7 @@ describe('CalendarSettings', () => {
     renderAsUser(
       <>
         <Link to="#calendars">Jump</Link>
-        <CalendarSettings />
+        <CalendarConnection />
       </>,
     )
     await userEvent.click(screen.getByRole('link', { name: 'Jump' }))
@@ -54,7 +54,7 @@ describe('CalendarSettings', () => {
   it('says why a link was refused and keeps it to correct', async () => {
     mock.onGet('/calendars').reply(200, { feedOn: false, imports: [] })
     mock.onPost('/calendars/imports').reply(400, { status: 400, detail: 'Use a private calendar link' })
-    renderAsUser(<CalendarSettings />)
+    renderAsUser(<CalendarConnection />)
     await userEvent.type(await screen.findByLabelText('Private calendar link'), 'https://example.com')
     await userEvent.click(screen.getByRole('button', { name: 'Add calendar' }))
     expect(await screen.findByText('Use a private calendar link')).toBeInTheDocument()
@@ -65,7 +65,7 @@ describe('CalendarSettings', () => {
     mock.onGet('/calendars').reply(200, { feedOn: false, imports: [] })
     mock.onPost('/calendars/feed').reply(200, { path: '/api/v1/calendars/feed/abc.ics' })
     mock.onDelete('/calendars/feed').reply(204)
-    renderAsUser(<CalendarSettings />)
+    renderAsUser(<CalendarConnection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Create private link' }))
     const url = `${window.location.origin}/api/v1/calendars/feed/abc.ics`
     expect(await screen.findByLabelText('Your private link')).toHaveValue(url)

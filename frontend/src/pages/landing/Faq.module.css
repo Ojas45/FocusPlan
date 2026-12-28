@@ -1,0 +1,61 @@
+.item {
+  border-bottom: 1px solid var(--border);
+  /* Lets the answer slide open where the browser can animate to its natural height. */
+  interpolate-size: allow-keywords;
+}
+
+.item::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 260ms ease, content-visibility 260ms allow-discrete;
+}
+
+.item[open]::details-content {
+  height: auto;
+}
+
+.item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  font-size: 17px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.item:first-child summary {
+  padding-top: 4px;
+}
+
+.item summary::-webkit-details-marker {
+  display: none;
+}
+
+.item summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border: solid var(--text-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 200ms ease;
+}
+
+.item[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.item summary:hover {
+  color: var(--accent);
+}
+
+.item p {
+  max-width: 62ch;
+  padding-bottom: 20px;
+  color: var(--text-muted);
+}

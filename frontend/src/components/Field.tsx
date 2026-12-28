@@ -31,13 +31,13 @@ function describedBy(id: string, error?: string, hint?: ReactNode) {
   return error ? `${id}-error` : hint ? `${id}-hint` : undefined
 }
 
-export function TextField({ label, error, hint, ...input }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({ label, error, hint, className, ...input }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId()
   return (
     <FieldFrame id={id} label={label} error={error} hint={hint}>
       <input
         id={id}
-        className={styles.control}
+        className={`${styles.control} ${className ?? ''}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
         {...input}
@@ -46,13 +46,13 @@ export function TextField({ label, error, hint, ...input }: FieldProps & InputHT
   )
 }
 
-export function SelectField({ label, error, hint, children, ...select }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
+export function SelectField({ label, error, hint, className, children, ...select }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
   const id = useId()
   return (
     <FieldFrame id={id} label={label} error={error} hint={hint}>
       <select
         id={id}
-        className={styles.control}
+        className={`${styles.control} ${className ?? ''}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
         {...select}

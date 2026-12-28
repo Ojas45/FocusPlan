@@ -1,0 +1,91 @@
+.room {
+  padding-top: 20px;
+}
+
+.title {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.title span {
+  font-weight: 450;
+  color: var(--text-muted);
+}
+
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  transition: opacity 400ms ease, transform 500ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.people li + li {
+  border-top: 1px solid var(--border);
+}
+
+.people li[data-here='false'] {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-weight: 650;
+}
+
+.face svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 3.5;
+  transform: rotate(-90deg);
+}
+
+.ringBack {
+  stroke: var(--border);
+}
+
+.ring {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+  animation: ringIn 500ms ease both;
+}
+
+@keyframes ringIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.who span {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.left {
+  margin-left: auto;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

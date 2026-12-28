@@ -8,9 +8,7 @@ import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { TextField } from '../../components/Field'
 import { PageHeader } from '../app/PageHeader'
-import { CalendarSettings } from './CalendarSettings'
 import { SoundSettings } from './SoundSettings'
-import { TelegramSettings } from './TelegramSettings'
 import styles from './SettingsPage.module.css'
 
 export function SettingsPage() {
@@ -50,9 +48,14 @@ export function SettingsPage() {
 
       <SoundSettings />
 
-      <CalendarSettings />
-
-      <TelegramSettings />
+      <section className={styles.section} aria-labelledby="connections-heading">
+        <h2 id="connections-heading" className={styles.heading}>
+          Calendars and Telegram
+        </h2>
+        <p className={styles.text}>
+          These have their own page now. <Link to="/connections">Open Connections</Link>
+        </p>
+      </section>
 
       <section className={styles.section} aria-labelledby="privacy-heading">
         <h2 id="privacy-heading" className={styles.heading}>

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import MockAdapter from 'axios-mock-adapter'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { api } from '../../api/client'
+import { todayIn } from '../../lib/dates'
 import { renderAsUser } from '../../test/renderApp'
 import { FocusPage } from './FocusPage'
 
@@ -112,5 +113,18 @@ describe('FocusPage', () => {
     expect(await screen.findByText('Session complete')).toBeInTheDocument()
     expect(screen.getByText(/25m of focus on Write spec/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Take a 15 minute break' })).toBeInTheDocument()
+  })
+
+  it('offers today’s tasks to pick with one click', async () => {
+    mock.onGet('/focus/sessions/current').reply(204)
+    mock.onGet('/tasks').reply(200, [
+      { id: 't7', title: 'Read chapter', plannedDate: todayIn('UTC'), status: 'TODO', position: 0, rolledOverCount: 0, createdAt: '', estimatedMinutes: 50 },
+    ])
+    mock.onGet('/stats/today').reply(200, { focusMinutes: 75, sessionsCompleted: 2 })
+    renderAsUser(<FocusPage />)
+    await userEvent.click(await screen.findByRole('button', { name: /Read chapter/ }))
+    expect(screen.getByLabelText('Task')).toHaveValue('t7')
+    expect(screen.getByLabelText('50 min')).toBeChecked()
+    expect(await screen.findByText('1h 15m of focus in 2 sessions.')).toBeInTheDocument()
   })
 })

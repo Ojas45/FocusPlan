@@ -93,4 +93,28 @@ describe('TodayPage', () => {
     expect(await screen.findByText('Focus page')).toBeInTheDocument()
     expect(JSON.parse(mock.history.post[0].data)).toEqual({ taskId: 't2', plannedMinutes: 25 })
   })
+
+  it('shows the day’s schedule, the first steps and the week beside the list', async () => {
+    const at = (h: number) => `${today}T${String(h).padStart(2, '0')}:00:00Z`
+    mock.onGet('/time-blocks').reply(200, [
+      { id: 'b1', title: 'Design review', startAt: at(9), endAt: at(10), kind: 'BUSY', auto: false },
+    ])
+    mock.onGet('/stats/week').reply(200, {
+      start: today, end: today, totalMinutes: 95, days: [{ date: today, focusMinutes: 95 }], goals: [],
+    })
+    mock.onGet('/progress').reply(200, {
+      xp: 120, level: 2, levelStartXp: 100, nextLevelXp: 250, badges: [],
+      streak: {}, totals: { focusMinutes: 95, sessions: 4, tasksCompleted: 1, activeDays: 1 },
+    })
+    mock.onGet('/calendars').reply(200, { feedOn: false, imports: [] })
+    renderAsUser(<TodayPage />)
+    expect(await screen.findByText('Design review')).toBeInTheDocument()
+    expect(await screen.findByText('2 of 4 done')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Connect your calendar' })).toHaveAttribute('href', '/connections')
+    expect(await screen.findByText('1h 35m')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Level 2/ })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Hide this' }))
+    expect(screen.queryByText('Get set up')).not.toBeInTheDocument()
+    localStorage.clear()
+  })
 })

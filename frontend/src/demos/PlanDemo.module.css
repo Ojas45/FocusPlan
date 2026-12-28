@@ -1,0 +1,121 @@
+.demo {
+  min-width: 0;
+  overflow: hidden;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.status {
+  margin-bottom: 16px;
+  font-weight: 600;
+  animation: statusIn 260ms ease both;
+}
+
+@keyframes statusIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.grid {
+  position: relative;
+  height: 400px;
+  margin-bottom: 10px;
+}
+
+.hour {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  padding-top: 4px;
+}
+
+.column {
+  position: absolute;
+  inset: 0 0 0 52px;
+}
+
+.block {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--surface);
+  background-clip: padding-box;
+  font-size: 13.5px;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    top 700ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    opacity 280ms ease,
+    transform 480ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+/* Meetings slide in from the calendar beside it; tasks drop in from the list above. */
+.block[data-kind='meeting'] {
+  z-index: 1;
+  background-color: var(--block-meeting);
+  color: var(--block-meeting-text);
+  transform: translateX(48px);
+}
+
+.block[data-kind='plan'] {
+  background-color: var(--block-focus);
+  color: var(--block-focus-text);
+  transform: translateY(-28px);
+}
+
+.block[data-shown='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.block[data-under] {
+  opacity: 0.55;
+}
+
+.block[data-under] span {
+  visibility: hidden;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.time {
+  font-size: 12px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.replay:hover {
+  color: var(--text);
+}

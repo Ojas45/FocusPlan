@@ -136,7 +136,7 @@ project id is different. Accounts made before this keep their password login.
 3. After the deploy the log says `Telegram bot @... connected (webhook)`. The menu and webhook are set up by the app,
    using `RENDER_EXTERNAL_URL`, which Render provides. On another host set `TELEGRAM_WEBHOOK_URL` to the API's
    `https://` address.
-4. On the website: **Settings → Telegram → Connect Telegram**.
+4. On the website: **Connections → Connect Telegram**.
 
 For local development use a **second bot**. Without a public address the app polls, and that removes the live
 bot's webhook.
@@ -196,7 +196,7 @@ If you use a custom domain, add it to `CORS_ALLOWED_ORIGINS` on Render and redep
 | AI requests fail and the log says `404`/`model` | The model id doesn't exist for that provider; set `AI_MODEL` to one listed in its console |
 | "Continue with Google" doesn't appear | `FIREBASE_PROJECT_ID` / `FIREBASE_API_KEY` not set on Render |
 | The Google window opens and closes with an error | The site's domain isn't in Firebase's authorized domains, or `frame-src` in `frontend/vercel.json` names another project |
-| Settings has no Telegram section | `TELEGRAM_BOT_TOKEN` isn't set, or the log says Telegram rejected it |
+| Connections says the bot isn't available | `TELEGRAM_BOT_TOKEN` isn't set, or the log says Telegram rejected it |
 | The bot doesn't answer | The API is waking up (about a minute), or a local run with the same token took its webhook; redeploy to set it again |
 | Evening check-ins don't arrive | The free API was asleep all evening; see 2c |
 | AI requests fail with "The AI service didn't answer" | Key invalid or out of credits; check the API logs and the Console |

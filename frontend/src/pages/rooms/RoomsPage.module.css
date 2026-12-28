@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  max-width: 920px;
+  max-width: 1040px;
 }
 
 .layout {
@@ -80,7 +80,31 @@
   font-weight: 600;
 }
 
+.example {
+  padding: 14px 18px 4px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.exampleTitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14.5px;
+}
+
 .empty {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   padding: 28px 20px;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);

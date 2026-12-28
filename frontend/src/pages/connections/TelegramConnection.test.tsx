@@ -4,28 +4,28 @@ import MockAdapter from 'axios-mock-adapter'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { api } from '../../api/client'
 import { renderAsUser } from '../../test/renderApp'
-import { TelegramSettings } from './TelegramSettings'
+import { TelegramConnection } from './TelegramConnection'
 
 const LINKED = { available: true, botUsername: 'TestPlanBot', linked: true, reminders: true, reminderTime: '21:00' }
 
-describe('TelegramSettings', () => {
+describe('TelegramConnection', () => {
   let mock: MockAdapter
   beforeEach(() => {
     mock = new MockAdapter(api)
   })
   afterEach(() => mock.restore())
 
-  it('stays hidden when the server has no bot', async () => {
+  it('says so when the server has no bot', async () => {
     mock.onGet('/telegram').reply(200, { available: false, linked: false })
-    renderAsUser(<TelegramSettings />)
-    await waitFor(() => expect(mock.history.get).toHaveLength(1))
-    expect(screen.queryByRole('heading', { name: 'Telegram' })).not.toBeInTheDocument()
+    renderAsUser(<TelegramConnection />)
+    expect(await screen.findByText(/The bot isn’t available right now/)).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('connects through a one-time link and notices when it is done', async () => {
     mock.onGet('/telegram').replyOnce(200, { available: true, botUsername: 'TestPlanBot', linked: false })
     mock.onPost('/telegram/link').reply(200, { url: 'https://t.me/TestPlanBot?start=link_x', expiresAt: '' })
-    renderAsUser(<TelegramSettings />)
+    renderAsUser(<TelegramConnection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Connect Telegram' }))
     expect(await screen.findByRole('link', { name: 'Open Telegram' })).toHaveAttribute(
       'href',
@@ -39,7 +39,7 @@ describe('TelegramSettings', () => {
     mock.onGet('/telegram').reply(200, LINKED)
     mock.onPut('/telegram/settings').reply((config) => [200, { ...LINKED, ...JSON.parse(config.data) }])
     mock.onDelete('/telegram/link').reply(204)
-    renderAsUser(<TelegramSettings />)
+    renderAsUser(<TelegramConnection />)
     await userEvent.selectOptions(await screen.findByLabelText('Check-in time'), '19:30')
     await waitFor(() => expect(screen.getByLabelText('Check-in time')).toHaveValue('19:30'))
     await waitFor(() => expect(screen.getByRole('checkbox')).toBeEnabled())
@@ -54,7 +54,7 @@ describe('TelegramSettings', () => {
   it('shows why a link could not be made', async () => {
     mock.onGet('/telegram').reply(200, { available: true, linked: false })
     mock.onPost('/telegram/link').reply(503, { status: 503, detail: "The Telegram bot isn't available right now" })
-    renderAsUser(<TelegramSettings />)
+    renderAsUser(<TelegramConnection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Connect Telegram' }))
     expect(await screen.findByText("The Telegram bot isn't available right now")).toBeInTheDocument()
   })

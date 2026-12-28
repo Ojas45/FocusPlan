@@ -1,4 +1,5 @@
 import {
+  ConnectionsIcon,
   FocusIcon,
   PlannerIcon,
   ProgressIcon,
@@ -17,5 +18,6 @@ export const NAV_ITEMS = [
   { to: '/rooms', label: 'Rooms', Icon: RoomsIcon },
   { to: '/stats', label: 'Stats', Icon: StatsIcon },
   { to: '/progress', label: 'Progress', Icon: ProgressIcon },
+  { to: '/connections', label: 'Connections', Icon: ConnectionsIcon },
   { to: '/settings', label: 'Settings', Icon: SettingsIcon },
 ] as const

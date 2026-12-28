@@ -15,6 +15,7 @@ import { addDays, formatClock, formatMinutes, todayIn } from '../../lib/dates'
 import { PageHeader } from '../app/PageHeader'
 import { TaskDialog } from '../tasks/TaskDialog'
 import { TaskRow } from './TaskRow'
+import { TodayAside } from './TodayAside'
 import { completeTask } from '../../sound/completeTask'
 import styles from './TodayPage.module.css'
 
@@ -125,164 +126,167 @@ export function TodayPage() {
   const activeTask = focus.session?.taskId ? tasks?.find((t) => t.id === focus.session?.taskId) : undefined
 
   return (
-    <div className={styles.page}>
-      <PageHeader title={greeting(hour)} subtitle={dateLabel} />
+    <div className={styles.layout}>
+      <div className={styles.page}>
+        <PageHeader title={greeting(hour)} subtitle={dateLabel} />
 
-      {focus.session && (
-        <section className={styles.session} aria-label="Focus session in progress">
-          <span className={styles.sessionPulse} data-paused={focus.session.status === 'PAUSED' || undefined} aria-hidden="true" />
-          <div className={styles.sessionText}>
-            <p className={styles.sessionTitle}>
-              {focus.session.status === 'PAUSED' ? 'Paused' : 'Focusing'}
-              {activeTask ? ` on ${activeTask.title}` : ''}
-            </p>
-            <p className={styles.sessionTime}>
-              <time className="tabular">
-                {(() => {
-                  const left = remainingSeconds(focus.session, focus.focusedSeconds)
-                  return left === null ? formatClock(focus.focusedSeconds) : `${formatClock(left)} left`
-                })()}
-              </time>
-            </p>
-          </div>
-          <Link to="/focus" className={buttonClass('primary')}>
-            Open timer
-          </Link>
+        {focus.session && (
+          <section className={styles.session} aria-label="Focus session in progress">
+            <span className={styles.sessionPulse} data-paused={focus.session.status === 'PAUSED' || undefined} aria-hidden="true" />
+            <div className={styles.sessionText}>
+              <p className={styles.sessionTitle}>
+                {focus.session.status === 'PAUSED' ? 'Paused' : 'Focusing'}
+                {activeTask ? ` on ${activeTask.title}` : ''}
+              </p>
+              <p className={styles.sessionTime}>
+                <time className="tabular">
+                  {(() => {
+                    const left = remainingSeconds(focus.session, focus.focusedSeconds)
+                    return left === null ? formatClock(focus.focusedSeconds) : `${formatClock(left)} left`
+                  })()}
+                </time>
+              </p>
+            </div>
+            <Link to="/focus" className={buttonClass('primary')}>
+              Open timer
+            </Link>
+          </section>
+        )}
+
+        <section className={styles.summary} aria-label="Today so far">
+          <Meter planned={stats?.plannedMinutes ?? 0} focused={stats?.focusMinutes ?? 0} />
+          <dl className={styles.figures}>
+            <div>
+              <dt>Planned</dt>
+              <dd className="tabular">{formatMinutes(stats?.plannedMinutes ?? 0)}</dd>
+            </div>
+            <div>
+              <dt>Focused</dt>
+              <dd className="tabular">{formatMinutes(stats?.focusMinutes ?? 0)}</dd>
+            </div>
+            <div>
+              <dt>Done</dt>
+              <dd className="tabular">
+                {stats?.tasksDone ?? 0} of {stats?.tasksTotal ?? 0}
+              </dd>
+            </div>
+            <div>
+              <dt>Streak</dt>
+              <dd className="tabular">
+                {streak?.current ?? 0} {streak?.current === 1 ? 'day' : 'days'}
+              </dd>
+            </div>
+          </dl>
         </section>
-      )}
 
-      <section className={styles.summary} aria-label="Today so far">
-        <Meter planned={stats?.plannedMinutes ?? 0} focused={stats?.focusMinutes ?? 0} />
-        <dl className={styles.figures}>
-          <div>
-            <dt>Planned</dt>
-            <dd className="tabular">{formatMinutes(stats?.plannedMinutes ?? 0)}</dd>
+        {(error ?? focus.error) && <Alert>{error ?? focus.error}</Alert>}
+
+        <form className={styles.add} onSubmit={addTask}>
+          <label htmlFor="new-task" className={styles.visuallyHidden}>
+            New task for today
+          </label>
+          <input
+            id="new-task"
+            className={styles.addInput}
+            placeholder="Add a task for today"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={300}
+            autoComplete="off"
+          />
+          <label htmlFor="new-task-estimate" className={styles.visuallyHidden}>
+            Estimate
+          </label>
+          <select
+            id="new-task-estimate"
+            className={styles.addSelect}
+            value={estimate}
+            onChange={(e) => setEstimate(e.target.value)}
+          >
+            <option value="">No estimate</option>
+            {QUICK_ESTIMATES.map((m) => (
+              <option key={m} value={m}>
+                {formatMinutes(m)}
+              </option>
+            ))}
+          </select>
+          <Button type="submit" loading={adding} disabled={!title.trim()}>
+            Add
+          </Button>
+        </form>
+
+        {tasks === null && !error ? (
+          <div className={styles.loading}>
+            <Spinner label="Loading tasks" />
           </div>
-          <div>
-            <dt>Focused</dt>
-            <dd className="tabular">{formatMinutes(stats?.focusMinutes ?? 0)}</dd>
+        ) : open.length === 0 ? (
+          <div className={styles.empty}>
+            <p className={styles.emptyTitle}>{finished.length ? 'Everything for today is handled.' : 'Nothing planned for today.'}</p>
+            <p>
+              {finished.length
+                ? 'Add something else above, or plan tomorrow in the planner.'
+                : 'Add a task above, or lay out the whole week in the planner.'}{' '}
+              <Link to="/planner">Open the planner</Link>
+            </p>
           </div>
-          <div>
-            <dt>Done</dt>
-            <dd className="tabular">
-              {stats?.tasksDone ?? 0} of {stats?.tasksTotal ?? 0}
-            </dd>
-          </div>
-          <div>
-            <dt>Streak</dt>
-            <dd className="tabular">
-              {streak?.current ?? 0} {streak?.current === 1 ? 'day' : 'days'}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      {(error ?? focus.error) && <Alert>{error ?? focus.error}</Alert>}
-
-      <form className={styles.add} onSubmit={addTask}>
-        <label htmlFor="new-task" className={styles.visuallyHidden}>
-          New task for today
-        </label>
-        <input
-          id="new-task"
-          className={styles.addInput}
-          placeholder="Add a task for today"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          maxLength={300}
-          autoComplete="off"
-        />
-        <label htmlFor="new-task-estimate" className={styles.visuallyHidden}>
-          Estimate
-        </label>
-        <select
-          id="new-task-estimate"
-          className={styles.addSelect}
-          value={estimate}
-          onChange={(e) => setEstimate(e.target.value)}
-        >
-          <option value="">No estimate</option>
-          {QUICK_ESTIMATES.map((m) => (
-            <option key={m} value={m}>
-              {formatMinutes(m)}
-            </option>
-          ))}
-        </select>
-        <Button type="submit" loading={adding} disabled={!title.trim()}>
-          Add
-        </Button>
-      </form>
-
-      {tasks === null && !error ? (
-        <div className={styles.loading}>
-          <Spinner label="Loading tasks" />
-        </div>
-      ) : open.length === 0 ? (
-        <div className={styles.empty}>
-          <p className={styles.emptyTitle}>{finished.length ? 'Everything for today is handled.' : 'Nothing planned for today.'}</p>
-          <p>
-            {finished.length
-              ? 'Add something else above, or plan tomorrow in the planner.'
-              : 'Add a task above, or lay out the whole week in the planner.'}{' '}
-            <Link to="/planner">Open the planner</Link>
-          </p>
-        </div>
-      ) : (
-        <ul className={styles.list} aria-label="Tasks for today">
-          {open.map((task) => (
-            <TaskRow
-              key={task.id}
-              task={task}
-              goal={task.goalId ? goalById.get(task.goalId) : undefined}
-              focusState={
-                focus.session?.taskId === task.id ? 'this' : focus.session ? 'other' : 'none'
-              }
-              onToggle={() => run(() => completeTask(task.id))}
-              onStartFocus={() => startFocus(task)}
-              onEdit={() => setEditing(task)}
-              onTomorrow={() => run(() => plannerApi.moveTask(task.id, addDays(today, 1)))}
-              onSkip={() => run(() => plannerApi.setStatus(task.id, 'skip'))}
-            />
-          ))}
-        </ul>
-      )}
-
-      {finished.length > 0 && (
-        <details className={styles.finished}>
-          <summary>
-            Done and skipped <span className="tabular">({finished.length})</span>
-          </summary>
-          <ul className={styles.list} aria-label="Done and skipped">
-            {finished.map((task) => (
+        ) : (
+          <ul className={styles.list} aria-label="Tasks for today">
+            {open.map((task) => (
               <TaskRow
                 key={task.id}
                 task={task}
                 goal={task.goalId ? goalById.get(task.goalId) : undefined}
-                focusState="none"
-                onToggle={() => run(() => plannerApi.setStatus(task.id, 'reopen'))}
+                focusState={
+                  focus.session?.taskId === task.id ? 'this' : focus.session ? 'other' : 'none'
+                }
+                onToggle={() => run(() => completeTask(task.id))}
+                onStartFocus={() => startFocus(task)}
                 onEdit={() => setEditing(task)}
+                onTomorrow={() => run(() => plannerApi.moveTask(task.id, addDays(today, 1)))}
+                onSkip={() => run(() => plannerApi.setStatus(task.id, 'skip'))}
               />
             ))}
           </ul>
-        </details>
-      )}
+        )}
 
-      {editing && (
-        <TaskDialog
-          task={editing}
-          date={today}
-          goals={goals}
-          onClose={() => setEditing(null)}
-          onSaved={(t) => {
-            replace(t)
-            void loadStats()
-          }}
-          onDeleted={(id) => {
-            setTasks((list) => list?.filter((t) => t.id !== id) ?? list)
-            void loadStats()
-          }}
-        />
-      )}
+        {finished.length > 0 && (
+          <details className={styles.finished}>
+            <summary>
+              Done and skipped <span className="tabular">({finished.length})</span>
+            </summary>
+            <ul className={styles.list} aria-label="Done and skipped">
+              {finished.map((task) => (
+                <TaskRow
+                  key={task.id}
+                  task={task}
+                  goal={task.goalId ? goalById.get(task.goalId) : undefined}
+                  focusState="none"
+                  onToggle={() => run(() => plannerApi.setStatus(task.id, 'reopen'))}
+                  onEdit={() => setEditing(task)}
+                />
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {editing && (
+          <TaskDialog
+            task={editing}
+            date={today}
+            goals={goals}
+            onClose={() => setEditing(null)}
+            onSaved={(t) => {
+              replace(t)
+              void loadStats()
+            }}
+            onDeleted={(id) => {
+              setTasks((list) => list?.filter((t) => t.id !== id) ?? list)
+              void loadStats()
+            }}
+          />
+        )}
+      </div>
+      <TodayAside today={today} timeZone={timeZone} hasTasks={Boolean(tasks?.length)} />
     </div>
   )
 }

@@ -69,6 +69,14 @@ export const ProgressIcon = (p: IconProps) => (
   </Icon>
 )
 
+/** Two links of a chain: other apps. */
+export const ConnectionsIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.4 1.4" />
+    <path d="M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4" />
+  </Icon>
+)
+
 export const StatsIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 20V11M10 20V5M16 20v-6M22 20H2" />

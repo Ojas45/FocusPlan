@@ -1,0 +1,138 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(100% - 2 * clamp(16px, 5vw, 56px), 1120px);
+  height: 68px;
+  margin-inline: auto;
+}
+
+.sections {
+  display: flex;
+  gap: 28px;
+}
+
+.sections a,
+.login {
+  color: var(--text);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.sections a:hover,
+.login:hover {
+  color: var(--accent);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.login {
+  white-space: nowrap;
+}
+
+.menu {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+}
+
+.menu:hover {
+  background: var(--surface-2);
+}
+
+/* How far down the page you are, where the browser can tie an animation to scrolling. */
+.progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .progress {
+    display: block;
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .menu {
+    display: grid;
+  }
+
+  .sections {
+    display: none;
+  }
+
+  .sections[data-open] {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    animation: drop 180ms ease both;
+  }
+
+  .sections[data-open] a {
+    padding: 12px;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 620px) {
+  .signup {
+    display: none;
+  }
+
+  .account {
+    gap: 8px;
+  }
+}

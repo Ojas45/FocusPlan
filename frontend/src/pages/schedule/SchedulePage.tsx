@@ -110,7 +110,7 @@ export function SchedulePage() {
         <Button variant="ghost" onClick={() => setAdding('PREFERRED')}>
           Add focus time
         </Button>
-        <Link to="/settings#calendars" className={buttonClass('ghost')}>
+        <Link to="/connections#calendars" className={buttonClass('ghost')}>
           Connect a calendar
         </Link>
       </div>

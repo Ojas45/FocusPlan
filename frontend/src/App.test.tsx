@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from './App'
@@ -36,6 +36,11 @@ describe('routes', () => {
     renderAt('/', 'anonymous')
     expect(screen.getByRole('heading', { level: 1, name: 'Level up your day.' })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Example day' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Common questions' })).toBeInTheDocument()
+    // Every link to a section leads to one.
+    for (const link of within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link')) {
+      expect(document.querySelector(link.getAttribute('href')!)).toBeInTheDocument()
+    }
   })
 
   it('sends logged-in users from the landing page to Today', () => {
@@ -51,6 +56,14 @@ describe('routes', () => {
     renderAt('/privacy', 'authenticated')
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
+  })
+
+  it('shows the terms and the Connections page', () => {
+    renderAt('/terms', 'anonymous')
+    expect(screen.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeInTheDocument()
+    cleanup()
+    renderAt('/connections', 'authenticated')
+    expect(screen.getByRole('heading', { level: 1, name: 'Connections' })).toBeInTheDocument()
   })
 
   it('links the privacy policy from the landing page', () => {

@@ -5,14 +5,14 @@ import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { buttonClass } from '../../components/buttonStyles'
 import { SelectField } from '../../components/Field'
-import styles from './SettingsPage.module.css'
+import styles from './ConnectionsPage.module.css'
 
 const CHECK_MS = 3000
 /** Every half hour from 17:00 to 23:00. */
 const TIMES = Array.from({ length: 13 }, (_, i) => `${17 + Math.floor(i / 2)}:${i % 2 ? '30' : '00'}`)
 
-/** Connects a Telegram chat and sets its evening check-in. Shows nothing if the server has no bot. */
-export function TelegramSettings() {
+/** Connects a Telegram chat and sets its evening check-in. */
+export function TelegramConnection() {
   const [status, setStatus] = useState<TelegramStatus | null>(null)
   const [linkUrl, setLinkUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -23,7 +23,7 @@ export function TelegramSettings() {
     telegramApi.status().then(
       (loaded) => !cancelled && setStatus(loaded),
       () => {
-        // An extra: without it the rest of Settings still works.
+        if (!cancelled) setStatus({ available: false, linked: false })
       },
     )
     return () => {
@@ -54,7 +54,6 @@ export function TelegramSettings() {
     }
   }, [linkUrl])
 
-  if (!status || (!status.available && !status.linked)) return null
 
   async function run(action: () => Promise<void>) {
     setError(null)
@@ -68,21 +67,26 @@ export function TelegramSettings() {
     }
   }
 
-  const { linked, reminders = true, reminderTime = '21:00' } = status
+  const { linked = false, available = false, reminders = true, reminderTime = '21:00' } = status ?? {}
   const times = TIMES.includes(reminderTime) ? TIMES : [reminderTime, ...TIMES]
   const save = (on: boolean, time: string) =>
     void run(async () => setStatus(await telegramApi.saveSettings(on, time)))
 
   return (
-    <section className={styles.section} aria-labelledby="telegram-heading">
+    <section id="telegram" className={styles.section} aria-labelledby="telegram-heading">
       <h2 id="telegram-heading" className={styles.heading}>
         Telegram
       </h2>
       {error && <Alert>{error}</Alert>}
-      {linked ? (
+      {!status ? null : !available && !linked ? (
+        <p className={styles.text}>
+          Start focus sessions, see today’s tasks and get an evening check-in, all from a chat. The bot isn’t available right
+          now, so check back later.
+        </p>
+      ) : linked ? (
         <>
           <p className={styles.text}>
-            Connected{status.botUsername ? ` to @${status.botUsername}` : ''}. Send it /today, /start or /stop.
+            Connected{status?.botUsername ? ` to @${status.botUsername}` : ''}. Send it /today, /start or /stop.
           </p>
           <label className={styles.toggle}>
             <input
@@ -110,7 +114,7 @@ export function TelegramSettings() {
               onClick={() =>
                 void run(async () => {
                   await telegramApi.unlink()
-                  setStatus({ ...status, linked: false })
+                  setStatus({ available, linked: false, botUsername: status?.botUsername })
                 })
               }
             >

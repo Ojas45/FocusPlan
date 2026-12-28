@@ -132,6 +132,12 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   them wherever days/blocks appear. Avoid generic AI-template tells: no all-caps eyebrow labels,
   no monospace data labels, no `→` in buttons, no identical card grids.
 - `/` is the public landing page (`pages/landing`); logged-in users are sent to `/today`.
+  Its sections and `/privacy`, `/terms` share `src/site` (`SiteHeader`, `SiteFooter`, `PageTitle` for tab titles). Never invent
+  reviews, user numbers or customer logos; sample content is labelled as an example. A new public page also goes in
+  `public/sitemap.xml`; the share image is `public/og.png`.
+- Calendars and Telegram live on `/connections` (`pages/connections`), not in Settings.
+- Playing demos (`src/demos`: plan, Telegram, room) are shared by the landing page and the app. They run on `useSequence`, start when
+  in view and show their finished state under reduced motion. The Telegram demo's text matches the bot's real replies.
 - Motion: every animation and transition is switched off under `prefers-reduced-motion` (global rule in
   `index.css`); pointer effects (`src/effects/CursorSpray`) run only for a fine pointer. The assistant is called Tempo,
   shown with `TempoMark` (⏱️) next to its name.

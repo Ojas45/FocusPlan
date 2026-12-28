@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/authContext'
 import { Logo } from '../../components/Logo'
+import { SiteFooter } from '../../site/SiteFooter'
 import styles from './PrivacyPage.module.css'
 
 const UPDATED = '28 December 2026'
@@ -77,7 +78,7 @@ export function PrivacyPage() {
             <strong>Calendars, only if you connect them:</strong> when you add a calendar we store its private link and read
             it about every half hour. We keep its name and the titles and times of your meetings for the next 60 days, and
             nothing else about them (no guests, notes or places). If you message Tempo, the times of those meetings are sent
-            to the AI service, never their titles. Remove the calendar in Settings and its link and meetings are deleted. If
+            to the AI service, never their titles. Remove the calendar in Connections and its link and meetings are deleted. If
             you create a private link to your plan, whoever has it, including the calendar service you give it to, can see
             your planned blocks and task names. We keep only a hash of that link, and turning it off stops it working.
           </li>
@@ -85,7 +86,7 @@ export function PrivacyPage() {
             <strong>Telegram, only if you connect it:</strong> we store your chat’s id, your check-in time and whether
             check-ins are on. What the bot sends you (task names, focus times, your streak and part of your email
             address) and what you write to it pass through Telegram, under its own privacy terms. We don’t keep your
-            messages; a name you start with /start becomes a task like any other. Disconnect in Settings or with /unlink
+            messages; a name you start with /start becomes a task like any other. Disconnect in Connections or with /unlink
             and we forget the chat.
           </li>
           <li>
@@ -143,6 +144,7 @@ export function PrivacyPage() {
         <h2>Changes</h2>
         <p>If this policy changes, this page will be updated and the date at the top will change.</p>
       </main>
+      <SiteFooter />
     </div>
   )
 }

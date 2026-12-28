@@ -200,3 +200,89 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Choosing a session: the form, with today's tasks beside it. */
+.idle {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 320px);
+  gap: 48px;
+  align-items: start;
+  max-width: 900px;
+  margin: 0;
+  padding-top: 0;
+  text-align: left;
+}
+
+.setupColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.asideTitle {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+.picks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picks button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--block-plan);
+  color: var(--block-plan-text);
+  font-weight: 550;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.picks button:hover {
+  transform: translateX(4px);
+}
+
+.picks button[aria-pressed='true'] {
+  background: var(--block-focus);
+  color: var(--block-focus-text);
+}
+
+.soFar,
+.tips {
+  font-size: 14.5px;
+  color: var(--text-muted);
+}
+
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 980px) {
+  .idle {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+    gap: 32px;
+  }
+}

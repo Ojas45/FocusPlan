@@ -44,7 +44,7 @@ describe('SchedulePage', () => {
     renderAsUser(<SchedulePage />, '/page', ZONE)
     expect((await screen.findByText('Stand-up')).closest('li')).toHaveTextContent('Busy, from your calendar')
     expect(screen.queryByRole('button', { name: /^Remove Stand-up/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Connect a calendar' })).toHaveAttribute('href', '/settings#calendars')
+    expect(screen.getByRole('link', { name: 'Connect a calendar' })).toHaveAttribute('href', '/connections#calendars')
   })
 
   it('previews a plan and applies it', async () => {

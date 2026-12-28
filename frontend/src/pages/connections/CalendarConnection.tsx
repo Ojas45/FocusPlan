@@ -7,10 +7,10 @@ import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { buttonClass } from '../../components/buttonStyles'
 import { TextField } from '../../components/Field'
-import styles from './SettingsPage.module.css'
+import styles from './ConnectionsPage.module.css'
 
 /** Meetings in, plan out: imports outside calendars and gives out the private link to the user's own. */
-export function CalendarSettings() {
+export function CalendarConnection() {
   const [calendars, setCalendars] = useState<Calendars | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { hash } = useLocation()
@@ -34,7 +34,7 @@ export function CalendarSettings() {
   }, [])
 
   return (
-    <section id="calendars" ref={section} className={`${styles.section} ${styles.linked}`} aria-labelledby="calendars-heading">
+    <section id="calendars" ref={section} className={styles.section} aria-labelledby="calendars-heading">
       <h2 id="calendars-heading" className={styles.heading}>
         Calendars
       </h2>

@@ -6,6 +6,7 @@ import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { TextField } from '../../components/Field'
 import { Spinner } from '../../components/Spinner'
+import { RoomDemo } from '../../demos/RoomDemo'
 import { PageHeader } from '../app/PageHeader'
 import styles from './RoomsPage.module.css'
 
@@ -49,9 +50,18 @@ export function RoomsPage() {
               ))}
             </ul>
           ) : (
-            <p className={styles.empty}>
-              You’re not in any rooms yet. Create one and send the invite code to a friend, or join theirs.
-            </p>
+            <div className={styles.empty}>
+              <p>You’re not in any rooms yet. Create one and send the invite code to a friend, or join theirs.</p>
+              <div className={styles.example}>
+                <p className={styles.exampleTitle}>What a room looks like (an example)</p>
+                <RoomDemo />
+              </div>
+              <ul className={styles.points}>
+                <li>Everyone sees who’s focusing, on which task, and how long they have left.</li>
+                <li>One shared timer keeps everyone’s focus and breaks in step.</li>
+                <li>A weekly leaderboard adds up everyone’s focus time.</li>
+              </ul>
+            </div>
           )}
         </section>
         <aside className={styles.forms}>

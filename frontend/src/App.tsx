@@ -3,10 +3,12 @@ import { AuthProvider } from './auth/AuthProvider'
 import { RedirectIfAuthenticated, RequireAuth } from './auth/RouteGuards'
 import { AppShell } from './layout/AppShell'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { TermsPage } from './pages/legal/TermsPage'
 import { PrivacyPage } from './pages/legal/PrivacyPage'
 import { JoinRoomLink } from './pages/rooms/JoinRoomLink'
 import { RoomPage } from './pages/rooms/RoomPage'
 import { RoomsPage } from './pages/rooms/RoomsPage'
+import { ConnectionsPage } from './pages/connections/ConnectionsPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 import { FocusPage } from './pages/focus/FocusPage'
 import { BreakdownPage } from './pages/breakdown/BreakdownPage'
@@ -21,6 +23,7 @@ import { ConfirmEmailPage } from './pages/auth/ConfirmEmailPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { SignupPage } from './pages/auth/SignupPage'
 import { CursorSpray } from './effects/CursorSpray'
+import { PageTitle } from './site/PageTitle'
 import { ThemeProvider } from './theme/ThemeProvider'
 
 export function AppRoutes() {
@@ -28,6 +31,7 @@ export function AppRoutes() {
     <Routes>
       {/* Public whether or not you're logged in. */}
       <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
 
       <Route element={<RedirectIfAuthenticated />}>
         <Route index element={<LandingPage />} />
@@ -49,6 +53,7 @@ export function AppRoutes() {
           <Route path="/rooms/:roomId" element={<RoomPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/connections" element={<ConnectionsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
@@ -63,6 +68,7 @@ export default function App() {
       <CursorSpray />
       <AuthProvider>
         <BrowserRouter>
+          <PageTitle />
           <AppRoutes />
         </BrowserRouter>
       </AuthProvider>

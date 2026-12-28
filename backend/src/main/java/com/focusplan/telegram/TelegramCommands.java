@@ -74,7 +74,7 @@ public class TelegramCommands {
                 case "today" -> today(userId);
                 case "unlink" -> {
                     links.unlink(userId);
-                    yield "Disconnected. You won't get messages here any more. You can connect again from Settings.";
+                    yield "Disconnected. You won't get messages here any more. You can connect again from Connections in FocusPlan.";
                 }
                 case "help" -> Messages.help();
                 default -> "I didn't get that.\n\n" + Messages.help();
@@ -89,7 +89,7 @@ public class TelegramCommands {
                 .map(userId -> "Connected to FocusPlan as " + Messages.maskEmail(users.getById(userId).email())
                         + ". Not your account? Send /unlink.\n\n" + Messages.help()
                         + "\n\nI'll also check in every evening. Change the time or turn it off in Settings.")
-                .orElse("That link has expired or was already used. Get a new one in FocusPlan, under Settings, then Telegram.");
+                .orElse("That link has expired or was already used. Get a new one in FocusPlan, under Connections.");
     }
 
     private String start(UUID userId, String args) {

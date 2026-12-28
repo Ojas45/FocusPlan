@@ -26,8 +26,8 @@ final class Messages {
     }
 
     static String notLinked(String siteUrl) {
-        return "This chat isn't linked to a FocusPlan account yet. In FocusPlan, open Settings, then Telegram, and press "
-                + "\"Connect Telegram\"." + (siteUrl.isEmpty() ? "" : "\n" + siteUrl + "/settings");
+        return "This chat isn't linked to a FocusPlan account yet. In FocusPlan, open Connections and press "
+                + "\"Connect Telegram\"." + (siteUrl.isEmpty() ? "" : "\n" + siteUrl + "/connections");
     }
 
     static String today(List<TaskResponse> tasks, TodayStats stats, String running) {

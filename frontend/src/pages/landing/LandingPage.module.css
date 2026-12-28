@@ -5,38 +5,20 @@
   background: var(--bg);
 }
 
-.header,
+/* Room for the header that stays on top. */
+.page [id] {
+  scroll-margin-top: 124px;
+}
+
 .hero,
-.features,
+.how,
 .day,
-.closing,
-.footer {
+.pair,
+.split,
+.questions,
+.closing {
   width: min(100% - 2 * var(--gutter), var(--content));
   margin-inline: auto;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 72px;
-}
-
-.headerNav {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.loginLink {
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.loginLink:hover {
-  color: var(--accent);
 }
 
 .hero {
@@ -99,24 +81,6 @@
   transition: opacity 600ms ease, transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.reveal[data-revealed='false'] .feature {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
-.reveal[data-revealed='true'] .feature {
-  transition: opacity 500ms ease, transform 500ms ease;
-  transition-delay: calc(120ms + var(--i, 0) * 90ms);
-}
-
-.feature .swatch {
-  transition: transform 200ms ease;
-}
-
-.feature:hover .swatch {
-  transform: scaleX(1.25);
-}
-
 .lede {
   max-width: 54ch;
   margin-top: 24px;
@@ -149,45 +113,6 @@
   color: var(--accent);
 }
 
-.features {
-  margin-top: clamp(80px, 10vw, 128px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 48px;
-  padding-top: 40px;
-  border-top: 1px solid var(--border-strong);
-}
-
-.featuresHeading {
-  font-size: clamp(26px, 2.6vw, 32px);
-  line-height: 1.15;
-  max-width: 12ch;
-}
-
-.featureList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px 48px;
-}
-
-.feature {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  column-gap: 12px;
-  row-gap: 6px;
-}
-
-.swatch {
-  grid-row: span 2;
-  width: 28px;
-  height: 12px;
-  margin-top: 6px;
-  border-radius: 3px;
-}
-
 .plan {
   background: var(--block-plan);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--block-plan-text) 25%, transparent);
@@ -205,16 +130,6 @@
 .break {
   background: var(--block-break);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--block-break-text) 25%, transparent);
-}
-
-.featureTitle {
-  font-size: 18px;
-  line-height: 1.3;
-}
-
-.featureText {
-  color: var(--text-muted);
-  max-width: 42ch;
 }
 
 .tempoHeader {
@@ -254,19 +169,6 @@
   align-items: start;
 }
 
-.dayHeading {
-  max-width: 14ch;
-  font-size: clamp(26px, 2.6vw, 32px);
-  line-height: 1.15;
-}
-
-.dayText {
-  max-width: 46ch;
-  margin-top: 16px;
-  color: var(--text-muted);
-  line-height: 1.55;
-}
-
 .dayColumn {
   min-width: 0;
 }
@@ -299,58 +201,169 @@
   background: var(--surface-2);
 }
 
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 48px 0;
+.worksWith {
+  margin-top: 24px;
+  font-size: 14.5px;
   color: var(--text-muted);
-  font-size: 14px;
+  animation: heroIn 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 320ms both;
 }
 
-.footerMeta {
-  display: flex;
+.sectionHeading {
+  max-width: 18ch;
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.sectionText {
+  max-width: 48ch;
+  margin-top: 16px;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.how {
+  margin-top: clamp(72px, 9vw, 120px);
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A line that draws itself from step to step. */
+.steps::before {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: 0;
+  width: calc((100% + 40px) / 3 * 2);
+  height: 2px;
+  background: var(--border-strong);
+  transform-origin: left;
+  transition: transform 1100ms cubic-bezier(0.4, 0, 0.2, 1) 200ms;
+}
+
+.reveal[data-revealed='false'] .steps::before {
+  transform: scaleX(0);
+}
+
+.step {
+  position: relative;
+  transition: opacity 500ms ease, transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(200ms + var(--i) * 380ms);
+}
+
+.reveal[data-revealed='false'] .step {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 44px;
+  border-radius: var(--radius);
+  outline: 8px solid var(--bg);
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.plan {
+  color: var(--block-plan-text);
+}
+
+.focus {
+  color: var(--block-focus-text);
+}
+
+.meeting {
+  color: var(--block-meeting-text);
+}
+
+.step h3 {
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.step p {
+  max-width: 40ch;
+  margin-top: 8px;
+  color: var(--text-muted);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 7vw, 96px);
+  margin-top: clamp(80px, 10vw, 136px);
+}
+
+.halfHeading {
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.15;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 7vw, 96px);
   align-items: center;
-  gap: 20px;
+  margin-top: clamp(80px, 10vw, 136px);
 }
 
-.footerMeta a {
-  color: inherit;
+.flipped {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
 }
 
-.footerMeta a:hover {
-  color: var(--text);
+.questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 48px;
+  margin-top: clamp(80px, 10vw, 136px);
 }
 
 @media (max-width: 860px) {
-  .hero {
+  .hero,
+  .day,
+  .pair,
+  .split,
+  .questions {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero {
+    gap: 48px;
   }
 
   .heroText {
     padding-top: 0;
   }
 
-  .features,
-  .day {
+  .day,
+  .questions {
+    gap: 28px;
+  }
+
+  /* The words come before their picture. */
+  .flipped > :first-child {
+    order: 1;
+  }
+
+  .steps {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
 
-  .featureList {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-}
-
-@media (max-width: 520px) {
-  .headerNav :global(a:last-child) {
+  .steps::before {
     display: none;
-  }
-
-  .footer {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
