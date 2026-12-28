@@ -85,10 +85,10 @@ public final class PlannerDtos {
     }
 
     public record TimeBlockResponse(UUID id, String title, Instant startAt, Instant endAt, UUID taskId, BlockKind kind,
-            boolean auto) {
+            boolean auto, UUID calendarId) {
         public static TimeBlockResponse from(TimeBlock b) {
             return new TimeBlockResponse(b.getId(), b.getTitle(), b.getStartAt(), b.getEndAt(), b.getTaskId(), b.getKind(),
-                    b.isAuto());
+                    b.isAuto(), b.getCalendarId());
         }
     }
 }

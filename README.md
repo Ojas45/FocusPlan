@@ -16,6 +16,7 @@ the first request can take a couple of minutes)
 - **Tempo, the AI assistant:** answers questions about your plan, breaks goals into tasks, and suggests changes that
   happen only when you press Apply.
 - **Progress:** XP, levels, badges, streaks with freezes, and a year heatmap.
+- **Calendars:** meetings from Google, Apple or Outlook become busy time, and a private link shows your plan in theirs.
 - **Telegram bot:** `/start essay 25`, `/stop`, `/today`, and an evening check-in at the time you pick.
 
 | Planner | Progress |

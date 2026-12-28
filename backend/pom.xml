@@ -22,6 +22,7 @@
         <!-- Filled in by JaCoCo; empty when coverage is skipped. -->
         <jacocoAgent></jacocoAgent>
         <jacoco.version>0.8.16</jacoco.version>
+        <biweekly.version>0.6.8</biweekly.version>
         <springdoc.version>3.3.0</springdoc.version>
     </properties>
 
@@ -49,6 +50,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- Reads and writes calendar files (iCalendar), including repeating events. -->
+        <dependency>
+            <groupId>net.sf.biweekly</groupId>
+            <artifactId>biweekly</artifactId>
+            <version>${biweekly.version}</version>
         </dependency>
         <dependency>
             <groupId>io.micrometer</groupId>
@@ -201,6 +208,7 @@
                         <app.telegram.reminder-cron>-</app.telegram.reminder-cron>
                         <app.telegram.time-up-cron>-</app.telegram.time-up-cron>
                         <app.telegram.cleanup-cron>-</app.telegram.cleanup-cron>
+                        <app.calendar.sync-cron>-</app.calendar.sync-cron>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -238,6 +246,7 @@
                                     <element>PACKAGE</element>
                                     <includes>
                                         <include>com.focusplan.auth</include>
+                                        <include>com.focusplan.calendar</include>
                                         <include>com.focusplan.events</include>
                                         <include>com.focusplan.focus</include>
                                         <include>com.focusplan.planner</include>

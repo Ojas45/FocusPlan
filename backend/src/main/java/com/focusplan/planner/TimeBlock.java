@@ -40,6 +40,10 @@ public class TimeBlock {
     @Column(nullable = false)
     private boolean auto;
 
+    /** The imported calendar this was copied from; such blocks are only changed by a sync. */
+    @Column(name = "calendar_id", insertable = false, updatable = false)
+    private UUID calendarId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -88,5 +92,6 @@ public class TimeBlock {
     public Instant getStartAt() { return startAt; }
     public Instant getEndAt() { return endAt; }
     public BlockKind getKind() { return kind; }
+    public UUID getCalendarId() { return calendarId; }
     public boolean isAuto() { return auto; }
 }

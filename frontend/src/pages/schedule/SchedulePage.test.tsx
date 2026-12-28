@@ -37,6 +37,16 @@ describe('SchedulePage', () => {
     expect(screen.getAllByText('Free').length).toBe(6)
   })
 
+  it('leaves imported meetings to the calendar they came from', async () => {
+    mock.onGet('/time-blocks').reply(200, [
+      { id: 'b9', title: 'Stand-up', startAt: zonedToIso(tomorrow, '10:00', ZONE), endAt: zonedToIso(tomorrow, '10:15', ZONE), kind: 'BUSY', auto: false, calendarId: 'c1' },
+    ])
+    renderAsUser(<SchedulePage />, '/page', ZONE)
+    expect((await screen.findByText('Stand-up')).closest('li')).toHaveTextContent('Busy, from your calendar')
+    expect(screen.queryByRole('button', { name: /^Remove Stand-up/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Connect a calendar' })).toHaveAttribute('href', '/settings#calendars')
+  })
+
   it('previews a plan and applies it', async () => {
     const result = {
       from: today, to: addDays(today, 6), applied: false, removedBlocks: 0, dailyFocusLimitMinutes: 240,

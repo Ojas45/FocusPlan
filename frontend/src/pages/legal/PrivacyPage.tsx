@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/authContext'
 import { Logo } from '../../components/Logo'
 import styles from './PrivacyPage.module.css'
 
-const UPDATED = '26 December 2026'
+const UPDATED = '28 December 2026'
 /** Optional contact address for privacy questions, set at build time. */
 const CONTACT = import.meta.env.VITE_CONTACT_EMAIL
 
@@ -22,7 +22,7 @@ export function PrivacyPage() {
       <main className={styles.content}>
         <h1>Privacy policy</h1>
         <p className={styles.updated}>
-          Last updated <time dateTime="2026-12-26">{UPDATED}</time>
+          Last updated <time dateTime="2026-12-28">{UPDATED}</time>
         </p>
 
         <p>
@@ -72,6 +72,14 @@ export function PrivacyPage() {
             before the @ (never the full address), whether you have the room open, and, while you focus, the title of
             the task you’re on and how long is left. They also see your total focus minutes for the week on the room’s
             leaderboard. Leave a room and none of this is shown to its members any more.
+          </li>
+          <li>
+            <strong>Calendars, only if you connect them:</strong> when you add a calendar we store its private link and read
+            it about every half hour. We keep its name and the titles and times of your meetings for the next 60 days, and
+            nothing else about them (no guests, notes or places). If you message Tempo, the times of those meetings are sent
+            to the AI service, never their titles. Remove the calendar in Settings and its link and meetings are deleted. If
+            you create a private link to your plan, whoever has it, including the calendar service you give it to, can see
+            your planned blocks and task names. We keep only a hash of that link, and turning it off stops it working.
           </li>
           <li>
             <strong>Telegram, only if you connect it:</strong> we store your chat’s id, your check-in time and whether

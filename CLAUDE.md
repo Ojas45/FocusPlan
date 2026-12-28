@@ -108,6 +108,11 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   there's no public address), `TelegramCommands` answers through the normal services, `TelegramJobs` sends check-ins and
   "time's up", claimed with one UPDATE before sending. The token is part of every Telegram URL: only `TelegramApi` may call
   Telegram, and its exceptions never carry a URL or cause. Tests fake `TelegramApi` with `@MockitoBean`.
+- **Calendars** (`com.focusplan.calendar`): the feed is a public `.ics` address with a secret token (only its hash is stored).
+  Imports are copied into BUSY blocks with a `calendar_id`, replaced whole on every sync and read-only to users; a new meeting
+  over an `auto` block replans. Import links are private: never return, log or put them in an error. `CalendarSource` is the
+  only list of hosts we fetch from, checked again on every redirect (SSRF). Imported titles never go to the AI. Tests fake
+  `CalendarFetcher`.
 - **Metrics**: Micrometer, names start with `focusplan.`; tags are small fixed sets, never ids or emails. Database counts go
   in `DatabaseMetrics`. `/actuator/prometheus` needs `METRICS_TOKEN` (`MetricsSecurityConfig`). New metrics get a panel in
   `monitoring/grafana/dashboards/focusplan.json`.
@@ -141,7 +146,7 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
 - Tokens live in localStorage (`focusplan.auth`). Show dates/times in the user's `timezone`.
 - Checks: `npm run lint`, `npm test` (Vitest + Testing Library), `npm run build`.
 - Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`, `rooms.ts`, `ai.ts`, `schedule.ts`,
-  `progress.ts`, `telegram.ts`). The Progress page (`pages/progress`) shows XP, streak freezes, badges, the year heatmap and the feed.
+  `progress.ts`, `telegram.ts`, `calendars.ts`). The Progress page (`pages/progress`) shows XP, streak freezes, badges, the year heatmap and the feed.
   Wall-clock times in the user's zone go through `src/lib/zonedTime.ts` (`zonedToIso`, `formatTimeIn`), never the
   browser's zone. AI screens say what is sent to the AI provider (named by `/ai/status`) next to the button that sends it. Data changed outside a page (the assistant panel) is announced
   with `notifyDataChanged()`; pages that show tasks or blocks reload with `useDataChanged`. Room live updates go

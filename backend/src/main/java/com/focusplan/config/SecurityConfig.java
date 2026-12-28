@@ -34,6 +34,8 @@ public class SecurityConfig {
         "/api/v1/auth/config", "/api/v1/auth/signup-check", "/api/v1/auth/firebase",
         // Telegram calls this one; it carries a secret (see TelegramController).
         "/api/v1/telegram/webhook",
+        // Calendar apps read this one; the address holds a secret (see CalendarFeedService).
+        "/api/v1/calendars/feed/*",
         // WebSocket handshake; STOMP CONNECT carries the token (see StompAuthInterceptor).
         "/ws"
     };

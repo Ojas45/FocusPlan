@@ -108,6 +108,9 @@ app:
     reminder-cron: "0 */5 * * * *"
     time-up-cron: "*/20 * * * * *"
     cleanup-cron: "0 41 3 * * *"
+  calendar:
+    # Looks every minute for imported calendars not read for 30 minutes.
+    sync-cron: "30 * * * * *"
   rooms:
     # Safety net for room timers whose scheduled step was missed (e.g. after a restart).
     timer-sweep-cron: "*/30 * * * * *"

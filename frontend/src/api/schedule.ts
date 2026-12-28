@@ -11,6 +11,8 @@ export type TimeBlock = {
   kind: BlockKind
   /** Placed by the auto-scheduler, which may move it again. */
   auto: boolean
+  /** Copied from an imported calendar, so it can only be changed there. */
+  calendarId?: string
 }
 
 export type TimeBlockInput = { title: string; startAt: string; endAt: string; taskId?: string | null; kind: BlockKind }

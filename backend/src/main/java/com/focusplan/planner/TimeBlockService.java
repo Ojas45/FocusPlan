@@ -1,6 +1,7 @@
 package com.focusplan.planner;
 
 import com.focusplan.common.error.BadRequestException;
+import com.focusplan.common.error.ConflictException;
 import com.focusplan.common.error.ResourceNotFoundException;
 import com.focusplan.planner.PlannerDtos.TimeBlockRequest;
 import com.focusplan.planner.PlannerDtos.TimeBlockResponse;
@@ -80,7 +81,11 @@ public class TimeBlockService {
     }
 
     private TimeBlock owned(UUID userId, UUID blockId) {
-        return blocks.findByIdAndUserId(blockId, userId)
+        TimeBlock block = blocks.findByIdAndUserId(blockId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Time block not found"));
+        if (block.getCalendarId() != null) {
+            throw new ConflictException("This comes from a calendar you added. Change it there.");
+        }
+        return block;
     }
 }

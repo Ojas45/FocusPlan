@@ -61,7 +61,8 @@ public class StatsService {
                     WHERE user_id = :userId AND planned_date = :today)                                    AS total,
                   (SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (LEAST(end_at, :dayEnd) - GREATEST(start_at, :dayStart)))), 0)
                      FROM time_blocks
-                    WHERE user_id = :userId AND start_at < :dayEnd AND end_at > :dayStart)                AS scheduled_seconds,
+                    WHERE user_id = :userId AND kind = 'PLAN'
+                      AND start_at < :dayEnd AND end_at > :dayStart)                                       AS scheduled_seconds,
                   (SELECT COALESCE(SUM(focused_seconds), 0) FROM focus_sessions
                     WHERE user_id = :userId AND status = 'COMPLETED'
                       AND started_at >= :dayStart AND started_at < :dayEnd)                               AS focus_seconds,

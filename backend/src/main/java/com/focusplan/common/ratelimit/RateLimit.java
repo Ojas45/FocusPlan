@@ -18,6 +18,10 @@ public record RateLimit(String name, int max, Duration window) {
     public static final RateLimit TELEGRAM_LINK_PER_USER = new RateLimit("telegram-link", 20, Duration.ofHours(1));
     /** Messages to the bot, per chat; more than this are ignored. */
     public static final RateLimit TELEGRAM_PER_CHAT = new RateLimit("telegram-chat", 30, Duration.ofMinutes(1));
+    /** Adding a calendar or syncing it by hand, per user: each one downloads a file. */
+    public static final RateLimit CALENDAR_SYNC_PER_USER = new RateLimit("calendar-sync", 30, Duration.ofHours(1));
+    /** Reading calendar feeds. Generous: one Google address may fetch for many people. */
+    public static final RateLimit CALENDAR_FEED_PER_IP = new RateLimit("calendar-feed-ip", 600, Duration.ofMinutes(10));
     /** Invite-code attempts per user, so codes can't be guessed by brute force. */
     public static final RateLimit JOIN_ROOM_PER_USER = new RateLimit("join-room", 20, Duration.ofHours(1));
     /** Password checks when deleting an account, per user. */

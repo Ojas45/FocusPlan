@@ -8,6 +8,7 @@ import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { TextField } from '../../components/Field'
 import { PageHeader } from '../app/PageHeader'
+import { CalendarSettings } from './CalendarSettings'
 import { SoundSettings } from './SoundSettings'
 import { TelegramSettings } from './TelegramSettings'
 import styles from './SettingsPage.module.css'
@@ -48,6 +49,8 @@ export function SettingsPage() {
       </section>
 
       <SoundSettings />
+
+      <CalendarSettings />
 
       <TelegramSettings />
 

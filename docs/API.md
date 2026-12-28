@@ -54,6 +54,14 @@ streaks, badges and an activity feed. Design: [docs/ARCHITECTURE.md](docs/ARCHIT
 - Events: `SESSION_COMPLETED`, `TASK_COMPLETED`, `TASK_MISSED` (from rollover), `LEVEL_UP`, `BADGE_EARNED`.
   `app.events.transport` is `kafka` (local default) or `direct` (no broker; production default and tests).
 
+## Calendars
+
+- `GET /api/v1/calendars` `{feedOn, imports: [{id, name, lastSyncedAt, lastError, upcoming}]}`; an import's link is never returned
+- `POST /api/v1/calendars/feed` → `{path}`, a new private address (the old one stops working); `DELETE` turns it off
+- `GET /api/v1/calendars/feed/{token}.ics` needs no login: planned blocks, and tasks without a time as all-day entries
+- `POST /api/v1/calendars/imports` `{url}`: Google, iCloud or Outlook only. Meetings become BUSY blocks with a `calendarId`,
+  which can't be edited (409); `POST .../{id}/sync` reads it now, `DELETE .../{id}` removes it and its meetings
+
 ## Telegram
 
 - `GET /api/v1/telegram` `{available, botUsername, linked, reminders, reminderTime}`

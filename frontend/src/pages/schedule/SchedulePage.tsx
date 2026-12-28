@@ -110,6 +110,9 @@ export function SchedulePage() {
         <Button variant="ghost" onClick={() => setAdding('PREFERRED')}>
           Add focus time
         </Button>
+        <Link to="/settings#calendars" className={buttonClass('ghost')}>
+          Connect a calendar
+        </Link>
       </div>
 
       {preview && (
@@ -153,16 +156,18 @@ export function SchedulePage() {
                           <span className={styles.blockTitle}>{b.title}</span>
                           <span className={styles.kind}>
                             {KIND_LABELS[b.kind]}
-                            {b.auto ? ', by the scheduler' : ''}
+                            {b.auto ? ', by the scheduler' : b.calendarId ? ', from your calendar' : ''}
                           </span>
-                          <button
-                            type="button"
-                            className={styles.remove}
-                            onClick={() => remove(b)}
-                            aria-label={`Remove ${b.title} at ${formatTimeIn(b.startAt, zone)}`}
-                          >
-                            Remove
-                          </button>
+                          {!b.calendarId && (
+                            <button
+                              type="button"
+                              className={styles.remove}
+                              onClick={() => remove(b)}
+                              aria-label={`Remove ${b.title} at ${formatTimeIn(b.startAt, zone)}`}
+                            >
+                              Remove
+                            </button>
+                          )}
                         </li>
                       ))}
                     </ul>

@@ -23,7 +23,7 @@ const AUTH_PATHS = ['/auth/login', '/auth/signup', '/auth/refresh', '/auth/logou
  * Same origin in development (Vite proxies /api). In production VITE_API_URL points at the API host,
  * e.g. https://focusplan-api.onrender.com, which must list this site in CORS_ALLOWED_ORIGINS.
  */
-const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+export const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 
 export const api = axios.create({
   baseURL: `${API_ORIGIN}/api/v1`,

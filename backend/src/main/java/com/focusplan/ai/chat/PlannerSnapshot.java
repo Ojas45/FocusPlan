@@ -148,7 +148,9 @@ public class PlannerSnapshot {
             LocalDateTime e = LocalDateTime.ofInstant(b.endAt(), zone);
             out.append(s.toLocalDate()).append(' ').append(shortDay(s.toLocalDate())).append(' ')
                     .append(s.format(TIME)).append('-').append(e.format(TIME)).append(' ').append(b.kind())
-                    .append(b.auto() ? " (by the scheduler)" : "").append(' ').append(oneLine(b.title())).append('\n');
+                    .append(b.auto() ? " (by the scheduler)" : "").append(' ')
+                    // Meetings from the user's own calendar: their times matter, their titles are nobody's business.
+                    .append(b.calendarId() != null ? "(from their calendar)" : oneLine(b.title())).append('\n');
         }
 
         TodayStats day = stats.today(userId);
