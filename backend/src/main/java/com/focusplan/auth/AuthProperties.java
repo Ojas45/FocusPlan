@@ -20,7 +20,7 @@ public record AuthProperties(
     public AuthProperties {
         issuer = issuer == null || issuer.isBlank() ? "focusplan" : issuer;
         accessTokenTtl = accessTokenTtl == null ? Duration.ofMinutes(15) : accessTokenTtl;
-        refreshTokenTtl = refreshTokenTtl == null ? Duration.ofDays(7) : refreshTokenTtl;
+        refreshTokenTtl = refreshTokenTtl == null ? Duration.ofDays(30) : refreshTokenTtl;
     }
 
     public AuthProperties(String jwtSecret, String issuer, Duration accessTokenTtl, Duration refreshTokenTtl) {

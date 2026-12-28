@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authApi, type LoginInput, type SignupInput, type User } from '../api/auth'
 import { onSessionExpired } from '../api/client'
-import { isUnauthorized } from '../api/errors'
+import { isTemporary, isUnauthorized } from '../api/errors'
 import { tokenStore } from '../api/tokenStore'
 import { detectTimezone } from '../lib/timezones'
 import { AuthContext, type AuthStatus, type PendingConfirmation } from './authContext'
 import type { Firebase } from './firebase'
 import { getFirebase } from './getFirebase'
 
+const RETRY_MS = 3000
 const EXPIRED = 'Your session has expired. Please log in again.'
 const DELETED = 'Your account and all of its data have been deleted.'
 const DELETED_EXCEPT_SIGN_IN =
@@ -26,22 +27,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setNotice(message)
   }, [])
 
-  // Restore the session on load. The client refreshes the access token if it has expired.
+  // Restore the session on load. The client refreshes the access token if it has expired. A server that is asleep or
+  // unreachable says nothing about the session, so keep it and keep trying.
   useEffect(() => {
     if (!tokenStore.get()) return
     let cancelled = false
-    authApi
-      .me()
-      .then((me) => {
-        if (cancelled) return
-        setUser(me)
-        setStatus('authenticated')
-      })
-      .catch(() => {
-        if (!cancelled) signOutLocally(tokenStore.get() ? 'We couldn’t restore your session. Please log in.' : null)
-      })
+    let retry: number | undefined
+    const restore = () => {
+      authApi.me().then(
+        (me) => {
+          if (cancelled) return
+          setUser(me)
+          setStatus('authenticated')
+        },
+        (error: unknown) => {
+          // No tokens left: the session ended, and whoever ended it has already said so.
+          if (cancelled || !tokenStore.get()) return
+          if (isTemporary(error)) retry = window.setTimeout(restore, RETRY_MS)
+          else signOutLocally('We couldn’t restore your session. Please log in.')
+        },
+      )
+    }
+    restore()
     return () => {
       cancelled = true
+      window.clearTimeout(retry)
     }
   }, [signOutLocally])
 

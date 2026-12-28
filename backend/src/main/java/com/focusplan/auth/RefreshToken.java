@@ -37,6 +37,9 @@ public class RefreshToken {
     @Column(name = "replaced_by")
     private UUID replacedBy;
 
+    @Column(name = "superseded", nullable = false)
+    private boolean superseded;
+
     protected RefreshToken() {
         // for JPA
     }
@@ -53,7 +56,7 @@ public class RefreshToken {
         return revokedAt != null;
     }
 
-    /** True once this token has been exchanged for a newer one; presenting it again means it leaked. */
+    /** True once this token has been exchanged for a newer one. */
     public boolean wasRotated() {
         return replacedBy != null;
     }
@@ -71,6 +74,16 @@ public class RefreshToken {
     public void replaceWith(RefreshToken next, Instant now) {
         revoke(now);
         replacedBy = next.getId();
+    }
+
+    /** Ends a replacement that never reached the browser. */
+    public void supersede(Instant now) {
+        revoke(now);
+        superseded = true;
+    }
+
+    public boolean isSuperseded() {
+        return superseded;
     }
 
     public UUID getId() {

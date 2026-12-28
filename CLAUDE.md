@@ -52,8 +52,9 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   Spring's generated default user is disabled.
 - **Auth** (`com.focusplan.auth`): HS256 JWT access tokens (15 min, `sub` = user id) via Spring's
   resource server; get the current user with `@AuthenticationPrincipal Jwt jwt` →
-  `UUID.fromString(jwt.getSubject())`. Refresh tokens are opaque, 7 days, stored only as SHA-256,
-  single-use and rotated; replaying a rotated token revokes all of that user's sessions.
+  `UUID.fromString(jwt.getSubject())`. Refresh tokens are opaque, 30 days, stored only as SHA-256,
+  single-use and rotated. A rotated token works again only while its replacement is unused (the reply got lost); any other
+  replay revokes all of that user's sessions. The web app keeps the session when the API is unreachable, and retries.
   Firebase (off unless `FIREBASE_PROJECT_ID` + `FIREBASE_API_KEY`) only proves who someone is: `FirebaseTokens` checks
   its ID token (verified email required), `FirebaseAccounts` finds/links/creates the user, and we issue our own tokens.
   With it on, `/auth/signup` is closed. Accounts from before keep `password_hash`; only a Google-owned Gmail sign-in may

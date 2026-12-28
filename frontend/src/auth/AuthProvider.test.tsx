@@ -41,6 +41,34 @@ describe('AuthProvider', () => {
     expect(auth.notice).toBe('Your account and all of its data have been deleted.')
   })
 
+  it('keeps the session and retries while the server is waking up', async () => {
+    mock.reset()
+    mock.onGet('/users/me').networkErrorOnce().onGet('/users/me').replyOnce(502)
+    mock.onGet('/users/me').reply(200, { id: 'u1', email: 'ada@example.com', timezone: 'UTC', createdAt: '' })
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(mock.history.get).toHaveLength(1))
+    expect(auth.status).toBe('loading')
+    await screen.findByText('authenticated', {}, { timeout: 8000 })
+    expect(tokenStore.get()).toEqual({ accessToken: 'a', refreshToken: 'r' })
+  }, 10_000)
+
+  it('says the session expired when the server refuses it', async () => {
+    mock.reset()
+    mock.onGet('/users/me').reply(401)
+    mock.onPost('/auth/refresh').reply(401)
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    )
+    await screen.findByText('anonymous')
+    await waitFor(() => expect(auth.notice).toBe('Your session has expired. Please log in again.'))
+  })
+
   it('stays signed in when deletion fails', async () => {
     mock.onDelete('/users/me').reply(400, { status: 400, detail: "That password isn't right" })
     render(

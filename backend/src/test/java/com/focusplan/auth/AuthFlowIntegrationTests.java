@@ -25,6 +25,9 @@ class AuthFlowIntegrationTests {
     @Autowired RestTestClient rest;
     @Autowired RefreshTokenRepository refreshTokens;
 
+    @Autowired org.springframework.jdbc.core.simple.JdbcClient jdbc;
+    @Autowired RefreshTokenCleanupJob cleanup;
+
     @Test
     void signupThenLoginThenMe() {
         UserResponse created = rest.post().uri("/api/v1/auth/signup")
@@ -80,9 +83,11 @@ class AuthFlowIntegrationTests {
                 .expectBody(TokenResponse.class).returnResult().getResponseBody();
         assertThat(second.refreshToken()).isNotEqualTo(first.refreshToken());
 
-        // Replaying the used token is treated as theft: it fails and kills the newer token too.
+        // Once the new token has been used, replaying the old one is treated as theft and ends every session.
+        TokenResponse third = refresh(second.refreshToken()).expectStatus().isOk()
+                .expectBody(TokenResponse.class).returnResult().getResponseBody();
         refresh(first.refreshToken()).expectStatus().isUnauthorized();
-        refresh(second.refreshToken()).expectStatus().isUnauthorized();
+        refresh(third.refreshToken()).expectStatus().isUnauthorized();
 
         // Logging out one session leaves another (e.g. a second device) working.
         TokenResponse fresh = login("grace@example.com", "correct horse battery");
@@ -92,6 +97,46 @@ class AuthFlowIntegrationTests {
                 .exchange().expectStatus().isNoContent();
         refresh(fresh.refreshToken()).expectStatus().isUnauthorized();
         refresh(otherDevice.refreshToken()).expectStatus().isOk();
+    }
+
+    @Test
+    void aLostReplyDoesNotEndTheSessionButASharedTokenDoes() {
+        rest.post().uri("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("email", "lost@example.com", "password", "correct horse battery", "timezone", "UTC"))
+                .exchange().expectStatus().isCreated();
+        TokenResponse first = login("lost@example.com", "correct horse battery");
+
+        // Two replies in a row never arrive; the browser still has the first token.
+        TokenResponse lost = refreshed(first);
+        refreshed(first);
+        TokenResponse arrived = refreshed(first);
+        TokenResponse later = refreshed(arrived);
+
+        // Someone turning up with a "lost" token means it leaked: everyone is logged out.
+        refresh(lost.refreshToken()).expectStatus().isUnauthorized();
+        refresh(later.refreshToken()).expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void cleanupKeepsATokenWhoseReplacementWasNeverUsed() {
+        rest.post().uri("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("email", "away@example.com", "password", "correct horse battery", "timezone", "UTC"))
+                .exchange().expectStatus().isCreated();
+        TokenResponse first = login("away@example.com", "correct horse battery");
+        TokenResponse second = refreshed(first);
+        refreshed(second); // This reply is lost, and the browser stays away for a few days.
+        jdbc.sql("UPDATE refresh_tokens SET revoked_at = revoked_at - interval '5 days' WHERE revoked_at IS NOT NULL").update();
+
+        cleanup.deleteOldTokens();
+
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM refresh_tokens WHERE token_hash = :hash")
+                .param("hash", RefreshTokenService.hash(first.refreshToken())).query(Long.class).single()).isZero();
+        refresh(second.refreshToken()).expectStatus().isOk();
+    }
+
+    private TokenResponse refreshed(TokenResponse tokens) {
+        return refresh(tokens.refreshToken()).expectStatus().isOk()
+                .expectBody(TokenResponse.class).returnResult().getResponseBody();
     }
 
     private TokenResponse login(String email, String password) {

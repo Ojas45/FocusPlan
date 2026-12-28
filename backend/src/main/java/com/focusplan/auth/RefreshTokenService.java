@@ -17,8 +17,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Opaque refresh tokens. Only a SHA-256 hash is stored; each token can be used once and is
- * replaced on use. Presenting a token that was already rotated is treated as theft: every active
- * token for that user is revoked, forcing a fresh login. A logged-out token is simply refused.
+ * replaced on use. If the reply with the replacement never arrives (the page was closed or reloaded
+ * while the server was waking up), the browser still holds the old token, so that one works again as
+ * long as its replacement is unused; the replacement is then dead. Any other reuse is treated as
+ * theft: every active token for that user is revoked, forcing a fresh login. So if a thief and the
+ * owner both hold a token, whichever comes back second ends both sessions. A logged-out token is
+ * simply refused.
  */
 @Service
 public class RefreshTokenService {
@@ -54,7 +58,15 @@ public class RefreshTokenService {
         RefreshToken current = tokens.findByTokenHashForUpdate(hash(rawToken))
                 .orElseThrow(() -> new UnauthorizedException(INVALID));
 
-        if (current.isRevoked() && current.wasRotated()) {
+        if (current.wasRotated() && !current.isExpired(now)) {
+            RefreshToken unused = tokens.findByIdForUpdate(current.getReplacedBy())
+                    .filter(t -> !t.isRevoked()).orElse(null);
+            if (unused != null) {
+                unused.supersede(now);
+                return replace(current, now);
+            }
+        }
+        if (current.wasRotated() || current.isSuperseded()) {
             User user = current.getUser();
             int revoked = tokens.revokeAllActiveForUser(user.getId(), now);
             log.warn("Refresh token reuse detected for user {}; revoked {} active token(s)", user.getId(), revoked);
@@ -65,6 +77,10 @@ public class RefreshTokenService {
             throw new UnauthorizedException(INVALID);
         }
 
+        return replace(current, now);
+    }
+
+    private Rotation replace(RefreshToken current, Instant now) {
         Created next = create(current.getUser(), now);
         current.replaceWith(next.entity, now);
         return new Rotation(current.getUser(), next.issued);

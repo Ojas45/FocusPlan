@@ -43,7 +43,7 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void issueStoresOnlyTheHashAndExpiresInSevenDays() {
+    void issueStoresOnlyTheHashAndExpiresInThirtyDays() {
         saveReturnsArgument();
 
         RefreshTokenService.IssuedRefreshToken issued = service.issue(user);
@@ -54,7 +54,7 @@ class RefreshTokenServiceTest {
                 .isEqualTo(RefreshTokenService.hash(issued.value()))
                 .isNotEqualTo(issued.value())
                 .hasSize(64);
-        assertThat(issued.expiresAt()).isEqualTo(NOW.plus(Duration.ofDays(7)));
+        assertThat(issued.expiresAt()).isEqualTo(NOW.plus(Duration.ofDays(30)));
         assertThat(issued.value()).hasSizeGreaterThanOrEqualTo(43);
     }
 

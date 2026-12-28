@@ -9,8 +9,8 @@ Base path `/api/v1`. Errors are RFC 9457 problem JSON (`application/problem+json
 - `GET /api/v1/auth/config` → the public Firebase settings, if Firebase is on (`FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`)
 - `POST /api/v1/auth/signup-check` `{email}` → 204, or 409 if the email already has an account
 - `POST /api/v1/auth/firebase` `{idToken, timezone}` → tokens, for a Firebase sign-in with a confirmed email
-- `POST /api/v1/auth/login` `{email, password}` → access token (15 min) + refresh token (7 days)
-- `POST /api/v1/auth/refresh` `{refreshToken}` → new pair; the old refresh token stops working
+- `POST /api/v1/auth/login` `{email, password}` → access token (15 min) + refresh token (30 days)
+- `POST /api/v1/auth/refresh` `{refreshToken}` → new pair; the old refresh token stops working once the new one is used
 - `POST /api/v1/auth/logout` `{refreshToken}` → 204
 - `GET /api/v1/users/me` with `Authorization: Bearer <accessToken>`
 

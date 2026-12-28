@@ -3,7 +3,7 @@
 Plan your day, focus on one thing at a time, and see where the time went.
 
 **Live:** [focus-plan-nine.vercel.app](https://focus-plan-nine.vercel.app) (the API sleeps when idle on a free plan, so
-the first request can take about a minute)
+the first request can take a couple of minutes)
 
 ![The Today page: a focus summary, the day's tasks and a timer](docs/images/today.jpg)
 
@@ -84,7 +84,8 @@ The event pipeline is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 - **Postgres is the only source of truth.** Redis holds live room state that expires and can be rebuilt. A timer step is a
   compare-and-set in Lua, so two API instances can't both advance it.
 - **A day is the user's day.** Rollovers, streaks and check-ins follow each person's own time zone.
-- **Refresh tokens are single-use.** Replaying an old one ends every session of that account.
+- **Refresh tokens are single-use.** Replaying an old one ends every session of that account, unless its replacement was
+  never used: then the reply got lost on the way, and the session carries on.
 - **The AI suggests, the user decides.** Answers must match a schema and pass validation, and every change goes
   through the same services and ownership checks as a click.
 - **The bot is one more client.** It calls the same services as the website. A chat is linked by a one-time code of which

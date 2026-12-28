@@ -17,13 +17,20 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     @Query("select t from RefreshToken t join fetch t.user where t.tokenHash = :hash")
     Optional<RefreshToken> findByTokenHashForUpdate(@Param("hash") String tokenHash);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from RefreshToken t where t.id = :id")
+    Optional<RefreshToken> findByIdForUpdate(@Param("id") UUID id);
+
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
     @Modifying
     @Query("update RefreshToken t set t.revokedAt = :now where t.user.id = :userId and t.revokedAt is null")
     int revokeAllActiveForUser(@Param("userId") UUID userId, @Param("now") Instant now);
 
+    /** Keeps a rotated token while its replacement is unused: the browser may still be holding it. */
     @Modifying
-    @Query("delete from RefreshToken t where t.expiresAt < :cutoff or t.revokedAt < :cutoff")
+    @Query("""
+            delete from RefreshToken t where t.expiresAt < :cutoff or (t.revokedAt < :cutoff
+               and not exists (select 1 from RefreshToken r where r.id = t.replacedBy and r.revokedAt is null))""")
     int deleteExpiredOrRevokedBefore(@Param("cutoff") Instant cutoff);
 }

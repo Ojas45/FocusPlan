@@ -12,8 +12,20 @@
 .fullPage {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 16px;
   height: 100%;
   color: var(--text-muted);
+}
+
+.message {
+  max-width: 36ch;
+  margin: 0;
+  text-align: center;
+}
+
+.message:empty {
+  display: none;
 }
 
 @keyframes spin {

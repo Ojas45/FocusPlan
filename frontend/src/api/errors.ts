@@ -42,6 +42,13 @@ export function isUnauthorized(error: unknown): boolean {
   return axios.isAxiosError(error) && error.response?.status === 401
 }
 
+/** The server couldn't be reached or couldn't cope just now; the same request may work in a moment. */
+export function isTemporary(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) return false
+  const status = error.response?.status
+  return status === undefined || status === 429 || status >= 500
+}
+
 export function describeError(error: unknown): ApiErrorInfo {
   const code = firebaseCode(error)
   if (code) return { message: FIREBASE_MESSAGES[code] ?? FALLBACK, fieldErrors: {} }
