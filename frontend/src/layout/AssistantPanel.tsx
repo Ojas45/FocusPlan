@@ -4,10 +4,12 @@ import { chatApi, type ChatAction, type ChatMessage, type ChatSummary } from '..
 import { describeError } from '../api/errors'
 import { Alert } from '../components/Alert'
 import { Button } from '../components/Button'
-import { CloseIcon, SendIcon } from '../components/icons'
+import { CloseIcon, MicIcon, SendIcon } from '../components/icons'
 import { Spinner } from '../components/Spinner'
 import { notifyDataChanged } from '../lib/dataEvents'
 import { TempoMark } from '../components/TempoMark'
+import { canSpeak, loadVoices, prepareToSpeak, readsRepliesAloud, speak, stopSpeaking } from '../voice/speech'
+import { canDictate, useDictation } from '../voice/useDictation'
 import styles from './AssistantPanel.module.css'
 
 const STARTERS = [
@@ -16,6 +18,9 @@ const STARTERS = [
   'Help me break a goal into tasks',
   'Plan my week around my classes',
 ]
+
+/** The API's limit for one message. */
+const MAX_MESSAGE = 2000
 
 const STATUS_LABEL: Record<ChatAction['status'], string> = {
   PROPOSED: '',
@@ -38,6 +43,28 @@ export function AssistantPanel({ open, onClose }: Props) {
   const [loaded, setLoaded] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const openRef = useRef(open)
+  /** What was in the box when the microphone was switched on; speech is added after it. */
+  const typedBefore = useRef('')
+  const [speakingId, setSpeakingId] = useState<string | null>(null)
+  const dictation = useDictation(
+    (heard) => setDraft([typedBefore.current, heard].filter(Boolean).join(' ').slice(0, MAX_MESSAGE)),
+    setError,
+  )
+  const cancelDictation = dictation.cancel
+
+  // Closing the panel or leaving the page switches the microphone and the voice off.
+  useEffect(() => {
+    openRef.current = open
+    if (!open) return
+    loadVoices()
+    return () => {
+      openRef.current = false
+      cancelDictation()
+      stopSpeaking()
+      setSpeakingId(null)
+    }
+  }, [open, cancelDictation])
 
   useEffect(() => {
     if (!open || loaded) return
@@ -71,7 +98,32 @@ export function AssistantPanel({ open, onClose }: Props) {
     if (list) list.scrollTop = list.scrollHeight
   }, [messages, sending])
 
+  function hush() {
+    stopSpeaking()
+    setSpeakingId(null)
+  }
+
+  function readAloud(message: ChatMessage) {
+    setSpeakingId(message.id)
+    speak(message.content, (failed) => {
+      setSpeakingId(null)
+      if (failed) setError('Your browser couldn’t read that aloud. Press “Read aloud” to try again.')
+    })
+  }
+
+  function toggleMicrophone() {
+    if (dictation.listening) {
+      dictation.finish()
+      return
+    }
+    hush() // or it would hear itself
+    setError(null)
+    typedBefore.current = draft.trim()
+    dictation.start()
+  }
+
   async function openChat(id: string) {
+    hush()
     setError(null)
     if (!id) {
       setChatId(null)
@@ -88,6 +140,7 @@ export function AssistantPanel({ open, onClose }: Props) {
   }
 
   function newChat() {
+    hush()
     setChatId(null)
     setMessages([])
     setError(null)
@@ -109,6 +162,10 @@ export function AssistantPanel({ open, onClose }: Props) {
   async function send(text: string) {
     const message = text.trim()
     if (!message || sending) return
+    dictation.cancel()
+    hush()
+    const readReply = canSpeak() && readsRepliesAloud()
+    if (readReply) prepareToSpeak()
     setError(null)
     setSending(true)
     setDraft('')
@@ -126,6 +183,7 @@ export function AssistantPanel({ open, onClose }: Props) {
       setMessages((list) => [...list.filter((m) => m.id !== 'pending'), result.message, result.reply])
       setChats((list) => [result.chat, ...list.filter((c) => c.id !== result.chat.id)])
       setStatus((s) => (s ? { ...s, chatMessagesLeftToday: result.messagesLeftToday } : s))
+      if (readReply && openRef.current) readAloud(result.reply)
     } catch (e) {
       setMessages((list) => list.filter((m) => m.id !== 'pending'))
       setDraft(message)
@@ -240,6 +298,15 @@ export function AssistantPanel({ open, onClose }: Props) {
           messages.map((m) => (
             <div key={m.id} className={m.role === 'USER' ? styles.mine : styles.theirs}>
               {m.role === 'USER' ? <p className={styles.text}>{m.content}</p> : <ReplyText text={m.content} />}
+              {m.role === 'ASSISTANT' && canSpeak() && (
+                <button
+                  type="button"
+                  className={styles.readAloud}
+                  onClick={() => (speakingId === m.id ? hush() : readAloud(m))}
+                >
+                  {speakingId === m.id ? 'Stop reading' : 'Read aloud'}
+                </button>
+              )}
               {m.actions.length > 0 && (
                 <ul className={styles.actions}>
                   {m.actions.map((a, i) => (
@@ -303,13 +370,30 @@ export function AssistantPanel({ open, onClose }: Props) {
             ref={inputRef}
             className={styles.input}
             rows={2}
-            maxLength={2000}
+            maxLength={MAX_MESSAGE}
             placeholder="Ask Tempo about your plan, or for a change"
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => {
+              // Typing takes over from speaking, so a late word can't overwrite it.
+              dictation.cancel()
+              setDraft(e.target.value)
+            }}
             onKeyDown={onKeyDown}
             disabled={unavailable}
           />
+          {canDictate() && (
+            <button
+              type="button"
+              className={styles.mic}
+              onClick={toggleMicrophone}
+              disabled={sending || unavailable}
+              aria-pressed={dictation.listening}
+              aria-label="Speak your message"
+              title={dictation.listening ? 'Stop listening' : 'Speak your message'}
+            >
+              <MicIcon />
+            </button>
+          )}
           <button
             type="submit"
             className={styles.send}
@@ -319,10 +403,15 @@ export function AssistantPanel({ open, onClose }: Props) {
             <SendIcon />
           </button>
         </div>
+        <p className={styles.listening} role="status">
+          {dictation.listening && 'Listening. Check the words before you press Send.'}
+        </p>
         {status?.available && (
           <p className={styles.note}>
             Your messages and your tasks, goals and calendar (titles, days, times, estimates; not notes) are sent to{' '}
             {status.provider}. {status.chatMessagesLeftToday} messages left today.
+            {canDictate() &&
+              ' If you use the microphone, your browser turns speech into text and may send the audio to its maker (Google, in Chrome). FocusPlan never gets the recording.'}
           </p>
         )}
       </form>

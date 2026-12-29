@@ -4,7 +4,7 @@ import { Logo } from '../../components/Logo'
 import { SiteFooter } from '../../site/SiteFooter'
 import styles from './PrivacyPage.module.css'
 
-const UPDATED = '28 December 2026'
+const UPDATED = '29 December 2026'
 /** Optional contact address for privacy questions, set at build time. */
 const CONTACT = import.meta.env.VITE_CONTACT_EMAIL
 
@@ -23,7 +23,7 @@ export function PrivacyPage() {
       <main className={styles.content}>
         <h1>Privacy policy</h1>
         <p className={styles.updated}>
-          Last updated <time dateTime="2026-12-28">{UPDATED}</time>
+          Last updated <time dateTime="2026-12-29">{UPDATED}</time>
         </p>
 
         <p>
@@ -67,6 +67,12 @@ export function PrivacyPage() {
             improve their products, so don’t put anything in a goal, task name or message that you wouldn’t want
             shared that way. To keep the AI fair to share,
             we count your AI requests and assistant messages per day.
+          </li>
+          <li>
+            <strong>Talking to Tempo, only if you use the microphone:</strong> your browser turns what you say into text, not
+            FocusPlan. Some browsers do that online: Chrome, for example, usually sends the audio to Google. We never receive
+            or keep a recording; the text is handled like a message you typed. “Read aloud” uses a voice on your device
+            when there is one; otherwise your browser may send the reply’s text to its maker to be read.
           </li>
           <li>
             <strong>Rooms you join:</strong> the other members of a room see a name made from the part of your email

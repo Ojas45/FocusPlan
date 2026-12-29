@@ -287,6 +287,73 @@
   border-color: var(--accent);
 }
 
+.mic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.mic:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mic:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mic[aria-pressed='true'] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  animation: listening 1.4s ease-out infinite;
+}
+
+@keyframes listening {
+  from {
+    box-shadow: 0 0 0 0 var(--danger-soft);
+  }
+
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.listening {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.listening:empty {
+  display: none;
+}
+
+.readAloud {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.readAloud:hover {
+  color: var(--accent);
+}
+
 .send {
   flex: none;
   display: grid;

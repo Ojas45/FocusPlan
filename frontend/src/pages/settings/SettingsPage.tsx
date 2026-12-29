@@ -9,6 +9,7 @@ import { Dialog } from '../../components/Dialog'
 import { TextField } from '../../components/Field'
 import { PageHeader } from '../app/PageHeader'
 import { SoundSettings } from './SoundSettings'
+import { VoiceSettings } from './VoiceSettings'
 import styles from './SettingsPage.module.css'
 
 export function SettingsPage() {
@@ -47,6 +48,8 @@ export function SettingsPage() {
       </section>
 
       <SoundSettings />
+
+      <VoiceSettings />
 
       <section className={styles.section} aria-labelledby="connections-heading">
         <h2 id="connections-heading" className={styles.heading}>
