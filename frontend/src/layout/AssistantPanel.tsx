@@ -46,9 +46,14 @@ export function AssistantPanel({ open, onClose }: Props) {
   const openRef = useRef(open)
   /** What was in the box when the microphone was switched on; speech is added after it. */
   const typedBefore = useRef('')
+  /** Whether the message in the box was spoken, at least partly: then the reply is spoken too. */
+  const spoken = useRef(false)
   const [speakingId, setSpeakingId] = useState<string | null>(null)
   const dictation = useDictation(
-    (heard) => setDraft([typedBefore.current, heard].filter(Boolean).join(' ').slice(0, MAX_MESSAGE)),
+    (heard) => {
+      spoken.current = true
+      setDraft([typedBefore.current, heard].filter(Boolean).join(' ').slice(0, MAX_MESSAGE))
+    },
     setError,
   )
   const cancelDictation = dictation.cancel
@@ -164,7 +169,9 @@ export function AssistantPanel({ open, onClose }: Props) {
     if (!message || sending) return
     dictation.cancel()
     hush()
-    const readReply = canSpeak() && readsRepliesAloud()
+    const wasSpoken = spoken.current
+    spoken.current = false
+    const readReply = canSpeak() && (wasSpoken || readsRepliesAloud())
     if (readReply) prepareToSpeak()
     setError(null)
     setSending(true)
@@ -187,6 +194,7 @@ export function AssistantPanel({ open, onClose }: Props) {
     } catch (e) {
       setMessages((list) => list.filter((m) => m.id !== 'pending'))
       setDraft(message)
+      spoken.current = wasSpoken
       setError(describeError(e).message)
     } finally {
       setSending(false)
@@ -377,6 +385,7 @@ export function AssistantPanel({ open, onClose }: Props) {
               // Typing takes over from speaking, so a late word can't overwrite it.
               dictation.cancel()
               setDraft(e.target.value)
+              if (!e.target.value) spoken.current = false
             }}
             onKeyDown={onKeyDown}
             disabled={unavailable}

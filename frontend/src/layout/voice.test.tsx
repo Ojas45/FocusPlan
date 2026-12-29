@@ -94,7 +94,26 @@ describe('voice', () => {
     FakeRecognition.last.hear('Plan my week please')
     await screen.findByText('Call the bank')
     expect(input()).toHaveValue('')
-    expect(spoken()).toHaveLength(0)
+  })
+
+  it('answers a spoken message out loud, and a typed one in text', async () => {
+    await openPanel()
+    fireEvent.click(mic())
+    FakeRecognition.last.hear('Plan my week')
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByRole('button', { name: 'Stop reading' })).toBeInTheDocument()
+    expect(spoken().map((u) => u.text)).toEqual(['Two things:', 'Call the bank'])
+
+    mock.onPost('/ai/chat').reply(200, {
+      chat: { id: 'c1', title: 'Hi', updatedAt: '' },
+      message: { id: 'm3', role: 'USER', content: 'Thanks', actions: [], createdAt: '' },
+      reply: { ...reply, id: 'm4', content: 'Any time.' },
+      messagesLeftToday: 38,
+    })
+    fireEvent.change(input(), { target: { value: 'Thanks' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    await screen.findByText('Any time.')
+    expect(spoken()).toHaveLength(2)
   })
 
   it('switches the microphone off when the panel closes', async () => {
@@ -134,7 +153,7 @@ describe('voice', () => {
 
   it('reads new replies by itself once switched on in Settings', async () => {
     const settings = renderAsUser(<VoiceSettings />)
-    fireEvent.click(screen.getByLabelText('Read Tempo’s replies aloud'))
+    fireEvent.click(screen.getByLabelText('Read every reply aloud'))
     settings.unmount()
     await openPanel()
     fireEvent.change(input(), { target: { value: 'Hi' } })

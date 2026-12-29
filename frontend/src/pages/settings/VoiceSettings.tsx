@@ -21,11 +21,11 @@ export function VoiceSettings() {
             setSaved(saveReadsRepliesAloud(e.target.checked))
           }}
         />
-        Read Tempo’s replies aloud
+        Read every reply aloud
       </label>
       <p className={styles.text}>
         {saved
-          ? 'New replies are read as they arrive. Saved in this browser only. You can also press “Read aloud” on any one reply.'
+          ? 'When you speak to Tempo, it always answers out loud. Turn this on to hear replies to typed messages too. Saved in this browser only.'
           : 'Your browser won’t store this, so it won’t be remembered.'}
       </p>
     </section>
