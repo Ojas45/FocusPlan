@@ -5,6 +5,8 @@ import { api } from '../api/client'
 import { VoiceSettings } from '../pages/settings/VoiceSettings'
 import { renderAsUser } from '../test/renderApp'
 import { speechParts } from '../voice/speech'
+import { spokenText } from '../voice/spokenText'
+import { tempoVoice } from '../voice/voices'
 import { AssistantPanel } from './AssistantPanel'
 
 class FakeRecognition {
@@ -167,6 +169,34 @@ describe('voice', () => {
     renderAsUser(<AssistantPanel open onClose={() => {}} />)
     expect(await screen.findByText(/40 messages left today/)).not.toHaveTextContent('microphone')
     expect(screen.queryByRole('button', { name: 'Speak your message' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['Draft the proposal (1h 30m)', 'Draft the proposal (1 hour 30 minutes)'],
+    ['1h30m, 2h, 1m, 45 min and 1.5h', '1 hour 30 minutes, 2 hours, 1 minute, 45 minutes and 1.5 hours'],
+    ['FocusPlan: 09:30–11:00 on Wed 23 Dec', 'Focus Plan: 09:30 to 11:00 on Wednesday 23 December'],
+    ['Read 3 more pages, 2 hours 15 minutes', 'Read 3 more pages, 2 hours 15 minutes'],
+    ['Sat with Mum in March, 5 months ago', 'Sat with Mum in March, 5 months ago'],
+  ])('says %s properly', (written, said) => {
+    expect(spokenText(written)).toBe(said)
+  })
+
+  it('uses the best voice on the device, and an online one only when it is picked', () => {
+    const voice = (name: string, more = {}) => ({ name, voiceURI: name, lang: 'en-US', localService: true, default: false, ...more })
+    synth.getVoices = () => [
+      voice('Zarvox'),
+      voice('Rishi', { default: true, lang: 'en-IN' }),
+      voice('Google US English', { localService: false }),
+      voice('Samantha'),
+      voice('Amélie (Premium)', { lang: 'fr-CA' }),
+    ]
+    expect(tempoVoice()?.name).toBe('Samantha')
+    renderAsUser(<VoiceSettings />)
+    expect(screen.queryByRole('option', { name: 'Zarvox' })).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Voice'), { target: { value: 'Google US English' } })
+    expect(tempoVoice()?.name).toBe('Google US English')
+    expect(screen.getByText(/sent to the voice’s maker/)).toBeInTheDocument()
+    expect(spoken().at(-1)?.text).toContain('1 hour 30 minutes')
   })
 
   it('splits long replies into short parts without list marks', () => {

@@ -71,8 +71,9 @@ export function PrivacyPage() {
           <li>
             <strong>Talking to Tempo, only if you use the microphone:</strong> your browser turns what you say into text, not
             FocusPlan. Some browsers do that online: Chrome, for example, usually sends the audio to Google. We never receive
-            or keep a recording; the text is handled like a message you typed. “Read aloud” uses a voice on your device
-            when there is one; otherwise your browser may send the reply’s text to its maker to be read.
+            or keep a recording; the text is handled like a message you typed. Tempo’s replies are read by a voice on
+            your device when there is one. If there isn’t, or if you pick an online voice in Settings, the reply’s text is sent
+            to the voice’s maker to be read.
           </li>
           <li>
             <strong>Rooms you join:</strong> the other members of a room see a name made from the part of your email

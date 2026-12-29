@@ -1,3 +1,6 @@
+import { spokenText } from './spokenText'
+import { tempoVoice } from './voices'
+
 const STORAGE_KEY = 'focusplan.readReplies'
 /** Chrome goes silent partway through long texts, so they are read a few sentences at a time. */
 const MAX_PART = 200
@@ -29,7 +32,7 @@ export function canSpeak(): boolean {
 export function speechParts(text: string): string[] {
   const parts: string[] = []
   for (const line of text.split('\n')) {
-    const clean = line.replace(/^\s*[-*•]\s+/, '').replaceAll('**', '').trim()
+    const clean = spokenText(line.replace(/^\s*[-*•]\s+/, '')).trim()
     let part = ''
     for (const sentence of clean.split(/(?<=[.!?])\s+/)) {
       if (part && part.length + sentence.length > MAX_PART) {
@@ -48,13 +51,6 @@ export function loadVoices(): void {
   if (canSpeak()) speechSynthesis.getVoices()
 }
 
-/** A voice that runs on the device if there is one: online voices send the text to their maker. */
-function deviceVoice(): SpeechSynthesisVoice | undefined {
-  const local = speechSynthesis.getVoices().filter((v) => v.localService)
-  const language = navigator.language.split('-')[0]
-  return local.find((v) => v.default) ?? local.find((v) => v.lang.startsWith(language)) ?? local[0]
-}
-
 let run = 0
 /** Chrome drops utterances nobody holds on to, and their end event with them. */
 let held: SpeechSynthesisUtterance[] = []
@@ -68,7 +64,7 @@ export function speak(text: string, onEnd: (failed: boolean) => void): void {
     stopSpeaking()
     onEnd(failed)
   }
-  const voice = deviceVoice()
+  const voice = tempoVoice()
   held = speechParts(text).map((part) => {
     const utterance = new SpeechSynthesisUtterance(part)
     if (voice) {

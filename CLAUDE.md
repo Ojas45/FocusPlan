@@ -154,6 +154,7 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
 - Voice (`src/voice`): the browser's own speech recognition and voices, so audio never reaches us. Speech only fills Tempo's
   message box; the user presses Send. Hidden where unsupported. Needs `microphone=(self)` in `vercel.json`. A spoken message
   gets a spoken reply; typed ones only if switched on in Settings (`focusplan.readReplies`).
+  Text goes through `spokenText` ("25m" is said "25 minutes"). `tempoVoice` picks the best on-device voice; online ones only by choice.
 - Tokens live in localStorage (`focusplan.auth`). Show dates/times in the user's `timezone`.
 - Checks: `npm run lint`, `npm test` (Vitest + Testing Library), `npm run build`.
 - Feature API modules sit in `src/api/` (`planner.ts`, `focus.ts`, `stats.ts`, `rooms.ts`, `ai.ts`, `schedule.ts`,
