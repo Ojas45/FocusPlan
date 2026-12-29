@@ -18,6 +18,8 @@
   padding: 20px 14px;
   background: var(--surface);
   border-right: 1px solid var(--border);
+  /* On short screens the list scrolls instead of pushing the account off the bottom. */
+  overflow: hidden auto;
 }
 
 .brand {
@@ -144,6 +146,16 @@
   border: 0;
   background: transparent;
   font: inherit;
+  cursor: pointer;
+}
+
+.feedbackButton {
+  flex: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 520;
   cursor: pointer;
 }
 

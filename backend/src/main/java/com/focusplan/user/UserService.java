@@ -32,21 +32,24 @@ public class UserService {
     private final ApplicationEventPublisher events;
     private final FirebaseTokens firebase;
     private final Clock clock;
+    private final SiteOwner siteOwner;
 
     public UserService(UserRepository users, PasswordEncoder passwordEncoder, RateLimiter rateLimiter,
-            ApplicationEventPublisher events, FirebaseTokens firebase, Clock clock) {
+            ApplicationEventPublisher events, FirebaseTokens firebase, Clock clock,
+            SiteOwner siteOwner) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
         this.events = events;
         this.firebase = firebase;
         this.clock = clock;
+        this.siteOwner = siteOwner;
     }
 
     @Transactional(readOnly = true)
     public UserResponse getById(UUID id) {
         return users.findById(id)
-                .map(UserResponse::from)
+                .map(user -> UserResponse.from(user, siteOwner.is(user.getEmail())))
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 

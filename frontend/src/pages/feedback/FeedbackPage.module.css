@@ -1,0 +1,59 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+}
+
+.empty {
+  padding: 28px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.list a {
+  align-self: flex-start;
+  font-size: 14px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.kind {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.kind[data-kind='PROBLEM'] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.message {
+  max-width: 68ch;
+  white-space: pre-wrap;
+}

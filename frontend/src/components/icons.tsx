@@ -96,6 +96,20 @@ export const LogoutIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const FeedbackIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 5h16v11H11l-4 4v-4H4z" />
+    <path d="M8 9h8M8 12h5" />
+  </Icon>
+)
+
+export const InboxIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 13l3-8h10l3 8v6H4z" />
+    <path d="M4 13h5l1 2h4l1-2h5" />
+  </Icon>
+)
+
 export const MenuIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 7h16M4 12h16M4 17h16" />

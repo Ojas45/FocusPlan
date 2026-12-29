@@ -8,6 +8,8 @@ export type User = {
   createdAt: string
   /** False for accounts that sign in through Firebase. */
   hasPassword?: boolean
+  /** Runs this site, and may read the feedback. */
+  owner?: boolean
 }
 
 export type SignupInput = { email: string; password: string; timezone: string }

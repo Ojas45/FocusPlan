@@ -69,6 +69,7 @@ You don't create any tables yourself. Flyway runs every migration in
    | `FIREBASE_PROJECT_ID` | optional: turns on confirmed emails and Google login (see 2b) |
    | `TELEGRAM_BOT_TOKEN` | optional: turns on the Telegram bot (see 2c). A secret |
    | `SITE_URL` | optional: the website's address, linked from the bot's messages |
+   | `OWNER_EMAIL` | optional: the email of your own FocusPlan account. Only it sees **Feedback inbox** in the sidebar. Sign up with it first; blank = feedback is stored but nobody can read it in the app |
    | `METRICS_TOKEN` | optional: a long random value that lets Prometheus read `/actuator/prometheus` (see 2d). A secret |
    | `FIREBASE_API_KEY` | the web API key of the same Firebase project; set both or neither |
 

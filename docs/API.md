@@ -62,6 +62,12 @@ streaks, badges and an activity feed. Design: [docs/ARCHITECTURE.md](docs/ARCHIT
 - `POST /api/v1/calendars/imports` `{url}`: Google, iCloud or Outlook only. Meetings become BUSY blocks with a `calendarId`,
   which can't be edited (409); `POST .../{id}/sync` reads it now, `DELETE .../{id}` removes it and its meetings
 
+## Feedback
+
+- `POST /api/v1/feedback` `{kind: IDEA|PROBLEM|OTHER, message, page?}` → 204; `page` is only a section like `/rooms`; 10 an hour
+- `GET /api/v1/feedback`: the newest 200 with the sender's email, for the account in `OWNER_EMAIL`; 404 for anyone else.
+  `GET /api/v1/users/me` has `owner: true` for that account
+
 ## Telegram
 
 - `GET /api/v1/telegram` `{available, botUsername, linked, reminders, reminderTime}`

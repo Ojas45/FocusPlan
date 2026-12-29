@@ -9,6 +9,7 @@ const TITLES: Record<string, string> = {
   '/reset-password': 'Reset password',
   '/privacy': 'Privacy policy',
   '/terms': 'Terms of use',
+  '/feedback': 'Feedback inbox',
   '/planner/breakdown': 'Break down a goal',
 }
 

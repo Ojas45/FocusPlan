@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
-import { CloseIcon, LogoutIcon, MenuIcon } from '../components/icons'
+import { CloseIcon, FeedbackIcon, InboxIcon, LogoutIcon, MenuIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { TempoMark } from '../components/TempoMark'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { AssistantPanel } from './AssistantPanel'
+import { FeedbackDialog } from './FeedbackDialog'
 import { NAV_ITEMS } from './navigation'
 import styles from './AppShell.module.css'
 
@@ -14,6 +15,7 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [assistantOpen, setAssistantOpen] = useState(false)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const closeAssistant = useCallback(() => setAssistantOpen(false), [])
   const { pathname } = useLocation()
 
@@ -81,6 +83,12 @@ export function AppShell() {
               {label}
             </NavLink>
           ))}
+          {user?.owner && (
+            <NavLink to="/feedback" onClick={() => setMenuOpen(false)} className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}>
+              <InboxIcon />
+              Feedback inbox
+            </NavLink>
+          )}
         </nav>
 
         <button
@@ -99,6 +107,17 @@ export function AppShell() {
         </button>
 
         <div className={styles.footer}>
+          <button
+            type="button"
+            className={`${styles.navLink} ${styles.feedbackButton}`}
+            onClick={() => {
+              setMenuOpen(false)
+              setFeedbackOpen(true)
+            }}
+          >
+            <FeedbackIcon />
+            Send feedback
+          </button>
           <ThemeToggle />
           <div className={styles.account}>
             <div className={styles.avatar} aria-hidden="true">
@@ -131,6 +150,7 @@ export function AppShell() {
         </div>
       </main>
 
+      {feedbackOpen && <FeedbackDialog pathname={pathname} onClose={() => setFeedbackOpen(false)} />}
       <AssistantPanel open={assistantOpen} onClose={closeAssistant} />
     </div>
   )

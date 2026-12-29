@@ -101,7 +101,7 @@ public class AuthService {
         }
         User user = new User(email, passwordEncoder.encode(request.password()), request.timezone(), clock.instant());
         try {
-            return UserResponse.from(users.saveAndFlush(user));
+            return UserResponse.from(users.saveAndFlush(user), false);
         } catch (DataIntegrityViolationException e) {
             // Lost a race with a concurrent signup for the same email.
             throw new ConflictException(EMAIL_TAKEN);

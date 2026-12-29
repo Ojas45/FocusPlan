@@ -113,6 +113,8 @@ skipped when Docker isn't running — a skip is not a pass for DB work.
   over an `auto` block replans. Import links are private: never return, log or put them in an error. `CalendarSource` is the
   only list of hosts we fetch from, checked again on every redirect (SSRF). Imported titles never go to the AI. Tests fake
   `CalendarFetcher`.
+- **Feedback** (`com.focusplan.feedback`): sent from the sidebar, read at `/feedback` by the one account in `OWNER_EMAIL`
+  (`SiteOwner`; blank = nobody; `owner` on `/users/me`). Store only the section of the page, never a full address (invite codes).
 - **Metrics**: Micrometer, names start with `focusplan.`; tags are small fixed sets, never ids or emails. Database counts go
   in `DatabaseMetrics`. `/actuator/prometheus` needs `METRICS_TOKEN` (`MetricsSecurityConfig`). New metrics get a panel in
   `monitoring/grafana/dashboards/focusplan.json`.

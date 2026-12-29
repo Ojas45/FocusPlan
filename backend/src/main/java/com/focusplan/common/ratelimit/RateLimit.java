@@ -24,6 +24,7 @@ public record RateLimit(String name, int max, Duration window) {
     public static final RateLimit CALENDAR_FEED_PER_IP = new RateLimit("calendar-feed-ip", 600, Duration.ofMinutes(10));
     /** Invite-code attempts per user, so codes can't be guessed by brute force. */
     public static final RateLimit JOIN_ROOM_PER_USER = new RateLimit("join-room", 20, Duration.ofHours(1));
+    public static final RateLimit FEEDBACK_PER_USER = new RateLimit("feedback", 10, Duration.ofHours(1));
     /** Password checks when deleting an account, per user. */
     public static final RateLimit DELETE_ACCOUNT_PER_USER = new RateLimit("delete-account", 5, Duration.ofMinutes(15));
 }

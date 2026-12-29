@@ -75,6 +75,8 @@ springdoc:
     path: /swagger-ui.html
 
 app:
+  # The account that may read the feedback people send. Blank = nobody, and feedback is only stored.
+  owner-email: ${OWNER_EMAIL:}
   planner:
     # Every 15 minutes, so each time zone rolls over shortly after its own midnight.
     rollover-cron: "0 */15 * * * *"

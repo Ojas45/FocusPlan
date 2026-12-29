@@ -8,6 +8,7 @@ import { PrivacyPage } from './pages/legal/PrivacyPage'
 import { JoinRoomLink } from './pages/rooms/JoinRoomLink'
 import { RoomPage } from './pages/rooms/RoomPage'
 import { RoomsPage } from './pages/rooms/RoomsPage'
+import { FeedbackPage } from './pages/feedback/FeedbackPage'
 import { ConnectionsPage } from './pages/connections/ConnectionsPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
 import { FocusPage } from './pages/focus/FocusPage'
@@ -54,6 +55,7 @@ export function AppRoutes() {
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/connections" element={<ConnectionsPage />} />
+          <Route path="/feedback" element={<FeedbackPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -90,6 +90,11 @@ export function PrivacyPage() {
             and we forget the chat.
           </li>
           <li>
+            <strong>Feedback you send:</strong> your message, whether it’s an idea or a problem, when you sent it and which
+            part of the app you were in. The person who runs FocusPlan reads it with your email address, to be able to
+            answer. It’s deleted with your account.
+          </li>
+          <li>
             <strong>Sign-in tokens:</strong> to keep you logged in, your browser keeps two tokens in its local storage.
             We keep only a hash of the long-lived one, so we can end sessions when you log out.
           </li>
@@ -127,7 +132,7 @@ export function PrivacyPage() {
 
         <h2>Your choices</h2>
         <ul>
-          <li>You can see and edit everything you’ve created in the app itself.</li>
+          <li>You can see and edit what you’ve created in the app itself. Feedback can’t be changed once it’s sent.</li>
           <li>
             You can delete your account at any time in{' '}
             {status === 'authenticated' ? <Link to="/settings">Settings</Link> : 'Settings'}. It takes effect straight
